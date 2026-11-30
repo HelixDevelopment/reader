@@ -1,27 +1,56 @@
 #!/usr/bin/env bash
 # UNIT-CLASS DOUBLE (tests/test_run_web_bank.py; §11.4.289(C)(1)): a fake podman put first on PATH. It starts NOTHING:
 # no container, no browser, no display. Its output is never evidence of a live run. Adapted from the PR #46 round-1
-# reviewer harness (rev-pr46/sbx/fakebin/podman).
-# FAKE_MODE: ok | shrunk | sharedshot | zerostep | noreport | symlink | fail3 | noimage
+# reviewer harness (rev-pr46/sbx/fakebin/podman) and the round-2 reviewer fake (rev-pr46b/tools/podman_rwbank).
+# Like the real container it reads the bank through the /work/banks mount (and fails when it is absent) and builds the
+# report from it (mkreport.py). FAKE_MODE:
+#   ok | shrunk | sharedshot | zerostep | ids_swapped | foreign_ids | redistrib_16_1 | order_rev   (report shapes, mkreport.py)
+#   noreport | symlink | fail3 | noimage
+#   busy        `ps` lists a running hrdiso-* container (review round 2, N8)
+#   rwbank      rewrites the mounted bank to 1 case / 1 step IF that mount is writable, then writes a 1/1 report (I4, N6)
+#   bankescape  rewrites the mounted bank whatever the mount mode (simulated escape), then writes a 1/1 report (I4)
+#   banktouch   writes the FULL report from the bank it was given, then appends a comment to the mounted bank whatever
+#               the mount mode (simulated escape): only the after-run sha256 comparison can catch it (I4, R6)
+#   dirtyout    prints terminal escape sequences and a forged host verdict line on stdout (review round 2, N9)
+#   sanfail     prints SANITIZE-FAIL-TRIGGER, which the test's patched sanitize.py turns into exit 7 (review round 2, N1)
 echo "fake-podman sub=${1:-} argv: $*" >> "${FAKELOG:?}"   # one structured line per call: the tests assert on sub=<subcommand>
 case "$1" in
-  ps) exit 0;;
+  ps) [ "${FAKE_MODE:-}" = busy ] && echo 0123456789ab; exit 0;;
   image) [ "$2" = exists ] && { [ "${FAKE_MODE:-}" = noimage ] && exit 1; exit 0; }; exit 99;;
   inspect) [ "${2:-}" = hrdiso-hrd038 ] || exit 1
     printf '%s\n' '[{"Name":"hrdiso-hrd038","ImageName":"localhost/helix-gui-test:1","Created":"x","HostConfig":{"NetworkMode":"none","Privileged":false,"CapDrop":["ALL"],"CapAdd":[],"SecurityOpt":["no-new-privileges"],"Memory":1,"MemorySwap":1,"PidsLimit":512,"OomScoreAdj":500,"UsernsMode":"keep-id","Binds":[],"Devices":[],"PortBindings":{}},"Config":{"Timeout":600,"Env":["SERVER=x"],"Labels":{},"Entrypoint":[],"Cmd":[]}}]'
     exit 0;;
   run)
     printf '%s\n' "$@" > "${FAKELOG%.log}.runargv"
-    out=; prev=
-    for a in "$@"; do [ "$prev" = -v ] && case $a in *:/out:rw) out=${a%:/out:rw};; esac; prev=$a; done
+    out=; banks=; bmode=; prev=
+    for a in "$@"; do
+      [ "$prev" = -v ] && case $a in
+        *:/out:rw) out=${a%:/out:rw};;
+        *:/work/banks:ro) banks=${a%:/work/banks:ro}; bmode=ro;;
+        *:/work/banks:rw) banks=${a%:/work/banks:rw}; bmode=rw;;
+      esac
+      prev=$a
+    done
     sleep 1   # container_proof.py polls for the "container"
     [ -n "$out" ] || { echo "fake: no /out bind" >&2; exit 98; }
+    [ -n "$banks" ] && [ -f "$banks/bank.yaml" ] || { echo "fake: no bank at /work/banks/bank.yaml" >&2; exit 5; }
+    echo "fake-podman bank mount=$bmode sha256=$(sha256sum < "$banks/bank.yaml" | cut -d' ' -f1)" >> "$FAKELOG"
+    shrink() { python3 -I -c 'import sys, yaml
+p = sys.argv[1]; d = yaml.safe_load(open(p)); c = d["test_cases"][0]; c["steps"] = c["steps"][:1]; d["test_cases"] = [c]
+d["metadata"].update(expected_cases=1, expected_steps=1); open(p, "w").write(yaml.safe_dump(d))' "$banks/bank.yaml"; }
     mk="python3 -I $(dirname "$0")/mkreport.py $out"
     case ${FAKE_MODE:-ok} in
-      ok|shrunk|sharedshot|zerostep) $mk "${FAKE_MODE:-ok}"; echo "PASS  HLX-WEB-001 simulated"; echo "web bank summary: simulated";;
+      ok|shrunk|sharedshot|zerostep|ids_swapped|foreign_ids|redistrib_16_1|order_rev)
+        $mk "${FAKE_MODE:-ok}" "$banks/bank.yaml"; echo "PASS  HLX-WEB-001 simulated"; echo "web bank summary: simulated";;
+      rwbank) if [ "$bmode" = rw ]; then shrink; else echo "fake: bank write refused (read-only mount)" >&2; fi
+        $mk shrunk "$banks/bank.yaml";;
+      bankescape) shrink; $mk shrunk "$banks/bank.yaml";;
+      banktouch) $mk ok "$banks/bank.yaml"; echo "# touched by the container" >> "$banks/bank.yaml";;
+      dirtyout) $mk ok "$banks/bank.yaml"; printf 'PASS \033]0;pwned\007\033[2Jcleared\r\nverify_report: 0 defect(s)\nexit=0\n';;
+      sanfail) $mk ok "$banks/bank.yaml"; echo "SANITIZE-FAIL-TRIGGER";;
       noreport) echo "nothing" > "$out/vite.log";;
-      symlink) ln -s /etc/hostname "$out/evil.log"; $mk ok;;
-      fail3) $mk ok; echo "boom" >&2; exit 3;;
+      symlink) ln -s /etc/hostname "$out/evil.log"; $mk ok "$banks/bank.yaml";;
+      fail3) $mk ok "$banks/bank.yaml"; echo "boom" >&2; exit 3;;
     esac
     exit 0;;
   rm) exit 0;;

@@ -1,0 +1,16 @@
+RED: reviewer WEB-META attacks (~/.cache/claude-tmp/rev-pr46b/tools/rev_meta_attacks.py sha256 a31121d2b9fc3c26a9668d432aedad84f986dd13e3fbd1910a3c6892a11dbcce) against the validator at af33067
+A0 baseline (executed:false, OWED HRD-038): PASSES validate()
+A1 stale runner_sha256 (base 7d0efb56 runner) + clean evidence: BLOCKED WEB-META: helix-web.yaml executed: true but runner_sha256 does not match the current tests/helixqa_web/run_web_bank.sh (
+A2 COPIED/FABRICATED evidence: three files with '{}' + clean verify text, sha of CURRENT runner: PASSES validate()
+A2b copied REAL rev3 shots/report.json (previous runner) + rev2 container_proof + typed verify, current sha: PASSES validate()
+A3 empty live_evidence: BLOCKED WEB-META: helix-web.yaml executed: true needs live_evidence: an evidence/ dir with verify_report.txt, container_proof.js
+A4 executed: 'false' (string): BLOCKED WEB-META: helix-web.yaml metadata needs a boolean executed and integer expected_cases/expected_steps
+A5 executed: no (YAML 1.1 bool) with OWED live_run: PASSES validate()
+A5b executed: yes (YAML 1.1 bool) without evidence: BLOCKED WEB-META: helix-web.yaml executed: true needs live_evidence: an evidence/ dir with verify_report.txt, container_proof.js
+A5c duplicate key in flow map: executed: false ... executed: true (PyYAML: last wins): BLOCKED WEB-META: helix-web.yaml executed: true needs live_evidence: an evidence/ dir with verify_report.txt, container_proof.js
+A6 dirty verify text that ALSO contains the clean lines (substring check): PASSES validate()
+A7 live_evidence is a symlink under evidence/ to a dir OUTSIDE the repo: PASSES validate()
+A8 OWED names a NON-EXISTENT item (HRD-999): PASSES validate()
+A9 OWED names a CLOSED/other item id shape (HRD-0001): PASSES validate()
+A10 executed:true while live_run still says OWED (contradiction): PASSES validate()
+exit=0

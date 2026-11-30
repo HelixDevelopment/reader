@@ -12,6 +12,10 @@
 # server is reached through the unix-socket bridge on the container's 127.0.0.1:38191). Nothing touches the host display.
 # Output contract of run_container.sh (review rounds 3, 5, 6): the container proof (-p) and the raw streams (-o) stay in a
 # HOST-ONLY directory; after the container stopped $OUT is scanned (safe_io scan --allow) and only sanitized copies are published.
+# Bank (review round 2, I4): the bank is copied ONCE to a host-only file ($HW/bank.yaml, never mounted) and verify_report.py
+# reads THAT copy; the container gets its own copy, mounted read-only, whose sha256 must still equal the host copy after the
+# run. verify_report.txt (host-written) starts with the sha256 stamps of this runner, verify_report.py, the report and the
+# container proof, which tests/test_helixqa_banks.py WEB-META checks before a bank may claim executed: true.
 # Memory: GUI container 1.5 GiB + redis 128 MiB < 2 GiB; one container at a time (refuses if any hrdiso-* is running).
 set -euo pipefail
 SERVER_BIN=${1:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}; OUT=${2:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}
@@ -26,13 +30,15 @@ python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import bindcheck as 
 RUN=$WORK/hrd038; rm -rf "${RUN:?}"; mkdir -p "$RUN/lib" "$RUN/bin" "$RUN/banks" "$RUN/inside"
 ST=$RUN/st; HW=$RUN/host-proof; RAW=$HW/raw; mkdir -p "$HW"; mkdir -m 700 "$RAW"
 SIO="python3 -I $R/tools/isolation/safe_io.py"; SAN="python3 -I $R/tools/isolation/sanitize.py"
+sha() { sha256sum < "$1" | cut -d' ' -f1; }
 # shellcheck disable=SC2329 # invoked indirectly by the EXIT trap below
 cleanup() { "$R/tools/isolation/start_server.sh" stop "$ST" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 python3 -I "$R/qa/helixqa/fixtures/make_fixtures.py" "$RUN/lib"
 cp "$WEBRUNNER" "$RUN/bin/webrunner"; chmod 755 "$RUN/bin/webrunner"
 WEB=$R/clients/web; [ -z "${WEBDIR:-}" ] || { cp -a "$WEBDIR" "$RUN/web"; WEB=$RUN/web; }   # WEBDIR: a (mutant) copy of the client
-cp "$BANK" "$RUN/banks/bank.yaml"; cp "$HERE/inside_web_bank.sh" "$RUN/inside/"
+HB=$HW/bank.yaml; cp "$BANK" "$HB"; cp "$HB" "$RUN/banks/bank.yaml"; cp "$HERE/inside_web_bank.sh" "$RUN/inside/"
+BANK_SHA=$(sha "$HB")
 MODE=hq "$R/tools/isolation/start_server.sh" start "$SERVER_BIN" "$ST" "$RUN/lib"
 RC=0
 "$R/tools/isolation/run_container.sh" -n hrdiso-hrd038 -o "$RAW" -p "$HW/container_proof.json" -m 1536m -c 2 -t 600 \
@@ -45,13 +51,23 @@ $SIO scan "$OUT" --allow || { echo "run_web_bank: $OUT holds a link, special fil
 [ ! -f "$RAW/stdout.raw" ] || $SAN < "$RAW/stdout.raw" | $SIO put "$OUT" container_stdout.txt
 [ ! -f "$RAW/stderr.raw" ] || $SAN --prefix "[container:stderr] " < "$RAW/stderr.raw" | $SIO put "$OUT" container_stderr.txt
 [ ! -f "$HW/container_proof.json" ] || $SIO put "$OUT" container_proof.json < "$HW/container_proof.json"
-# post-run cross-check: report.json re-derived against the files it claims (hashes, counts, pins, attempts, viewport); the
-# expected counts come from the HOST copy of the bank ($RUN/banks/bank.yaml), never only from the container-written report
-if [ "$RC" -eq 0 ]; then
-  python3 -I "$HERE/verify_report.py" "$OUT/shots" --bank "$RUN/banks/bank.yaml" > "$HW/verify.txt" 2>&1 || RC=$?
-else
-  echo "verify_report skipped: container run failed (exit $RC)" > "$HW/verify.txt"
+# post-run cross-check: report.json re-derived against the files it claims (hashes, structure, counts, pins, attempts,
+# viewport); the expectation comes from the host-only bank copy $HB, which no container ever mounts (review round 2, I4)
+{ echo "runner_sha256=$(sha "${BASH_SOURCE[0]}")"; echo "verify_report_sha256=$(sha "$HERE/verify_report.py")"
+  echo "host_bank_sha256=$BANK_SHA"; echo "report_sha256=$(sha "$OUT/shots/report.json" 2>/dev/null || echo missing)"
+  echo "proof_sha256=$(sha "$HW/container_proof.json" 2>/dev/null || echo missing)"; } > "$HW/verify.txt"
+# the mounted copy is read-only; if it still changed (an escape or a wrong mount), the run is refused even when verify passes
+MOUNTED_SHA=$(sha "$RUN/banks/bank.yaml" 2>/dev/null) || MOUNTED_SHA=missing
+BANKRC=0
+if [ "$MOUNTED_SHA" != "$BANK_SHA" ]; then
+  echo "FAIL the container changed or removed its bank copy (host $BANK_SHA, mounted $MOUNTED_SHA)" >> "$HW/verify.txt"; BANKRC=1
 fi
+if [ "$RC" -eq 0 ]; then
+  python3 -I "$HERE/verify_report.py" "$OUT/shots" --bank "$HB" >> "$HW/verify.txt" 2>&1 || RC=$?
+else
+  echo "verify_report skipped: container run failed (exit $RC)" >> "$HW/verify.txt"
+fi
+[ "$RC" -ne 0 ] || RC=$BANKRC
 echo "exit=$RC" >> "$HW/verify.txt"
 $SAN --prefix "" < "$HW/verify.txt" | $SIO put "$OUT" verify_report.txt
 $SAN --prefix "" < "$HW/verify.txt" >&2

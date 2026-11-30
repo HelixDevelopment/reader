@@ -22,6 +22,29 @@ def make(d, n=2):
     return rep
 
 
+def make2(d, plan=(("A", 3), ("B", 2)), names=None):
+    """a two-case report; plan = ordered (case id, step count); names[cid] overrides the step names."""
+    cases, total = [], 0
+    for cid, n in plan:
+        steps = []
+        for i in range(n):
+            f = f"{cid}-step{i+1:02d}.png"; data = f"{cid}{i}".encode(); (Path(d) / f).write_bytes(data)
+            nm = (names or {}).get(cid, [f"{cid}s{j}" for j in range(n)])[i]
+            steps.append({"name": nm, "action": f"playwright: {nm}", "verdict": "PASS", "message": "", "attempts": 1, "screenshot": f,
+                          "screenshot_sha256": hashlib.sha256(data).hexdigest(),
+                          "page_state": {"url": "u", "viewport_width": 1920, "viewport_height": 937, "dom_text_sha256": "h"}})
+            total += 1
+        cases.append({"id": cid, "name": f"case {cid}", "verdict": "PASS", "steps": steps})
+    rep = {"bank": "b", "pass": total, "fail": 0, "skip": 0, "cases": cases, "expected_cases": len(plan), "expected_steps": total}
+    (Path(d) / "report.json").write_text(json.dumps(rep))
+    return rep
+
+
+def struct_of(rep):
+    """the bank selection a report claims to be: [(id, name, [(step name, action)])]."""
+    return [(c["id"], c["name"], [(s["name"], s["action"]) for s in c["steps"]]) for c in rep["cases"]]
+
+
 class T(unittest.TestCase):
     def setUp(self): self.d = self.tmp(); self.rep = make(self.d)
 
@@ -57,7 +80,8 @@ class T(unittest.TestCase):
     def test_totals_must_add_up(self): self.rep["pass"] = 3; self.save(); self.has("totals")
 
     def test_fail_or_skip_step(self):
-        self.rep["cases"][0]["steps"][1]["verdict"] = "FAIL"; self.rep["pass"], self.rep["fail"] = 1, 1; self.save(); self.has("FAIL")
+        self.rep["cases"][0]["steps"][1]["verdict"] = "FAIL"; self.rep["cases"][0]["verdict"] = "FAIL"
+        self.rep["pass"], self.rep["fail"] = 1, 1; self.save(); self.has("1 FAIL / 0 SKIP steps")
 
     def test_pins_required_and_checked(self):
         del self.rep["expected_cases"]; self.save(); self.has("does not carry")
@@ -141,22 +165,111 @@ class T(unittest.TestCase):
     def test_cli_exit_codes(self):
         import subprocess
         st = {"name": "a", "action": "playwright: x", "expected": "e"}
-        bank = self.bankfile([{"id": "C1", "platforms": ["web"], "steps": [st, st]}], pins=(1, 2))
+        st0, st1 = ({"name": f"s{i}", "action": "playwright: x", "expected": "e"} for i in range(2))
+        bank = self.bankfile([{"id": "C1", "name": "n", "platforms": ["web"], "steps": [st0, st1]}], pins=(1, 2))
         cmd = [sys.executable, "-I", str(HERE / "helixqa_web" / "verify_report.py"), self.d, "--bank", bank]
-        self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn(f"host_bank_cases_sha256={V.bank_cases_sha256(bank)}\n", r.stdout)
         self.assertEqual(subprocess.run(cmd[:-2], capture_output=True).returncode, 2, "--bank is mandatory")
         self.assertEqual(subprocess.run(cmd[:3] + cmd[4:], capture_output=True).returncode, 2, "the shots dir is mandatory")
         shrunk = self.bankfile([{"id": "C1", "platforms": ["web"], "steps": [st, st, st]}], pins=(1, 3))
         self.assertEqual(subprocess.run(cmd[:-1] + [shrunk], capture_output=True).returncode, 1, "host bank 1/3 vs report 1/2")
-        lying = self.bankfile([{"id": "C1", "platforms": ["web"], "steps": [st, st]}], pins=(1, 9))
+        lying = self.bankfile([{"id": "C1", "name": "n", "platforms": ["web"], "steps": [st0, st1]}], pins=(1, 9))
         r = subprocess.run(cmd[:-1] + [lying], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1); self.assertIn("metadata pins", r.stdout)
         self.assertEqual(subprocess.run(cmd[:-1] + [bank + ".missing"], capture_output=True).returncode, 1)
         bad = Path(bank).with_name("bad.yaml"); bad.write_text("test_cases: [unclosed\n")
         r = subprocess.run(cmd[:-1] + [str(bad)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1); self.assertIn("host bank unreadable", r.stdout); self.assertNotIn("Traceback", r.stderr)
+        renamed = self.bankfile([{"id": "C1", "name": "n", "platforms": ["web"], "steps": [st0, dict(st1, name="other")]}], pins=(1, 2))
+        r = subprocess.run(cmd[:-1] + [renamed], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, "same counts, different step name: only the structure check sees it")
+        self.assertIn("step 2 (name, action)", r.stdout)
         (Path(self.d) / "C1-step01.png").write_bytes(b"evil")
         self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 1)
+
+
+class Structure(unittest.TestCase):
+    """review round 2 of PR #46, m-R2-1: the report must BE the host bank selection, not only have its totals.
+    Class cells (report field x bank field), each with its own test: case id + order, case name, step count per case,
+    step name + action per position, excluded_by_platform; case verdict vs its steps; non-object step."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True)
+        self.rep = make2(self.d); self.sel = (struct_of(self.rep), [])
+
+    def errs(self, rep=None):
+        if rep is not None:
+            (Path(self.d) / "report.json").write_text(json.dumps(rep))
+        return V.verify(self.d, expect=(2, 5), sel=self.sel)
+
+    def has(self, s, rep=None):
+        e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+
+    def test_matching_structure_is_green(self): self.assertEqual(self.errs(), [])
+
+    def test_ids_swapped(self):
+        # HLX ids exchanged: A gets B's 2 steps and B gets A's 3 (totals unchanged, review scenario ids_swapped)
+        shutil.rmtree(self.d); os.mkdir(self.d); make2(self.d, (("B", 3), ("A", 2)))
+        self.has("report case ids ['B', 'A'] != host bank selection ['A', 'B']")
+
+    def test_foreign_ids(self):
+        shutil.rmtree(self.d); os.mkdir(self.d); make2(self.d, (("X", 3), ("Y", 2)))
+        self.has("report case ids ['X', 'Y'] != host bank selection ['A', 'B']")
+
+    def test_steps_redistributed(self):
+        # same ids, same total 5, split 4 + 1 instead of 3 + 2 (review scenario redistrib_16_1)
+        shutil.rmtree(self.d); os.mkdir(self.d)
+        make2(self.d, (("A", 4), ("B", 1)), names={"A": ["As0", "As1", "As2", "Bs0"], "B": ["Bs1"]})
+        self.has("case A has 4 steps != host bank 3"); self.has("case B has 1 steps != host bank 2")
+
+    def test_case_order_reversed(self):
+        r = copy.deepcopy(self.rep); r["cases"].reverse(); self.has("(same ids, same order)", r)
+
+    def test_case_name_differs(self):
+        r = copy.deepcopy(self.rep); r["cases"][1]["name"] = "other"; self.has("case B name 'other' != host bank 'case B'", r)
+
+    def test_step_name_differs(self):
+        r = copy.deepcopy(self.rep); r["cases"][0]["steps"][2]["name"] = "renamed"; self.has("case A step 3 (name, action)", r)
+
+    def test_step_action_differs(self):
+        r = copy.deepcopy(self.rep); r["cases"][1]["steps"][0]["action"] = "playwright: other"; self.has("case B step 1 (name, action)", r)
+
+    def test_steps_swapped_within_a_case(self):
+        r = copy.deepcopy(self.rep); s = r["cases"][0]["steps"]; s[0], s[1] = s[1], s[0]; self.has("case A step 1 (name, action)", r)
+
+    def test_excluded_by_platform_must_equal_bank(self):
+        self.sel = (self.sel[0], ["Z"]); self.has("excluded_by_platform None != host bank ['Z']")
+        self.sel = (self.sel[0], []); r = copy.deepcopy(self.rep); r["excluded_by_platform"] = ["Q"]; self.has("excluded_by_platform ['Q']", r)
+
+    def test_case_verdict_must_follow_its_steps(self):
+        r = copy.deepcopy(self.rep); r["cases"][0]["verdict"] = "FAIL"; self.has("case A verdict 'FAIL' != 'PASS'", r)
+
+    def test_non_object_step(self):
+        r = copy.deepcopy(self.rep); r["cases"][1]["steps"][1] = "x"; self.has("case B has a step that is not an object", r)
+
+    def test_bank_selection_is_ordered_and_lists_excluded(self):
+        import yaml
+        st = lambda n: {"name": n, "action": "playwright: " + n, "expected": "e"}  # noqa: E731
+        doc = {"test_cases": [{"id": "B", "name": "b", "steps": [st("1")]}, {"id": "Z", "name": "z", "platforms": ["android"], "steps": [st("2")]},
+                              {"id": "A", "name": "a", "platforms": ["web"], "steps": [st("3"), st("4")]}]}
+        p = Path(self.d) / "bank.yaml"; p.write_text(yaml.safe_dump(doc))
+        self.assertEqual(V.bank_selection(str(p)), ([("B", "b", [("1", "playwright: 1")]), ("A", "a", [("3", "playwright: 3"), ("4", "playwright: 4")])], ["Z"]))
+
+    def test_bank_cases_digest(self):
+        import yaml
+        doc = {"metadata": {"executed": False}, "test_cases": [{"id": "A", "steps": [{"name": "s", "action": "playwright: x"}]}]}
+        p = Path(self.d) / "b1.yaml"; p.write_text(yaml.safe_dump(doc)); h = V.bank_cases_sha256(str(p))
+        doc["metadata"]["executed"] = True; p.write_text("# comment\n" + yaml.safe_dump(doc, sort_keys=False))
+        self.assertEqual(V.bank_cases_sha256(str(p)), h, "metadata, comments and key order do not change the digest")
+        doc["test_cases"][0]["steps"][0]["action"] = "playwright: y"; p.write_text(yaml.safe_dump(doc))
+        self.assertNotEqual(V.bank_cases_sha256(str(p)), h)
+
+    def test_safe_name_is_ascii_and_whole(self):
+        for bad in ("A-step01.png\n", "A-step\u0661\u0662.png", "A-step1.png", "A-step01.png.png2"):
+            r = copy.deepcopy(self.rep); r["cases"][0]["steps"][0]["screenshot"] = bad; self.has("unsafe or missing screenshot name", r)
+
 
 if __name__ == "__main__":
     unittest.main()

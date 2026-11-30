@@ -1,0 +1,258 @@
+RED: runner + verify_report from 7d0efb5, suite from af33067 (tests/test_run_web_bank.py, tests/test_verify_report.py)
+UNIT-CLASS: fake container (unit_fakes/podman), no container, no browser, no display
+sha256 2edabd97b6ec71a51bab5ccbb2157314a50cefafcb844df738b4bbc844b991fd  tests/helixqa_web/run_web_bank.sh
+sha256 cb052097485e940cae39ed238d361d4fc87520a58bebb67d36565f7e2a01964e  tests/helixqa_web/verify_report.py
+sha256 fcc7d4b2c062712c1617fbe45161a665f45cd42c0a02f47434f7e944255f6725  tests/test_run_web_bank.py
+sha256 188efe62089e2ca701e5acb48162753b47918e9332b5819fc4c7af599044038e  tests/test_verify_report.py
+test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete) ... FAIL
+test_container_failure_propagates_and_skips_verify (tests.test_run_web_bank.RunWebBank.test_container_failure_propagates_and_skips_verify) ... ok
+test_missing_image_propagates (tests.test_run_web_bank.RunWebBank.test_missing_image_propagates) ... ok
+test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails) ... ok
+test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence) ... FAIL
+test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused) ... FAIL
+test_symlink_in_output_is_refused_and_nothing_published (tests.test_run_web_bank.RunWebBank.test_symlink_in_output_is_refused_and_nothing_published) ... ok
+test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins) ... FAIL
+test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused) ... FAIL
+test_all_steps_one_screenshot (tests.test_verify_report.T.test_all_steps_one_screenshot) ... ERROR
+test_attempts_page_state_and_viewport (tests.test_verify_report.T.test_attempts_page_state_and_viewport) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpazymzw5_/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bank_counts_selects_web_cases (tests.test_verify_report.T.test_bank_counts_selects_web_cases) ... ERROR
+test_bool_attempts_rejected (tests.test_verify_report.T.test_bool_attempts_rejected) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpmtm6uv4r/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes) ... FAIL
+test_dom_text_hash_required (tests.test_verify_report.T.test_dom_text_hash_required) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpl21dmyqv/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_duplicate_case_ids (tests.test_verify_report.T.test_duplicate_case_ids) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpixij1f4b/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_fail_or_skip_step (tests.test_verify_report.T.test_fail_or_skip_step) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpf_8m4gn_/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_green (tests.test_verify_report.T.test_green) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmponsz1s4d/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_host_pins_match_is_green (tests.test_verify_report.T.test_host_pins_match_is_green) ... ERROR
+test_missing_or_symlinked_report (tests.test_verify_report.T.test_missing_or_symlinked_report) ... ok
+test_no_cases (tests.test_verify_report.T.test_no_cases) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp_vt64uav/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_pin_errors_in_report (tests.test_verify_report.T.test_pin_errors_in_report) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpga4y1b14/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_pins_required_and_checked (tests.test_verify_report.T.test_pins_required_and_checked) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpt2i7f6u0/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_report_not_an_object (tests.test_verify_report.T.test_report_not_an_object) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp52zgf04y/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_report_pins_differ_from_host (tests.test_verify_report.T.test_report_pins_differ_from_host) ... ERROR
+test_screenshot_cited_by_two_steps (tests.test_verify_report.T.test_screenshot_cited_by_two_steps) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp09lld00x/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+FAIL
+test_screenshot_missing_or_tampered (tests.test_verify_report.T.test_screenshot_missing_or_tampered) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpo1bxfrac/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_screenshot_name_must_be_step_png (tests.test_verify_report.T.test_screenshot_name_must_be_step_png) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpupqa40sx/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_screenshot_symlink_rejected (tests.test_verify_report.T.test_screenshot_symlink_rejected) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp1ao2jzhz/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_second_case_with_zero_steps (tests.test_verify_report.T.test_second_case_with_zero_steps) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp6iw10iuh/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+FAIL
+test_totals_must_add_up (tests.test_verify_report.T.test_totals_must_add_up) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpoxcekpkv/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_truncated_report_claiming_1_of_1 (tests.test_verify_report.T.test_truncated_report_claiming_1_of_1) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmprgcvcboi/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_unreadable_report (tests.test_verify_report.T.test_unreadable_report) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpiylv17zz/report.json' mode='r' encoding='UTF-8'>
+  return [f"report.json unreadable: {e}"]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unreferenced_png (tests.test_verify_report.T.test_unreferenced_png) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmp54rlvy6n/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unsafe_screenshot_name (tests.test_verify_report.T.test_unsafe_screenshot_name) ... ~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/.cache/claude-tmp/tmpv_4jyot5/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+ERROR: test_all_steps_one_screenshot (tests.test_verify_report.T.test_all_steps_one_screenshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 95, in test_all_steps_one_screenshot
+    errs = V.verify(d, expect=(1, 17))
+TypeError: verify() got an unexpected keyword argument 'expect'
+
+======================================================================
+ERROR: test_bank_counts_selects_web_cases (tests.test_verify_report.T.test_bank_counts_selects_web_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 139, in test_bank_counts_selects_web_cases
+    self.assertEqual(V.bank_counts(p), ((2, 3), (2, 3)))
+                     ^^^^^^^^^^^^^
+AttributeError: module 'verify_report' has no attribute 'bank_counts'
+
+======================================================================
+ERROR: test_host_pins_match_is_green (tests.test_verify_report.T.test_host_pins_match_is_green)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 112, in test_host_pins_match_is_green
+    self.assertEqual(V.verify(self.d, expect=(1, 2)), [])
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'expect'
+
+======================================================================
+ERROR: test_report_not_an_object (tests.test_verify_report.T.test_report_not_an_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 126, in test_report_not_an_object
+    (Path(self.d) / "report.json").write_text("[1, 2]"); self.has("no cases")
+                                                         ~~~~~~~~^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 34, in has
+    def has(self, s): self.assertTrue(any(s in e for e in self.errs()), self.errs())
+                                                          ~~~~~~~~~^^
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 33, in errs
+    def errs(self): return V.verify(self.d)
+                           ~~~~~~~~^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/helixqa_web/verify_report.py", line 34, in verify
+    cases = rep.get("cases")
+            ^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+ERROR: test_report_pins_differ_from_host (tests.test_verify_report.T.test_report_pins_differ_from_host)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 116, in test_report_pins_differ_from_host
+    self.assertTrue(any("report pins 1 cases / 2 steps != host bank 1 / 3" in e for e in V.verify(self.d, expect=(1, 3))))
+                                                                                         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'expect'
+
+======================================================================
+ERROR: test_truncated_report_claiming_1_of_1 (tests.test_verify_report.T.test_truncated_report_claiming_1_of_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 102, in test_truncated_report_claiming_1_of_1
+    errs = V.verify(d, expect=(2, 17))
+TypeError: verify() got an unexpected keyword argument 'expect'
+
+======================================================================
+FAIL: test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_run_web_bank.py", line 127, in test_bad_iso_work_is_refused_before_any_delete
+    self.assertTrue(sentinel.exists(), "the runner deleted below an ISO_WORK it should have refused")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : the runner deleted below an ISO_WORK it should have refused
+
+======================================================================
+FAIL: test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_run_web_bank.py", line 71, in test_ok_run_exits_0_and_publishes_the_evidence
+    self.assertIn(f, files)
+    ~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: 'container_stdout.txt' not found in ['chrome.log', 'container_proof.json', 'run.stderr.txt', 'run.txt', 'shots/HLX-WEB-001-step01.png', 'shots/HLX-WEB-001-step02.png', 'shots/HLX-WEB-001-step03.png', 'shots/HLX-WEB-001-step04.png', 'shots/HLX-WEB-001-step05.png', 'shots/HLX-WEB-001-step06.png', 'shots/HLX-WEB-001-step07.png', 'shots/HLX-WEB-001-step08.png', 'shots/HLX-WEB-001-step09.png', 'shots/HLX-WEB-001-step10.png', 'shots/HLX-WEB-001-step11.png', 'shots/HLX-WEB-001-step12.png', 'shots/HLX-WEB-002-step01.png', 'shots/HLX-WEB-002-step02.png', 'shots/HLX-WEB-002-step03.png', 'shots/HLX-WEB-002-step04.png', 'shots/HLX-WEB-002-step05.png', 'shots/report.json', 'verify_report.txt', 'vite.log']
+
+======================================================================
+FAIL: test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_run_web_bank.py", line 107, in test_one_screenshot_for_all_steps_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_run_web_bank.py", line 102, in test_truncated_report_is_refused_by_host_pins
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_run_web_bank.py", line 112, in test_zero_step_case_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 147, in test_cli_exit_codes
+    self.assertEqual(subprocess.run(cmd[:-2], capture_output=True).returncode, 2, "--bank is mandatory")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : --bank is mandatory
+
+======================================================================
+FAIL: test_screenshot_cited_by_two_steps (tests.test_verify_report.T.test_screenshot_cited_by_two_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 87, in test_screenshot_cited_by_two_steps
+    self.has("cited by more than one step")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 34, in has
+    def has(self, s): self.assertTrue(any(s in e for e in self.errs()), self.errs())
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_second_case_with_zero_steps (tests.test_verify_report.T.test_second_case_with_zero_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 108, in test_second_case_with_zero_steps
+    self.has("C2 has no steps")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-wm1gQr/tests/test_verify_report.py", line 34, in has
+    def has(self, s): self.assertTrue(any(s in e for e in self.errs()), self.errs())
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+----------------------------------------------------------------------
+Ran 35 tests in 19.835s
+
+FAILED (failures=8, errors=6)
+unittest exit=1

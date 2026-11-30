@@ -1,0 +1,16 @@
+GREEN: the same attacks against the round-3 working tree
+A0 baseline (executed:false, OWED HRD-038): PASSES validate()
+A1 stale runner_sha256 (base 7d0efb56 runner) + clean evidence: BLOCKED WEB-META: helix-web.yaml executed: true but evidence/x/SHA256SUMS is missing or not a regular file
+A2 COPIED/FABRICATED evidence: three files with '{}' + clean verify text, sha of CURRENT runner: BLOCKED WEB-META: helix-web.yaml executed: true but evidence/fab/SHA256SUMS is missing or not a regular file
+A2b copied REAL rev3 shots/report.json (previous runner) + rev2 container_proof + typed verify, current sha: BLOCKED WEB-META: helix-web.yaml executed: true but evidence/copied-rev3/SHA256SUMS is missing or not a regular file
+A3 empty live_evidence: BLOCKED WEB-META: helix-web.yaml executed: true but live_evidence must be a relative path below evidence/
+A4 executed: 'false' (string): BLOCKED WEB-META: helix-web.yaml metadata needs a boolean executed and integer expected_cases/expected_steps
+A5 executed: no (YAML 1.1 bool) with OWED live_run: PASSES validate()
+A5b executed: yes (YAML 1.1 bool) without evidence: BLOCKED WEB-META: helix-web.yaml executed: true contradicts live_run 'OWED: HRD-038 acceptance - the live in-c' (still OWED)
+A5c duplicate key in flow map: executed: false ... executed: true (PyYAML: last wins): BLOCKED WEB-META: helix-web.yaml executed: true contradicts live_run 'OWED: HRD-038 acceptance - the live in-c' (still OWED)
+A6 dirty verify text that ALSO contains the clean lines (substring check): BLOCKED WEB-META: helix-web.yaml executed: true but evidence/dirty/SHA256SUMS is missing or not a regular file
+A7 live_evidence is a symlink under evidence/ to a dir OUTSIDE the repo: BLOCKED WEB-META: helix-web.yaml executed: true but live_evidence evidence/link goes through the symlink evidence/link
+A8 OWED names a NON-EXISTENT item (HRD-999): BLOCKED WEB-META: helix-web.yaml live_run names HRD-999, which is not in docs/workable_items.db
+A9 OWED names a CLOSED/other item id shape (HRD-0001): BLOCKED WEB-META: helix-web.yaml live_run names HRD-0001, which is not in docs/workable_items.db
+A10 executed:true while live_run still says OWED (contradiction): BLOCKED WEB-META: helix-web.yaml executed: true contradicts live_run 'OWED: HRD-038 acceptance - the live in-c' (still OWED)
+exit=0

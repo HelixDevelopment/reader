@@ -1,0 +1,49 @@
+$ python3 -W error::ResourceWarning -m unittest -v tests.test_verify_report
+# 2026-11-30T17:34:03Z head=af33067044b7ec4d03bb4cfb0605e2411e3ad151 (uncommitted round-3 tree)
+test_bank_cases_digest (tests.test_verify_report.Structure.test_bank_cases_digest) ... ok
+test_bank_selection_is_ordered_and_lists_excluded (tests.test_verify_report.Structure.test_bank_selection_is_ordered_and_lists_excluded) ... ok
+test_case_name_differs (tests.test_verify_report.Structure.test_case_name_differs) ... ok
+test_case_order_reversed (tests.test_verify_report.Structure.test_case_order_reversed) ... ok
+test_case_verdict_must_follow_its_steps (tests.test_verify_report.Structure.test_case_verdict_must_follow_its_steps) ... ok
+test_excluded_by_platform_must_equal_bank (tests.test_verify_report.Structure.test_excluded_by_platform_must_equal_bank) ... ok
+test_foreign_ids (tests.test_verify_report.Structure.test_foreign_ids) ... ok
+test_ids_swapped (tests.test_verify_report.Structure.test_ids_swapped) ... ok
+test_matching_structure_is_green (tests.test_verify_report.Structure.test_matching_structure_is_green) ... ok
+test_non_object_step (tests.test_verify_report.Structure.test_non_object_step) ... ok
+test_safe_name_is_ascii_and_whole (tests.test_verify_report.Structure.test_safe_name_is_ascii_and_whole) ... ok
+test_step_action_differs (tests.test_verify_report.Structure.test_step_action_differs) ... ok
+test_step_name_differs (tests.test_verify_report.Structure.test_step_name_differs) ... ok
+test_steps_redistributed (tests.test_verify_report.Structure.test_steps_redistributed) ... ok
+test_steps_swapped_within_a_case (tests.test_verify_report.Structure.test_steps_swapped_within_a_case) ... ok
+test_all_steps_one_screenshot (tests.test_verify_report.T.test_all_steps_one_screenshot) ... ok
+test_attempts_page_state_and_viewport (tests.test_verify_report.T.test_attempts_page_state_and_viewport) ... ok
+test_bank_counts_selects_web_cases (tests.test_verify_report.T.test_bank_counts_selects_web_cases) ... ok
+test_bool_attempts_rejected (tests.test_verify_report.T.test_bool_attempts_rejected) ... ok
+test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes) ... ok
+test_dom_text_hash_required (tests.test_verify_report.T.test_dom_text_hash_required) ... ok
+test_duplicate_case_ids (tests.test_verify_report.T.test_duplicate_case_ids) ... ok
+test_fail_or_skip_step (tests.test_verify_report.T.test_fail_or_skip_step) ... ok
+test_green (tests.test_verify_report.T.test_green) ... ok
+test_host_pins_match_is_green (tests.test_verify_report.T.test_host_pins_match_is_green) ... ok
+test_missing_or_symlinked_report (tests.test_verify_report.T.test_missing_or_symlinked_report) ... ok
+test_no_cases (tests.test_verify_report.T.test_no_cases) ... ok
+test_pin_errors_in_report (tests.test_verify_report.T.test_pin_errors_in_report) ... ok
+test_pins_required_and_checked (tests.test_verify_report.T.test_pins_required_and_checked) ... ok
+test_report_not_an_object (tests.test_verify_report.T.test_report_not_an_object) ... ok
+test_report_pins_differ_from_host (tests.test_verify_report.T.test_report_pins_differ_from_host) ... ok
+test_screenshot_cited_by_two_steps (tests.test_verify_report.T.test_screenshot_cited_by_two_steps) ... ok
+test_screenshot_missing_or_tampered (tests.test_verify_report.T.test_screenshot_missing_or_tampered) ... ok
+test_screenshot_name_must_be_step_png (tests.test_verify_report.T.test_screenshot_name_must_be_step_png) ... ok
+test_screenshot_symlink_rejected (tests.test_verify_report.T.test_screenshot_symlink_rejected) ... ok
+test_second_case_with_zero_steps (tests.test_verify_report.T.test_second_case_with_zero_steps) ... ok
+test_totals_must_add_up (tests.test_verify_report.T.test_totals_must_add_up) ... ok
+test_truncated_report_claiming_1_of_1 (tests.test_verify_report.T.test_truncated_report_claiming_1_of_1) ... ok
+test_unreadable_report (tests.test_verify_report.T.test_unreadable_report) ... ok
+test_unreferenced_png (tests.test_verify_report.T.test_unreferenced_png) ... ok
+test_unsafe_screenshot_name (tests.test_verify_report.T.test_unsafe_screenshot_name) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 1.072s
+
+OK
+exit=0

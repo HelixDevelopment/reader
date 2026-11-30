@@ -14,14 +14,21 @@ What it proves (STATIC only; it never starts a server, a container or helixqa):
     container-private preview origin, fill selectors without whitespace, fill values from a fixed throwaway allowlist PER FIELD
     (a credential never goes into the search box), at least one positive assertVisible per case, pinned expected_cases/
     expected_steps equal to the real counts AND to this validator's own lock (WEB_PINS), selectors that resolve in
-    clients/web/src and card titles that are fixture titles; metadata.executed is false with the live run OWED to a named HRD
-    item, or true only with live_evidence of a clean run of the CURRENT runner (runner_sha256); the runner named in
+    clients/web/src and card titles that are fixture titles; metadata.executed is false with the live run OWED to an HRD item
+    that exists and is open in docs/workable_items.db, or true (and then no OWED live_run) only with live_evidence: a real
+    directory under evidence/ (no symlink on the way), sealed by a SHA256SUMS that verifies, whose host-written
+    verify_report.txt ENDS with "verify_report: 0 defect(s)" / "exit=0", has no FAIL line, and carries sha256 stamps equal to
+    the current runner, the current verify_report.py, this bank's test_cases, the sealed report.json and container proof
+    (an hrdiso-* container, network none, bank mount read-only), with the report re-verified here against this bank. Offline
+    this proves consistency, not provenance: a deliberate forger who writes every file and stamp consistently is not caught
+    (that needs the 11.4.268 evidence chain, not built); the runner named in
     metadata.runner exists, starts the browser ONLY through tools/isolation/run_container.sh (hrdiso-* name, raw-capture -o,
     container proof -p outside every rw bind after resolving simple variable assignments), names no browser and drives no
     container engine outside that invocation (except the read-only `podman ps` check), carries no host display/network leak,
     sets pipefail, validates ISO_WORK (bindcheck.iso_error) before its first recursive delete, refuses a tainted output tree
     ($SIO scan --allow), every `$R/` / `$HERE/` path it names exists, its default bank is this bank, its in-container script
-    carries the isolation marker, and it cross-checks report.json with verify_report.py against the HOST copy of the bank.
+    carries the isolation marker, mounts the bank read-only, and cross-checks report.json with verify_report.py against the
+    host-only copy $HB (never a bind source, as far as its sources resolve lexically).
   These runner rules are lexical (a shell script is not executed here); tests/test_run_web_bank.py executes the runner with
   a fake podman (UNIT-CLASS).
 It does NOT prove the banks pass against a live server: that needs qa/isolation/run_helixqa_container.sh (http banks) and
@@ -31,7 +38,9 @@ Run: python3 -m unittest tests.test_helixqa_banks   (needs PyYAML; no network, n
 Every problem is "RULE: detail"; each mutant test asserts WHICH rule fired.
 """
 import base64
+import os
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -85,7 +94,10 @@ FILL_BY_SELECTOR = {"input[autocomplete=username]": {"hq-reader"}, "input[type=p
 # case / step counts per web bank, held HERE and not only in the bank (m2/B5): a bank that drops a step and re-pins its own
 # metadata still fails until this lock is changed too, so every shrink is a visible edit of the validator
 WEB_PINS = {"helix-web.yaml": (2, 17)}
-LIVE_RUN_OWED = re.compile(r"^OWED: .*\bHRD-\d{3,}\b")  # executed: false must name the tracked item that owes the live run
+LIVE_RUN_OWED = re.compile(r"^OWED: .*?\b(HRD-\d{3,})\b")  # executed: false must name the tracked item that owes the live run
+ITEMS_DB = "docs/workable_items.db"
+TERMINAL_STATUS = re.compile(r"^(Completed|Fixed|Implemented|Obsolete|Done|Closed|Won't)|Fixed\.md", re.I)
+STAMPS = ("runner_sha256", "verify_report_sha256", "host_bank_sha256", "host_bank_cases_sha256", "report_sha256", "proof_sha256")
 JSX_ATTR = {"autocomplete": "autoComplete", "type": "type"}
 INSIDE_MARKER = "# isolation: runs-inside-container"
 HOST_LEAK = re.compile(r"--net(?:work)?[= ]host|\bDISPLAY=|WAYLAND_DISPLAY|XAUTHORITY|\bxhost\b|/tmp/\.X11-unix|--privileged")
@@ -310,9 +322,18 @@ def runner_problems(where, rel, root, bank_rel):
         bad.append(f"WEB-RUNNER-BANK: {rel} does not default to $R/{bank_rel}")
     if "verify_report.py" not in heres:
         bad.append(f"WEB-RUNNER-VERIFY: {rel} does not cross-check report.json with $HERE/verify_report.py")
-    elif not re.search(r'\$HERE/verify_report\.py" "\$OUT/shots" --bank "\$RUN/banks/bank\.yaml"', "\n".join(code)) or \
-            'cp "$BANK" "$RUN/banks/bank.yaml"' not in "\n".join(code):
-        bad.append(f"WEB-RUNNER-VERIFY: {rel} must pass the HOST copy of the bank (--bank \"$RUN/banks/bank.yaml\") to verify_report.py (I1)")
+    elif not re.search(r'\$HERE/verify_report\.py" "\$OUT/shots" --bank "\$HB"', "\n".join(code)) or \
+            not re.search(r'(?:^|;\s*)HB=\$HW/bank\.yaml; cp "\$BANK" "\$HB"', "\n".join(code), re.M):
+        bad.append(f"WEB-RUNNER-VERIFY: {rel} must pass the host-only bank copy (HB=$HW/bank.yaml; cp \"$BANK\" \"$HB\"; --bank \"$HB\") to verify_report.py (I1, I4)")
+    # I4: the container's bank copy is read-only, and the host-only copy is never below a bind source
+    binds = re.findall(r'\s-([rw])\s+"([^":]+):([^"]+)"', inv)
+    hb = expand("$HB", env)
+    if [m for m, _, dst in binds if dst == "/work/banks"] != ["r"]:
+        bad.append(f"WEB-RUNNER-BANK-RO: {rel} must mount the bank exactly once, read-only (-r \"...:/work/banks\")")
+    for _, src, _ in binds:
+        sx = expand(src, env).rstrip("/")
+        if hb != "$HB" and (hb == sx or hb.startswith(sx + "/")):  # unresolved names compare as written
+            bad.append(f"WEB-RUNNER-BANK-RO: {rel} mounts {src}, which holds the host-only bank copy $HB")
     inner = re.search(r"\s--\s+sh\s+/work/inside/([\w.-]+)", inv)
     if not inner or inner.group(1) not in heres or INSIDE_MARKER not in (path.parent / inner.group(1)).read_text():
         bad.append(f"WEB-RUNNER-INSIDE: {rel} must run one of its own $HERE scripts in the container, carrying '{INSIDE_MARKER}'")
@@ -345,26 +366,126 @@ def selector_problems(where, sel, src, titles):
     return [f"WEB-SELECTOR: {where} unsupported selector form {sel!r}"]
 
 
-def meta_problems(name, meta, pinned, root):
-    """WEB-META (review round 1 of PR #46, I3): `executed` is a claim about THIS runner revision. false is the honest provisional
-    state and must name the tracked item that owes the live run; true must cite live evidence produced by the current runner."""
+def item_status(root, item):
+    """status of a tracked item in docs/workable_items.db (read-only), None when absent; raises OSError when unreadable."""
+    import sqlite3
+    db = root / ITEMS_DB
+    if not db.is_file():
+        raise OSError(f"{ITEMS_DB} missing")
+    con = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)
+    try:
+        row = con.execute("select status from items where atm_id = ?", (item,)).fetchone()
+    finally:
+        con.close()
+    return row[0] if row else None
+
+
+def sha_file(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def evidence_dir(root, ev):
+    """the live_evidence directory, or an error: a relative path below evidence/, no '..', no symlink on any component."""
+    if not isinstance(ev, str) or not ev.startswith("evidence/") or ".." in ev.split("/") or "\\" in ev:
+        return None, "live_evidence must be a relative path below evidence/"
+    p = root
+    for part in [x for x in ev.split("/") if x]:
+        p = p / part
+        if p.is_symlink():
+            return None, f"live_evidence {ev} goes through the symlink {p.relative_to(root)}"
+    if not p.is_dir():
+        return None, f"live_evidence {ev} is not a directory"
+    return p, None
+
+
+def live_evidence_problems(root, ev, meta, bank_path):
+    """problems of an executed: true claim; [] only when every check below holds (see the module docstring)."""
+    d, err = evidence_dir(root, ev)
+    if err:
+        return [err]
+    need = ("verify_report.txt", "container_proof.json", "shots/report.json", "SHA256SUMS")
+    for f in need:
+        if (d / f).is_symlink() or not (d / f).is_file():
+            return [f"{ev}/{f} is missing or not a regular file"]
+    sums = {}
+    for line in (d / "SHA256SUMS").read_text(errors="replace").splitlines():
+        m = re.fullmatch(r"([0-9a-f]{64})  \./([\w./-]+)", line)
+        if not m or ".." in m.group(2).split("/"):
+            return [f"{ev}/SHA256SUMS has a malformed line {line[:60]!r}"]
+        sums[m.group(2)] = m.group(1)
+    for f in need[:3]:
+        if f not in sums:
+            return [f"{ev}/SHA256SUMS does not seal {f}"]
+    for f, h in sums.items():
+        q = d / f
+        if q.is_symlink() or not q.is_file() or sha_file(q) != h:
+            return [f"{ev}/{f} does not match SHA256SUMS (missing, symlink or changed after sealing)"]
+    lines = (d / "verify_report.txt").read_text(errors="replace").splitlines()
+    body = [l for l in lines if l.strip()]
+    if body[-2:] != ["verify_report: 0 defect(s)", "exit=0"] or any(l.startswith("FAIL") for l in lines) or \
+            sum(l.startswith("verify_report: ") for l in lines) != 1 or sum(l.startswith("exit=") for l in lines) != 1:
+        return [f"{ev}/verify_report.txt is not ONE clean run ending in 'verify_report: 0 defect(s)' / 'exit=0' with no FAIL line"]
+    st = {}
+    for l in lines:
+        k, _, v = l.partition("=")
+        if k in STAMPS:
+            if k in st or not re.fullmatch(r"[0-9a-f]{64}", v):
+                return [f"{ev}/verify_report.txt stamp {k} is repeated or not a sha256"]
+            st[k] = v
+    if set(st) != set(STAMPS):
+        return [f"{ev}/verify_report.txt lacks the stamps {sorted(set(STAMPS) - set(st))} (a runner that predates them, or a typed file)"]
+    runner = root / meta["runner"]
+    cases = yaml.safe_load(bank_path.read_text())["test_cases"]
+    want = {"runner_sha256": sha_file(runner), "verify_report_sha256": sha_file(runner.parent / "verify_report.py"),
+            "host_bank_cases_sha256": hashlib.sha256(json.dumps(cases, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest(),
+            "report_sha256": sha_file(d / "shots/report.json"), "proof_sha256": sha_file(d / "container_proof.json")}
+    for k, v in want.items():
+        if st[k] != v:
+            return [f"{ev}/verify_report.txt {k} {st[k][:12]}... != {v[:12]}... (another runner, verify_report, bank or report)"]
+    if meta.get("runner_sha256") != want["runner_sha256"]:
+        return [f"metadata.runner_sha256 does not match the current {meta['runner']}"]
+    try:
+        proof = json.loads((d / "container_proof.json").read_text())
+    except ValueError:
+        proof = None
+    binds = proof.get("binds") if isinstance(proof, dict) else None
+    if not isinstance(proof, dict) or not str(proof.get("name", "")).startswith("hrdiso-") or proof.get("network_mode") != "none" \
+            or proof.get("privileged") is not False or not isinstance(binds, list) or \
+            [b.split(":")[2].split(",")[0] if len(str(b).split(":")) > 2 else "?" for b in binds if ":/work/banks:" in str(b)] != ["ro"]:
+        return [f"{ev}/container_proof.json is not an hrdiso-* container with network none, unprivileged, bank mounted read-only once"]
+    import importlib.util  # the verify_report.py next to THIS runner (a mutant copy in the tests), loaded from its path
+    spec = importlib.util.spec_from_file_location(f"verify_report_{abs(hash(str(runner.parent)))}", runner.parent / "verify_report.py")
+    vr = importlib.util.module_from_spec(spec); spec.loader.exec_module(vr)
+    errs = vr.verify(str(d / "shots"), expect=vr.bank_counts(str(bank_path))[0], sel=vr.bank_selection(str(bank_path)))
+    return [f"{ev}/shots does not re-verify against this bank: {errs[0]}"] if errs else []
+
+
+def meta_problems(name, meta, pinned, root, bank_path=None):
+    """WEB-META (review round 1 of PR #46, I3; round 2, m-R2-2): `executed` is a claim about THIS runner revision.
+    false is the honest provisional state and must name, in live_run "OWED: ... HRD-nnn ...", an item that exists and is
+    open in docs/workable_items.db. true must not still say OWED and passes only live_evidence_problems(): consistency of a
+    sealed evidence dir with the current runner, verify_report.py and bank (see the module docstring for what it does NOT
+    prove)."""
     ex = meta.get("executed")
     if not isinstance(ex, bool) or not pinned:
         return [f"WEB-META: {name} metadata needs a boolean executed and integer expected_cases/expected_steps"]
+    lr = meta.get("live_run")
     if ex is False:
-        lr = meta.get("live_run")
-        return [] if isinstance(lr, str) and LIVE_RUN_OWED.match(lr) else [
-            f"WEB-META: {name} executed: false needs live_run: \"OWED: ... HRD-nnn ...\" naming the item that owes the live run"]
-    ev, rs, runner = meta.get("live_evidence"), meta.get("runner_sha256"), meta.get("runner")
-    d = root / ev if isinstance(ev, str) and ev.startswith("evidence/") and ".." not in ev.split("/") else None
-    if d is None or not all((d / f).is_file() for f in ("verify_report.txt", "container_proof.json", "shots/report.json")):
-        return [f"WEB-META: {name} executed: true needs live_evidence: an evidence/ dir with verify_report.txt, container_proof.json, shots/report.json"]
-    v = (d / "verify_report.txt").read_text(errors="replace")
-    if "verify_report: 0 defect(s)" not in v or not re.search(r"^exit=0$", v, re.M):
-        return [f"WEB-META: {name} executed: true but {ev}/verify_report.txt is not a clean run (0 defect(s), exit=0)"]
-    if not isinstance(runner, str) or not (root / runner).is_file() or rs != hashlib.sha256((root / runner).read_bytes()).hexdigest():
-        return [f"WEB-META: {name} executed: true but runner_sha256 does not match the current {runner} (evidence of another revision)"]
-    return []
+        m = LIVE_RUN_OWED.match(lr) if isinstance(lr, str) else None
+        if not m:
+            return [f"WEB-META: {name} executed: false needs live_run: \"OWED: ... HRD-nnn ...\" naming the item that owes the live run"]
+        try:
+            status = item_status(root, m.group(1))
+        except OSError as e:
+            return [f"WEB-META: {name} cannot confirm {m.group(1)}: {e}"]
+        if status is None or TERMINAL_STATUS.search(status):
+            return [f"WEB-META: {name} live_run names {m.group(1)}, which is {'not in ' + ITEMS_DB if status is None else 'closed (' + status + ')'}"]
+        return []
+    if isinstance(lr, str) and lr.lstrip().upper().startswith("OWED"):
+        return [f"WEB-META: {name} executed: true contradicts live_run {lr[:40]!r} (still OWED)"]
+    if not isinstance(meta.get("runner"), str) or not (root / meta["runner"]).is_file() or bank_path is None:
+        return [f"WEB-META: {name} executed: true needs an existing metadata.runner"]
+    return [f"WEB-META: {name} executed: true but {p}" for p in live_evidence_problems(root, meta.get("live_evidence"), meta, bank_path)]
 
 
 def web_problems(qa, root, seen):
@@ -390,7 +511,7 @@ def web_problems(qa, root, seen):
         meta = meta if isinstance(meta, dict) else {}
         ec, es = meta.get("expected_cases"), meta.get("expected_steps")
         pinned = all(isinstance(v, int) and not isinstance(v, bool) for v in (ec, es))
-        bad += meta_problems(b.name, meta, pinned, root)
+        bad += meta_problems(b.name, meta, pinned, root, b)
         bad += runner_problems(b.name, meta.get("runner"), root, f"qa/helixqa/web_banks/{b.name}")
         cases = doc["test_cases"]
         if not isinstance(cases, list) or not cases:
@@ -485,7 +606,7 @@ def copy_root(dst):
     clients/web/src and every file the REAL web runner names ($R/..., $HERE/...). Mutants edit only this copy."""
     shutil.copytree(ROOT / "qa/helixqa", dst / "qa/helixqa", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(ROOT / "clients/web/src", dst / "clients/web/src")
-    files = {ISOLATION_RUNNER, "server/internal/httpapi/router.go", CONTAINER_RUNNER, WEB_RUNNER}
+    files = {ISOLATION_RUNNER, "server/internal/httpapi/router.go", CONTAINER_RUNNER, WEB_RUNNER, ITEMS_DB}
     if (ROOT / WEB_RUNNER).is_file():
         reps, heres = runner_refs((ROOT / WEB_RUNNER).read_text())
         files |= {r for r in reps if not r.startswith(("qa/helixqa/", "clients/web"))} | {"tests/helixqa_web/" + h for h in heres}
@@ -676,17 +797,37 @@ class Mutants(unittest.TestCase):
     def test_W_provisional_without_live_run(self):
         self.kills("WEB-META", self.wmeta(lambda m: m.pop("live_run")))
 
-    def live_evidence(self, verify="verify_report: 0 defect(s)\nexit=0\n"):
-        d = self.root / "evidence/HRD-038-live"
-        (d / "shots").mkdir(parents=True)
+    def live_evidence(self, mode="ok", proof=None, verify=None, seal=True, rel="evidence/HRD-038-live"):
+        """a live_evidence dir shaped like run_web_bank.sh output: mkreport.py (UNIT-CLASS fake) report from THIS bank,
+        a container proof, verify_report.txt = the runner's stamps + the real verify_report.py CLI output + exit line, sealed
+        by the real seal_evidence.sh. Returns the metadata update of an executed: true claim."""
+        d = self.root / rel
+        d.mkdir(parents=True)
+        bank, runner = self.qa / WEB_BANK, self.root / WEB_RUNNER
+        subprocess.run([sys.executable, "-I", str(ROOT / "tests/helixqa_web/unit_fakes/mkreport.py"), str(d), mode, str(bank)], check=True)
+        (d / "container_proof.json").write_text(json.dumps(proof or {
+            "name": "hrdiso-hrd038", "network_mode": "none", "privileged": False,
+            "binds": ["/iso/hrd038/banks:/work/banks:ro,rprivate,rbind", "/ev/out:/out:rw,rprivate,rbind"]}, indent=2) + "\n")
+        if verify is None:
+            r = subprocess.run([sys.executable, "-I", str(runner.parent / "verify_report.py"), str(d / "shots"), "--bank", str(bank)],
+                               capture_output=True, text=True)
+            verify = "".join(f"{k}={sha_file(f)}\n" for k, f in (("runner_sha256", runner), ("verify_report_sha256", runner.parent / "verify_report.py"),
+                             ("host_bank_sha256", bank), ("report_sha256", d / "shots/report.json"), ("proof_sha256", d / "container_proof.json")))
+            verify += r.stdout + f"exit={r.returncode}\n"
+        elif verify == "forged-clean":  # every stamp consistent, the verdict typed clean
+            cases = yaml.safe_load(bank.read_text())["test_cases"]
+            digest = hashlib.sha256(json.dumps(cases, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+            verify = "".join(f"{k}={sha_file(f)}\n" for k, f in (("runner_sha256", runner), ("verify_report_sha256", runner.parent / "verify_report.py"),
+                             ("host_bank_sha256", bank), ("report_sha256", d / "shots/report.json"), ("proof_sha256", d / "container_proof.json")))
+            verify += f"host_bank_cases_sha256={digest}\nverify_report: 0 defect(s)\nexit=0\n"
         (d / "verify_report.txt").write_text(verify)
-        (d / "container_proof.json").write_text("{}")
-        (d / "shots/report.json").write_text("{}")
-        sha = hashlib.sha256((self.root / WEB_RUNNER).read_bytes()).hexdigest()
-        return lambda m: m.update({"executed": True, "live_evidence": "evidence/HRD-038-live", "runner_sha256": sha})
+        if seal:
+            subprocess.run(["bash", str(ROOT / "tools/isolation/seal_evidence.sh"), str(d)], check=True, capture_output=True)
+        sha = sha_file(runner)
+        return lambda m: (m.update({"executed": True, "live_evidence": rel, "runner_sha256": sha}), m.pop("live_run", None))
 
     def test_W_executed_true_with_current_evidence_is_clean(self):
-        # golden-FALSE (11.4.201(1)): a real claim backed by a clean run of the CURRENT runner passes
+        # golden-FALSE (11.4.201(1)): a claim backed by a sealed, stamped, re-verifying run of the CURRENT runner passes
         self.wmeta(self.live_evidence())()
         self.assertEqual(validate(self.qa, root=self.root), [])
 
@@ -694,12 +835,122 @@ class Mutants(unittest.TestCase):
         ok = self.live_evidence()
         self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("runner_sha256", "0" * 64))))
 
+    def test_W_executed_true_evidence_of_an_older_runner(self):
+        # the stamps were made by another runner revision: the evidence is not evidence for this one
+        ok = self.live_evidence()
+        self.kills("WEB-META", lambda: (self.rtext(WEB_RUNNER, "set -euo pipefail\n", "set -euo pipefail\n# newer revision\n")(), self.wmeta(lambda m: ok(m) or m.__setitem__("runner_sha256", sha_file(self.root / WEB_RUNNER)))()))
+
+    def test_W_executed_true_other_verify_report(self):
+        ok = self.live_evidence()
+        self.kills("WEB-META", lambda: (self.rtext("tests/helixqa_web/verify_report.py", "import hashlib", "import hashlib  # changed")(), self.wmeta(ok)()))
+
     def test_W_executed_true_dirty_evidence(self):
-        self.kills("WEB-META", self.wmeta(self.live_evidence("verify_report: 1 defect(s)\nexit=1\n")))
+        self.kills("WEB-META", self.wmeta(self.live_evidence(mode="shrunk")))
 
     def test_W_executed_true_evidence_outside_evidence_dir(self):
         ok = self.live_evidence()
         self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("live_evidence", "qa/helixqa"))))
+
+    # review round 2, m-R2-2: reviewer attacks A2, A2b, A6, A7, A8, A9, A10 (rev-pr46b/tools/rev_meta_attacks.py), each refused
+    def test_W_A2_fabricated_evidence(self):
+        d = self.root / "evidence/fab"; (d / "shots").mkdir(parents=True)
+        for f in ("verify_report.txt", "container_proof.json", "shots/report.json"):
+            (d / f).write_text("{}")
+        (d / "verify_report.txt").write_text("verify_report: 0 defect(s)\nexit=0\n")
+        subprocess.run(["bash", str(ROOT / "tools/isolation/seal_evidence.sh"), str(d)], check=True, capture_output=True)
+        sha = sha_file(self.root / WEB_RUNNER)
+        self.kills("WEB-META", self.wmeta(lambda m: (m.update(executed=True, live_evidence="evidence/fab", runner_sha256=sha), m.pop("live_run"))))
+
+    def test_W_A2b_report_swapped_after_the_run(self):
+        # a real-looking report copied in after the run, everything re-sealed: the host stamp still names the original report
+        ok = self.live_evidence()
+        d = self.root / "evidence/HRD-038-live"
+        other = self.root / "evidence/other"
+        self.live_evidence(mode="sharedshot", rel="evidence/other")
+        shutil.copy2(other / "shots/report.json", d / "shots/report.json")
+        subprocess.run(["bash", str(ROOT / "tools/isolation/seal_evidence.sh"), str(d)], check=True, capture_output=True)
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_restamped_report_that_does_not_match_the_bank(self):
+        # every stamp consistent (a forger re-stamped), but the report attributes the steps to the wrong cases
+        self.kills("WEB-META", self.wmeta(self.live_evidence(mode="ids_swapped", verify="forged-clean")))
+
+    def test_W_forged_clean_text_over_a_good_report_is_accepted_offline(self):
+        # honest boundary, pinned: a consistent forgery over a report that DOES re-verify is not detectable offline
+        self.wmeta(self.live_evidence(verify="forged-clean"))()
+        self.assertEqual(validate(self.qa, root=self.root), [])
+
+    def test_W_A6_dirty_text_containing_clean_lines(self):
+        ok = self.live_evidence()
+        p = self.root / "evidence/HRD-038-live/verify_report.txt"
+        p.write_text(p.read_text() + "FAIL x\nverify_report: 3 defect(s)\nexit=1\nverify_report: 0 defect(s)\nexit=0\n")
+        subprocess.run(["bash", str(ROOT / "tools/isolation/seal_evidence.sh"), str(p.parent)], check=True, capture_output=True)
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_A7_evidence_symlink_outside_repo(self):
+        outside = Path(self._td.name) / "outside"
+        ok = self.live_evidence(rel="evidence/real")
+        shutil.move(str(self.root / "evidence/real"), outside)
+        os.symlink(outside, self.root / "evidence/link")
+        self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("live_evidence", "evidence/link"))))
+
+    def test_W_A8_A9_owed_item_must_exist(self):
+        for item in ("HRD-999", "HRD-0001"):
+            with self.subTest(item=item):
+                self.kills("WEB-META", self.wmeta(lambda m: m.__setitem__("live_run", f"OWED: {item} never")))
+
+    def test_W_owed_item_must_be_open(self):
+        import sqlite3
+        con = sqlite3.connect(f"file:{ROOT / ITEMS_DB}?mode=ro&immutable=1", uri=True)
+        closed = [r[0] for r in con.execute("select atm_id, status from items") if TERMINAL_STATUS.search(r[1])]
+        con.close()
+        self.assertTrue(closed, "the register holds no closed item to test with")
+        self.kills("WEB-META", self.wmeta(lambda m: m.__setitem__("live_run", f"OWED: {closed[0]} live run")))
+
+    def test_W_owed_item_register_missing(self):
+        self.kills("WEB-META", lambda: (self.root / ITEMS_DB).unlink())
+
+    def test_W_A10_executed_true_while_still_owed(self):
+        ok = self.live_evidence()
+        lr = yaml.safe_load((self.qa / WEB_BANK).read_text())["metadata"]["live_run"]
+        self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("live_run", lr))))
+
+    def test_W_evidence_changed_after_sealing(self):
+        ok = self.live_evidence()
+        (self.root / "evidence/HRD-038-live/shots/HLX-WEB-001-step01.png").write_bytes(b"\x89PNG changed")
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_verify_text_changed_after_sealing(self):
+        # only the SHA256SUMS comparison sees this: the last two lines, the stamps and the report are untouched
+        ok = self.live_evidence()
+        v = self.root / "evidence/HRD-038-live/verify_report.txt"
+        v.write_text("note: retyped after the run\n" + v.read_text())
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_seal_omits_the_report(self):
+        # a SHA256SUMS that seals only part of the evidence: every listed file still matches
+        ok = self.live_evidence()
+        sums = self.root / "evidence/HRD-038-live/SHA256SUMS"
+        sums.write_text("".join(l + "\n" for l in sums.read_text().splitlines() if not l.endswith("./shots/report.json")))
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_seal_is_a_symlink(self):
+        # SHA256SUMS itself is not listed in SHA256SUMS: only the regular-file check of the required files sees a link
+        ok = self.live_evidence()
+        sums = self.root / "evidence/HRD-038-live/SHA256SUMS"
+        other = self.root / "evidence/elsewhere"; other.mkdir(parents=True)
+        (other / "SHA256SUMS").write_bytes(sums.read_bytes()); sums.unlink(); sums.symlink_to(other / "SHA256SUMS")
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_evidence_not_sealed(self):
+        self.kills("WEB-META", self.wmeta(self.live_evidence(seal=False)))
+
+    def test_W_proof_not_isolated(self):
+        base = {"name": "hrdiso-hrd038", "network_mode": "none", "privileged": False, "binds": ["/b:/work/banks:ro,rbind"]}
+        for k, v in (("network_mode", "host"), ("binds", ["/b:/work/banks:rw,rbind"]), ("name", "web"), ("privileged", True)):
+            with self.subTest(field=k):
+                self.tearDown(); self.setUp()
+                self.kills("WEB-META", self.wmeta(self.live_evidence(proof=dict(base, **{k: v}))))
 
     def wmeta(self, fn):
         return self.doc(WEB_BANK, lambda d: fn(d["metadata"]))
@@ -817,7 +1068,18 @@ class Mutants(unittest.TestCase):
         self.kills("WEB-RUNNER-ISO", f)
 
     def test_W_verify_without_host_bank(self):
-        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, '"$OUT/shots" --bank "$RUN/banks/bank.yaml"', '"$OUT/shots" --bank "$OUT/shots/bank.yaml"'))
+        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, '"$OUT/shots" --bank "$HB"', '"$OUT/shots" --bank "$OUT/shots/bank.yaml"'))
+
+    def test_W_verify_reads_the_mounted_bank(self):
+        # round 2, I4: the copy the container can see is not the oracle
+        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, '"$OUT/shots" --bank "$HB"', '"$OUT/shots" --bank "$RUN/banks/bank.yaml"'))
+
+    def test_W_bank_mounted_writable(self):
+        # round 2, reviewer mutant N6
+        self.kills("WEB-RUNNER-BANK-RO", self.rtext(WEB_RUNNER, '-r "$RUN/banks:/work/banks"', '-w "$RUN/banks:/work/banks"'))
+
+    def test_W_host_bank_copy_mounted(self):
+        self.kills("WEB-RUNNER-BANK-RO", self.rtext(WEB_RUNNER, '-r "$RUN/bin:/work/bin"', '-r "$RUN/bin:/work/bin" -r "$HW:/work/hw"'))
 
     def test_W_podman_ps_check_is_not_a_finding(self):
         # false-positive guards (11.4.201(1)): the read-only `podman ps` check and the browser cache INSIDE the invocation
@@ -834,7 +1096,7 @@ class Mutants(unittest.TestCase):
         self.kills("WEB-RUNNER-BANK", self.rtext(WEB_RUNNER, "$R/qa/helixqa/web_banks/helix-web.yaml", "$R/qa/helixqa/banks/helix-auth.yaml"))
 
     def test_W_no_report_cross_check(self):
-        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, '"$HERE/verify_report.py"', '"$HERE/inside_web_bank.sh"'))
+        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, 'python3 -I "$HERE/verify_report.py" "$OUT/shots"', 'python3 -I "$HERE/inside_web_bank.sh" "$OUT/shots"'))
 
     def test_W_inside_marker(self):
         self.kills("WEB-RUNNER-INSIDE", self.rtext("tests/helixqa_web/inside_web_bank.sh", INSIDE_MARKER, "# runs anywhere"))
