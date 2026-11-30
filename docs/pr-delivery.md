@@ -90,7 +90,7 @@ scripts/gates/run_local_gates.sh                   # includes the two canon pr-d
 
 ## UNCONFIRMED / not implemented
 
-- Platform branch protection and merge-method restrictions of `HelixDevelopment/reader`: read back 2026-11-30, see `docs/branch-protection-readback.md` (force-push/deletion blocked and squash/rebase disabled as settings; PR requirement PROVISIONAL: `enforce_admins=false`; `m3w` mirror UNCONFIRMED).
+- Platform branch protection and merge-method restrictions of `HelixDevelopment/reader`: read back 2026-11-30, see `docs/branch-protection-readback.md` (settings read: force-push/deletion blocked and squash/rebase disabled; force-push, deletion and PR requirement PROVISIONAL because `enforce_admins=false` and the account is admin; `m3w` mirror UNCONFIRMED).
 - Local direct-push guard (`direct_push_guard=expected`): not installed.
 - A real PR round-trip against GitHub: never run; the stub models `gh` fields used (`pr list/view/create/edit/comment/review/merge`) and may differ from the real CLI.
 - Required approvals (condition (f)): none configured, so not checked. Merge window staleness report (24 h): not implemented.
