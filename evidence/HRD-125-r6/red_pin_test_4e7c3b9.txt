@@ -1,0 +1,81 @@
+# RED on the round-3 head 4e7c3b9d3c1e6320fe916fd74d94cd2e2948663a: the round-4 pin test (sha256 26a8e40487e5e5f5b3b62c5c354818c99938e8b03ec75544c2303aa99b8b872f, run before the fix) against the old check; captured 2026-11-30
+# RED: new tests/test_go_toolchain_pin.sh against scripts/check_go_toolchain_pin.sh of head 4e7c3b9d3c1e6320fe916fd74d94cd2e2948663a (git archive copy; scripts/lib/git_local_env.sh added, not sourced by the old check)
+# date: 2026-11-30T16:13:02Z
+PASS C0 (rc=0)
+PASS K01 (rc=1)
+PASS K02 (rc=1)
+PASS K03 (rc=1)
+PASS K04 (rc=1)
+PASS K05 (rc=1)
+PASS K06 (rc=1)
+PASS K07 (rc=1)
+PASS M07 (rc=1)
+PASS M08 (rc=1)
+PASS M09 (rc=1)
+PASS M10 (rc=1)
+PASS M11 (rc=1)
+PASS M12 (rc=1)
+PASS M19 (rc=1)
+PASS M26 (rc=1)
+PASS M13 (rc=1)
+PASS M14 (rc=1)
+PASS M21 (rc=1)
+PASS M22 (rc=1)
+PASS M23 (rc=1)
+PASS M25 (rc=2)
+PASS M27 (rc=2)
+PASS M28 (rc=1)
+PASS M30 (rc=2)
+PASS P15 (rc=0)
+PASS P16 (rc=0)
+PASS P17 (rc=0)
+PASS P18 (rc=0)
+PASS P29 (rc=0)
+PASS P20 (rc=0)
+PASS P24 (rc=0)
+PASS P31 (rc=0)
+PASS N02 (rc=0)
+PASS N03 (rc=1)
+PASS N11 (rc=1)
+PASS N12 (rc=1)
+PASS N13 (rc=1)
+PASS N14 (rc=1)
+PASS N31 (rc=1)
+PASS N40 (rc=1)
+FAIL T01: rc=0 want 1: 
+FAIL T02: rc=0 want 1: 
+PASS P02 (rc=0)
+PASS P03 (rc=0)
+FAIL T03: rc=0 want 1: 
+FAIL T03b: rc=0 want 1: 
+PASS P04 (rc=0)
+FAIL T04: rc=1 want 0: FAIL tools/my: expected exactly one go directive, found 0|FAIL tool/go.mod: expected exactly one go directive, found 0|
+FAIL T04b: output lacks /^FAIL tools/my tool/go.mod: go 1.26.8/: FAIL tools/my: expected exactly one go directive, found 0|FAIL tool/go.mod: expected exactly one go directive, found 0|
+FAIL T12: rc=1 want 0: FAIL README.md: Go 2.5, want 1.27.3|
+PASS T12b (rc=1)
+FAIL T14: rc=2 want 1: FAIL core/go.mod: go 1.27.3, want 1.28.0|FAIL server/go.mod: go 1.27.3, want 1.28.0|
+FAIL T15: output lacks /^checked 8 declarations/: FAIL server/go.mod: go 1.26.8, want 1.27.3|checked 7 declarations against pin 1.27.3; rc=1|
+PASS B01 (rc=2)
+PASS R01 runtime mismatch fails
+PASS R02 runtime match passes
+PASS R03 runtime checks every go.mod directory
+PASS G01 (rc=0)
+PASS G02 (rc=1)
+PASS G03 (rc=1)
+PASS G05 (rc=0)
+PASS G06 (rc=0)
+PASS G07 (rc=1)
+PASS G08 (rc=1)
+PASS G09 (rc=1)
+FAIL G10: rc=0 want 1 /^FAIL tools/vérify2/go.mod/: 
+FAIL G11: rc=0 want 1 /^FAIL nested/go.mod/: 
+FAIL G12: rc=0 want 1 /^FAIL hid/go.mod/: 
+FAIL G13: rc=1 want 0 /-/: FAIL my: expected exactly one go directive, found 0|FAIL tool/go.mod: expected exactly one go directive, found 0|
+PASS G14 (rc=1)
+FAIL E01: rc=0 want 1 /^FAIL .helix-verify/t/go.mod/: 
+FAIL E02: rc=0 want 1 /^FAIL .helix-verify/t/go.mod/: 
+PASS G04 non-git fallback reads it
+FAIL N50 rc=1: FAIL .helix-verify/g/go.mod: go 1.16, want 1.27.3|ok   core/go.mod: go 1.27.3|
+PASS N51 no git + plain directory: rc 0
+== 60/76 cases as expected
+rc=1
