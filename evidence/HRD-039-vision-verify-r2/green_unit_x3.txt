@@ -1,0 +1,130 @@
+# Round-2 GREEN unit run x3 (UNIT-CLASS: llmctl stub + loopback fixture HTTP server; NOT a live model run), 2026-11-30T15:59:11Z
+## iteration 1: python3 -W error::ResourceWarning -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call (tests.test_vision_verify.T.test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call) ... ok
+test_checked_in_manifest_shape (tests.test_vision_verify.T.test_checked_in_manifest_shape) ... ok
+test_each_run_gets_a_new_run_id (tests.test_vision_verify.T.test_each_run_gets_a_new_run_id) ... ok
+test_empty_answer_on_a_control_is_a_defect_unless_allowed (tests.test_vision_verify.T.test_empty_answer_on_a_control_is_a_defect_unless_allowed) ... ok
+test_endpoint_command_failure_is_refused_even_if_it_prints_a_url (tests.test_vision_verify.T.test_endpoint_command_failure_is_refused_even_if_it_prints_a_url) ... ok
+test_endpoint_is_asked_for_the_validated_profile (tests.test_vision_verify.T.test_endpoint_is_asked_for_the_validated_profile) ... ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_failed_rerun_leaves_no_stale_outputs (tests.test_vision_verify.T.test_failed_rerun_leaves_no_stale_outputs) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+test_green_golden_pass_and_bad_control_rejected (tests.test_vision_verify.T.test_green_golden_pass_and_bad_control_rejected) ... ok
+test_image_in_subfolder_with_separate_out (tests.test_vision_verify.T.test_image_in_subfolder_with_separate_out) ... ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_models_endpoint_refusal_is_refused (tests.test_vision_verify.T.test_models_endpoint_refusal_is_refused) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_same_image_answered_differently_is_nondeterministic (tests.test_vision_verify.T.test_same_image_answered_differently_is_nondeterministic) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_sums_hash_the_judged_png_not_a_same_named_file_in_out (tests.test_vision_verify.T.test_sums_hash_the_judged_png_not_a_same_named_file_in_out) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_undetermined_bad_timeout_setting (tests.test_vision_verify.T.test_undetermined_bad_timeout_setting) ... ok
+test_undetermined_http_500_mid_run (tests.test_vision_verify.T.test_undetermined_http_500_mid_run) ... ok
+test_undetermined_llmctl_absent (tests.test_vision_verify.T.test_undetermined_llmctl_absent) ... ok
+test_undetermined_manifest_not_json (tests.test_vision_verify.T.test_undetermined_manifest_not_json) ... ok
+test_undetermined_missing_image_before_any_model_call (tests.test_vision_verify.T.test_undetermined_missing_image_before_any_model_call) ... ok
+test_undetermined_null_content (tests.test_vision_verify.T.test_undetermined_null_content) ... ok
+test_undetermined_output_not_writable (tests.test_vision_verify.T.test_undetermined_output_not_writable) ... ok
+test_unexpected_exception_is_undetermined_not_a_defect (tests.test_vision_verify.T.test_unexpected_exception_is_undetermined_not_a_defect) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_usage_error_is_undetermined (tests.test_vision_verify.T.test_usage_error_is_undetermined) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+test_verdict_records_endpoint_models_run_and_provenance_gaps (tests.test_vision_verify.T.test_verdict_records_endpoint_models_run_and_provenance_gaps) ... ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 8.946s
+
+OK
+exit=0
+## iteration 2: python3 -W error::ResourceWarning -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call (tests.test_vision_verify.T.test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call) ... ok
+test_checked_in_manifest_shape (tests.test_vision_verify.T.test_checked_in_manifest_shape) ... ok
+test_each_run_gets_a_new_run_id (tests.test_vision_verify.T.test_each_run_gets_a_new_run_id) ... ok
+test_empty_answer_on_a_control_is_a_defect_unless_allowed (tests.test_vision_verify.T.test_empty_answer_on_a_control_is_a_defect_unless_allowed) ... ok
+test_endpoint_command_failure_is_refused_even_if_it_prints_a_url (tests.test_vision_verify.T.test_endpoint_command_failure_is_refused_even_if_it_prints_a_url) ... ok
+test_endpoint_is_asked_for_the_validated_profile (tests.test_vision_verify.T.test_endpoint_is_asked_for_the_validated_profile) ... ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_failed_rerun_leaves_no_stale_outputs (tests.test_vision_verify.T.test_failed_rerun_leaves_no_stale_outputs) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+test_green_golden_pass_and_bad_control_rejected (tests.test_vision_verify.T.test_green_golden_pass_and_bad_control_rejected) ... ok
+test_image_in_subfolder_with_separate_out (tests.test_vision_verify.T.test_image_in_subfolder_with_separate_out) ... ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_models_endpoint_refusal_is_refused (tests.test_vision_verify.T.test_models_endpoint_refusal_is_refused) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_same_image_answered_differently_is_nondeterministic (tests.test_vision_verify.T.test_same_image_answered_differently_is_nondeterministic) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_sums_hash_the_judged_png_not_a_same_named_file_in_out (tests.test_vision_verify.T.test_sums_hash_the_judged_png_not_a_same_named_file_in_out) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_undetermined_bad_timeout_setting (tests.test_vision_verify.T.test_undetermined_bad_timeout_setting) ... ok
+test_undetermined_http_500_mid_run (tests.test_vision_verify.T.test_undetermined_http_500_mid_run) ... ok
+test_undetermined_llmctl_absent (tests.test_vision_verify.T.test_undetermined_llmctl_absent) ... ok
+test_undetermined_manifest_not_json (tests.test_vision_verify.T.test_undetermined_manifest_not_json) ... ok
+test_undetermined_missing_image_before_any_model_call (tests.test_vision_verify.T.test_undetermined_missing_image_before_any_model_call) ... ok
+test_undetermined_null_content (tests.test_vision_verify.T.test_undetermined_null_content) ... ok
+test_undetermined_output_not_writable (tests.test_vision_verify.T.test_undetermined_output_not_writable) ... ok
+test_unexpected_exception_is_undetermined_not_a_defect (tests.test_vision_verify.T.test_unexpected_exception_is_undetermined_not_a_defect) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_usage_error_is_undetermined (tests.test_vision_verify.T.test_usage_error_is_undetermined) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+test_verdict_records_endpoint_models_run_and_provenance_gaps (tests.test_vision_verify.T.test_verdict_records_endpoint_models_run_and_provenance_gaps) ... ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 9.585s
+
+OK
+exit=0
+## iteration 3: python3 -W error::ResourceWarning -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call (tests.test_vision_verify.T.test_case_without_image_and_unsafe_paths_are_bad_manifest_before_any_call) ... ok
+test_checked_in_manifest_shape (tests.test_vision_verify.T.test_checked_in_manifest_shape) ... ok
+test_each_run_gets_a_new_run_id (tests.test_vision_verify.T.test_each_run_gets_a_new_run_id) ... ok
+test_empty_answer_on_a_control_is_a_defect_unless_allowed (tests.test_vision_verify.T.test_empty_answer_on_a_control_is_a_defect_unless_allowed) ... ok
+test_endpoint_command_failure_is_refused_even_if_it_prints_a_url (tests.test_vision_verify.T.test_endpoint_command_failure_is_refused_even_if_it_prints_a_url) ... ok
+test_endpoint_is_asked_for_the_validated_profile (tests.test_vision_verify.T.test_endpoint_is_asked_for_the_validated_profile) ... ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_failed_rerun_leaves_no_stale_outputs (tests.test_vision_verify.T.test_failed_rerun_leaves_no_stale_outputs) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+test_green_golden_pass_and_bad_control_rejected (tests.test_vision_verify.T.test_green_golden_pass_and_bad_control_rejected) ... ok
+test_image_in_subfolder_with_separate_out (tests.test_vision_verify.T.test_image_in_subfolder_with_separate_out) ... ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_models_endpoint_refusal_is_refused (tests.test_vision_verify.T.test_models_endpoint_refusal_is_refused) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_same_image_answered_differently_is_nondeterministic (tests.test_vision_verify.T.test_same_image_answered_differently_is_nondeterministic) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_sums_hash_the_judged_png_not_a_same_named_file_in_out (tests.test_vision_verify.T.test_sums_hash_the_judged_png_not_a_same_named_file_in_out) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_undetermined_bad_timeout_setting (tests.test_vision_verify.T.test_undetermined_bad_timeout_setting) ... ok
+test_undetermined_http_500_mid_run (tests.test_vision_verify.T.test_undetermined_http_500_mid_run) ... ok
+test_undetermined_llmctl_absent (tests.test_vision_verify.T.test_undetermined_llmctl_absent) ... ok
+test_undetermined_manifest_not_json (tests.test_vision_verify.T.test_undetermined_manifest_not_json) ... ok
+test_undetermined_missing_image_before_any_model_call (tests.test_vision_verify.T.test_undetermined_missing_image_before_any_model_call) ... ok
+test_undetermined_null_content (tests.test_vision_verify.T.test_undetermined_null_content) ... ok
+test_undetermined_output_not_writable (tests.test_vision_verify.T.test_undetermined_output_not_writable) ... ok
+test_unexpected_exception_is_undetermined_not_a_defect (tests.test_vision_verify.T.test_unexpected_exception_is_undetermined_not_a_defect) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_usage_error_is_undetermined (tests.test_vision_verify.T.test_usage_error_is_undetermined) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+test_verdict_records_endpoint_models_run_and_provenance_gaps (tests.test_vision_verify.T.test_verdict_records_endpoint_models_run_and_provenance_gaps) ... ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 10.874s
+
+OK
+exit=0

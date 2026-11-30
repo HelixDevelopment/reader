@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""HRD-039 mutation matrix for scripts/vision_verify.py (runs on a temp copy; the working tree is never modified)."""
+"""HRD-039 mutation matrix for scripts/vision_verify.py (runs on a temp copy; the working tree is never modified).
+M* = author mutants, R* = reviewer-authored mutants of PR #47 round 1 adopted verbatim in intent (§11.4.276(D)),
+U* = round-2 mutants on the UNDETERMINED / no-stale-output / determinism rework. Evidence class: UNIT-CLASS."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mutlib
@@ -14,7 +16,7 @@ M = [
  (V, "M6 exit code always 0", "return 1 if bad else 0", "return 0"),
  (V, "M7 case-sensitive judge", "return term.lower() in answer.lower()", "return term in answer"),
  (V, "M8 image sha not of the image", '"image_sha256": sha256_file(png)', '"image_sha256": "0"*64'),
- (V, "M9 endpoint pinning dropped", "if ep and ep.rstrip", "if False and ep.rstrip"),
+ (V, "M9 endpoint pinning dropped", "if a.endpoint and a.endpoint.rstrip", "if False and a.endpoint.rstrip"),
  (V, "M10 model mismatch ignored", "mismatch = model != smodel", "mismatch = False"),
  (V, "M13 bad-control not required", 'errs.append("manifest has no bad-control case")', "pass"),
  (V, "M14 token match degraded to substring", 'if match == "token":', "if False:"),
@@ -29,6 +31,32 @@ M = [
  (V, "M23 vacuity ignores must_not_contain", 'c.get("must_contain", []) + c.get("must_not_contain", [])', 'c.get("must_contain", [])'),
  (V, "M24 controls judged before goldens", 'key=lambda c: c.get("role", "golden") != "golden"', 'key=lambda c: c.get("role", "golden") == "golden"'),
  (V, "M25 vacuity checked against nothing", 'pa = golden_answer.get(c["control_of"], "")', 'pa = answer'),
+ (V, "R1 SHA256SUMS hash zeroed", 'lines.append(f"{sha256_file(p)}  {rel}\\n")', 'lines.append(f"{\'0\'*64}  {rel}\\n")'),
+ (V, "R2 temperature 0 -> 1 (determinism)", '{"temperature": 0, "seed": seed', '{"temperature": 1, "seed": seed'),
+ (V, "R3 unknown role accepted", 'if role not in ("golden", "bad-control"):', "if False:"),
+ (V, "R4 unknown match accepted", 'if c.get("match", "substring") not in ("substring", "token"):', "if False:"),
+ (V, "R5 endpoint-refusal branch dropped", "if e.returncode != 0 or not e.stdout.strip():", "if False:"),
+ (V, "R6 /v1/models failure returns 0",
+  'print(f"vision_verify: REFUSED - cannot read {ep}/v1/models: {ex}", file=sys.stderr)\n        return 3',
+  'print(f"vision_verify: REFUSED - cannot read {ep}/v1/models: {ex}", file=sys.stderr)\n        return 0'),
+ (V, "R7 SHA256SUMS omits verdict files", 'for p in (os.path.join(a.shots, r["image"]), os.path.join(out, r["verdict_file"])):', 'for p in (os.path.join(a.shots, r["image"]),):'),
+ (V, "R8 endpoint asked for a different profile than the gate", 'e = llmctl("endpoint", a.profile)', 'e = llmctl("endpoint", "other-profile")'),
+ (V, "U1 UNDETERMINED reported as defect (exit 1)", 'print(f"vision_verify: UNDETERMINED - {ex}", file=sys.stderr)\n        return 2', 'print(f"vision_verify: UNDETERMINED - {ex}", file=sys.stderr)\n        return 1'),
+ (V, "U2 unexpected exception reported as defect (exit 1)", 'unexpected {type(ex).__name__}: {ex}", file=sys.stderr)\n        return 2', 'unexpected {type(ex).__name__}: {ex}", file=sys.stderr)\n        return 1'),
+ (V, "U3 null answer not detected", "if not isinstance(content, str):", "if False:"),
+ (V, "U4 image pre-flight skipped", "if not os.path.isfile(png) or not os.access(png, os.R_OK):", "if False:"),
+ (V, "U5 stale outputs not removed", "if os.path.isfile(p) and not os.path.islink(p):\n                os.unlink(p)", "if False:\n                os.unlink(p)"),
+ (V, "U6 SUMS paths not relative to --out", "rel = os.path.relpath(p, out)", "rel = os.path.basename(p)"),
+ (V, "U7 unsafe image paths accepted", "elif not safe_rel(c[\"image\"]):", "elif False:"),
+ (V, "U8 missing image key accepted", 'if "image" not in c:\n            errs.append', 'if False:\n            errs.append'),
+ (V, "U9 empty control answer counts as rejection", 'if role == "bad-control" and not answer.strip() and not c.get("allow_empty_answer"):', "if False:"),
+ (V, "U10 nondeterministic answers not compared", "nondet = c[\"image\"] in seen_answer and seen_answer[c[\"image\"]] != answer", "nondet = False"),
+ (V, "U11 top_k dropped", '"top_k": 1, "max_tokens"', '"max_tokens"'),
+ (V, "U12 run_id not recorded", '"run_id": run_id, ', ""),
+ (V, "U13 manifest read errors not caught", "except (OSError, ValueError, KeyError, TypeError) as ex:\n        raise Undetermined(f\"cannot read manifest", "except ZeroDivisionError as ex:\n        raise Undetermined(f\"cannot read manifest"),
+ (V, "U14 llmctl spawn failure not caught", "except (OSError, subprocess.TimeoutExpired) as ex:", "except ZeroDivisionError as ex:"),
+ (V, "U15 non-integer timeout not caught", 'raise Undetermined("LLMCTL_VALIDATE_TIMEOUT is not an integer")', 'raise SystemExit(1)'),
+ (V, "U16 write failure becomes a defect", 'raise Undetermined(f"cannot write outputs to {out}: {ex}")', 'raise SystemExit(1)'),
  (MF, "M26 checked-in manifest: duplicate golden id", '"id": "G-SET"', '"id": "G-LIB"'),
  (MF, "M27 checked-in manifest: a golden degraded to substring match", '"role": "golden",\n   "match": "token",\n   "must_contain": [\n    "Library"', '"role": "golden",\n   "match": "substring",\n   "must_contain": [\n    "Library"'),
  (MF, "M28 checked-in manifest: must_not_contain bad-control loses its forbidden string", '"must_not_contain": [\n    "hq-novel"\n   ],\n   "note": "the library', '"must_not_contain": [],\n   "note": "the library'),
