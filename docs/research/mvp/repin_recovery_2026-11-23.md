@@ -4,7 +4,7 @@ Scope: the 14 "unavailable" local checkouts and 4 checkout/analysis revision mis
 `research/analysis_summary.json` (schema 2, generated 2026-10-28; `analysis_present=111`,
 `current_checkout_present=97`, `current_checkout_matches_analysis=93`). Raw evidence:
 `evidence/campaign-2026-11-23/research/` (`repin_ledger.tsv`, `pin_fetch_probe.txt`, `mismatch_ancestry.txt`).
-NOTE: on `main` only `pin_fetch_probe.txt` is tracked under that directory; `repin_ledger.tsv` and `mismatch_ancestry.txt` are not yet committed, so their figures here are UNCONFIRMED from this tree until that evidence lands.
+NOTE: under that directory `main` tracks `pin_fetch_probe.txt`, `bundles/NOTE.txt` and `bundles/SHA256SUMS`; `repin_ledger.tsv` and `mismatch_ancestry.txt` are not yet committed. Verifiable from tracked files: the 19 pin sha prefixes (in `research/`) and the 18/18 PIN_FETCHABLE + tree match (in `pin_fetch_probe.txt`). UNCONFIRMED from this tree until the two ledgers land: per-pin commit-object sha256, the Wayback figures (5 of 18 without snapshot) and the mismatch dates/ancestry.
 
 ## What "unavailable" and "mismatch" actually mean
 
