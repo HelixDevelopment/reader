@@ -1,0 +1,61 @@
+# cmd: GOTOOLCHAIN=go1.27.3 go build ./... && go vet ./... && go test -count=1 -p 4 ./... (per module core, server, tools/verify) | head c64fd873d265e76dfcce853fee2d347606660033 | tracked changes besides the constitution pointer: 0 | constitution checked out at 6d93ccd19e1c2fe0e1a97ece22b49e962ef3005e (recorded pin 7ac2926fa727e6fe7dade28b98a4177012649fac is not fetchable from github: "not our ref") | sha256 check=36be8ac9209cdd1ae237722d376831163b264322bfc29d66c15e12e6eb1db40f pin-test=26a8e40487e5e5f5b3b62c5c354818c99938e8b03ec75544c2303aa99b8b872f contexts-test=c826280a761a1c2a7ab8add8f19cabcc3176981e01fc0915ee0711a7f363fc3b lib=668a5debea76b74317e0b2c31d9f3d8a4030aa5da0cc27cab068bc5577b87509 hook-installer=8b13986c424338bc331fab360ccc23fe59935e9c69520ca43b41d8631ad4b9a1 | config=1.27.3 | 2026-11-30T17:42:22Z
+== core
+go version go1.27.3 linux/amd64
+build-vet-ok
+ok  	github.com/helixreader/helix/core/cache	0.006s
+ok  	github.com/helixreader/helix/core/formats	0.025s
+ok  	github.com/helixreader/helix/core/hdm	0.012s
+ok  	github.com/helixreader/helix/core/hlc	0.012s
+ok  	github.com/helixreader/helix/core/isbn	0.010s
+ok  	github.com/helixreader/helix/core/pkg/convert	0.027s
+ok  	github.com/helixreader/helix/core/pkg/crypto	0.056s
+ok  	github.com/helixreader/helix/core/pkg/fts	0.005s
+ok  	github.com/helixreader/helix/core/pkg/hdm	0.004s
+ok  	github.com/helixreader/helix/core/pkg/identify	0.005s
+ok  	github.com/helixreader/helix/core/pkg/lcp	24.814s
+ok  	github.com/helixreader/helix/core/pkg/lcpfuzz	0.294s
+ok  	github.com/helixreader/helix/core/pkg/parse/cbz	0.519s
+ok  	github.com/helixreader/helix/core/pkg/parse/epub	0.407s
+ok  	github.com/helixreader/helix/core/pkg/parse/fb2	2.704s
+ok  	github.com/helixreader/helix/core/pkg/parse/mobi	0.282s
+ok  	github.com/helixreader/helix/core/pkg/parse/parseutil	0.007s
+ok  	github.com/helixreader/helix/core/pkg/parse/txt	0.266s
+ok  	github.com/helixreader/helix/core/pkg/pse	0.006s
+ok  	github.com/helixreader/helix/core/pkg/settings	0.003s
+ok  	github.com/helixreader/helix/core/pkg/source	0.003s
+ok  	github.com/helixreader/helix/core/pkg/store	0.152s
+ok  	github.com/helixreader/helix/core/pkg/sync	0.006s
+ok  	github.com/helixreader/helix/core/pkg/theme	0.009s
+ok  	github.com/helixreader/helix/core/sources	0.005s
+rc=0
+== server
+go version go1.27.3 linux/amd64
+build-vet-ok
+?   	github.com/helixreader/helix/server/cmd/helix-http3-check	[no test files]
+ok  	github.com/helixreader/helix/server/cmd/helix-pse-check	0.009s
+?   	github.com/helixreader/helix/server/cmd/helix-server	[no test files]
+?   	github.com/helixreader/helix/server/cmd/helix-verify-backup-restore	[no test files]
+?   	github.com/helixreader/helix/server/cmd/helix-verify-live-server	[no test files]
+?   	github.com/helixreader/helix/server/cmd/helix-verify-live-transport	[no test files]
+ok  	github.com/helixreader/helix/server/internal/aimemory	0.007s
+ok  	github.com/helixreader/helix/server/internal/catalog	0.010s
+ok  	github.com/helixreader/helix/server/internal/config	0.019s
+ok  	github.com/helixreader/helix/server/internal/covers	0.021s
+ok  	github.com/helixreader/helix/server/internal/httpapi	153.115s
+ok  	github.com/helixreader/helix/server/internal/identify	0.060s
+ok  	github.com/helixreader/helix/server/internal/ingest	41.770s
+?   	github.com/helixreader/helix/server/internal/ingest/lcpfixture	[no test files]
+ok  	github.com/helixreader/helix/server/internal/kosync	1.572s
+ok  	github.com/helixreader/helix/server/internal/liveverify	22.318s
+ok  	github.com/helixreader/helix/server/internal/opds	0.017s
+ok  	github.com/helixreader/helix/server/internal/sources	1.032s
+ok  	github.com/helixreader/helix/server/internal/syncstore	0.011s
+rc=0
+== tools/verify
+go version go1.27.3 linux/amd64
+build-vet-ok
+?   	github.com/helixreader/helix/tools/verify/cmd/gomutate	[no test files]
+?   	github.com/helixreader/helix/tools/verify/cmd/uiverify	[no test files]
+ok  	github.com/helixreader/helix/tools/verify/internal/mutation	14.796s
+ok  	github.com/helixreader/helix/tools/verify/internal/uiverify	0.023s
+rc=0

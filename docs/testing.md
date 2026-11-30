@@ -133,3 +133,39 @@ The suite checks visible sample-data disclosure, horizontal overflow, console er
 ## Remaining release gates
 
 Before a production-ready claim, the project still needs the open items in `docs/Issues.md` to reach evidence-backed closure, including complete research and manual license decisions, HelixQA execution, full format fulfillment, native applications and device runs, external OPDS/KOReader/provider interoperability, actual container and Firebase deployment, enterprise-load qualification, verified HelixTrack synchronization, and final secret scanning plus clean archive extraction/build/test.
+
+## Go toolchain pin check (HRD-125)
+
+`config/go_toolchain.txt` is the single declared Go version. `scripts/check_go_toolchain_pin.sh` (local gate 8)
+asserts that every declaration in its covered class agrees with it; the covered class, the scope-outs, the file
+discovery rules and the exit codes are in the script header. Its self-test `tests/test_go_toolchain_pin.sh` is
+local gate 9.
+
+- In a git work tree the check reads tracked and untracked files, minus what the repository's own `.gitignore`
+  files ignore, so gitignored scratch such as `.helix-verify/` is never read. `.git/info/exclude` and the global
+  excludes file are not applied: a scratch directory hidden only there is read, and the check fails loudly.
+- A new, untracked `go.mod` or Dockerfile (for example a module under `tests/` that has not been committed yet)
+  is read. Gate 8 then fails, and so does gate 9, because the self-test first runs the check on this
+  repository's own tree ("FAIL real tree check"; gate 8 names the file). Whoever lands such a module bumps it to
+  the pinned version in the same change.
+- Gate 9 ignores `--root`: it always tests this repository's check against copies of this repository's files.
+- Without git on `PATH`, a git work tree is refused with exit 2 and an explicit message (the check never falls
+  back to reading ignored files); a plain directory is still checked with `find`.
+- `go X.Y.Z` in a go.mod is a minimum; use `scripts/check_go_toolchain_pin.sh --runtime` to compare the Go
+  version the `go` command actually selects in every module directory.
+
+Invocation contexts. The check, its self-test and the gate self-test clear repository-local git variables
+(`GIT_DIR`, `GIT_INDEX_FILE`, ...; `scripts/lib/git_local_env.sh`) before they touch git, because git exports
+an absolute `GIT_INDEX_FILE` to a pre-commit hook for `git commit -a` and partial commits; without that, the
+self-test's temporary repositories wrote the index being committed (review round 3, I-1). The hook written by
+`scripts/gates/install_hooks.sh` passes the committed work tree as `--root`, so a commit in a linked worktree
+or a submodule checks that checkout. `tests/test_go_toolchain_pin_contexts.sh` drives every context through
+its real path: inherited `GIT_INDEX_FILE` / `GIT_DIR`, the hook under `commit -a`, a partial commit, a plain
+commit, `--amend`, a subdirectory, a linked worktree, a merge-conflict resolution, a submodule, and a path with
+spaces and non-ASCII characters (17 min 58 s, measured 2026-11-30 on one host while the
+mutants ran in parallel; `PIN_CTX_SLOW=0` skips the slowest case, reported as SKIP).
+A merge without conflicts runs git's `pre-merge-commit` hook, which the installer does not install, so such a
+merge is not gated. `tests/mutants_go_toolchain_pin.sh` holds the paired mutants of all of these (each
+mutant re-runs one suite: the pin self-test, the gates self-test or one contexts case; the ten check mutants
+took 6 min 29 s on 2026-11-30 on one host); every mutant must be KILLED.
+

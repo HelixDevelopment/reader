@@ -1,0 +1,14 @@
+# cmd: bash scripts/check_go_toolchain_pin.sh && bash tests/test_go_toolchain_pin.sh | merge head 74ec5cf0c2ba0cac34b120b30281208d6bacd0b4 | config=1.27.3 | 2026-11-30T14:20:00Z
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+ok   tools/verify/go.mod: go 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 7 declarations against pin 1.27.3; rc=0
+rc=0
+PASS R01 runtime mismatch fails
+PASS R02 runtime match passes
+== 35/35 cases as expected

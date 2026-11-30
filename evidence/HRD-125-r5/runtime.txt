@@ -1,0 +1,7 @@
+# cmd: check --runtime | clean tree head f24c2bcb74542eb78f829980e34be9bf307a2fa2 (status: 1 changed files; ignored .helix-verify/ present: 1) | check.sh sha256 c0026fb34f640687 | config=1.27.3 | 2026-11-30T15:14:11Z
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+ok   runtime core/go.mod: go env GOVERSION = go1.27.3
+ok   runtime server/go.mod: go env GOVERSION = go1.27.3
+ok   runtime tools/verify/go.mod: go env GOVERSION = go1.27.3
+checked 11 declarations against pin 1.27.3; rc=0
