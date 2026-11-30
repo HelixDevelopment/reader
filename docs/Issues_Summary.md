@@ -2,7 +2,7 @@
 
 Generated from the authoritative SQLite registry.
 
-In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testing: 0, Reopened: 0
+In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testing: 0, Reopened: 0
 
 | ID | Type | Severity | Status | Reopens | Description |
 |---|---|---|---|---:|---|
@@ -105,3 +105,12 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testi
 | HRD-121 | Task | Medium | Queued | 0 | Gate tool gaps found reviewing PR 27: helix-deps ref compared by 7 characters, gitlink_on_remote BLIND instead of FAIL, no pointer-on-main check (OWED-GATE-151) |
 | HRD-122 | Task | Medium | Queued | 0 | Readium LCP test CA root is not distributed with the reference server: shipped EDRLab test provider cert cannot be chain-verified by Helix |
 | HRD-123 | Bug | Medium | Queued | 0 | NeedsLicenseRefresh compares whole-second Status timestamps strictly: an update inside the issuing second is not detected |
+| HRD-124 | Bug | Low | Queued | 0 | Android ExampleInstrumentedTest asserts package com.getcapacitor.app but the app id is org.helixreader.app |
+| HRD-125 | Task | Medium | Queued | 0 | Go toolchain: one explicitly declared Go version, config plus consistency check across go.mod, Dockerfile and docs |
+| HRD-126 | Feature | High | Queued | 0 | Release build and version tooling: version prefix reader, first dev id 0.1.0-dev-0.0.1, decimal-carry -dev- counter |
+| HRD-127 | Feature | Medium | Queued | 0 | Release changelog generator: verdict first, verified, provisional, reopened and overdue listed separately |
+| HRD-128 | Feature | High | Queued | 0 | install.sh curl installer for the Linux server and CLI with SHA256SUMS and minisign signature verification |
+| HRD-129 | Task | High | Queued | 0 | Publish release installables to forges: GitHub and m3w first, then GitLab, Codeberg, GitFlic and GitVerse |
+| HRD-130 | Task | High | Queued | 0 | Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented |
+| HRD-131 | Task | Low | Queued | 0 | HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path |
+| HRD-132 | Task | Low | Queued | 0 | HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers |
