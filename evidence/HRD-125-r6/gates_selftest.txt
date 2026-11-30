@@ -1,0 +1,25 @@
+# cmd: scripts/gates/test_run_local_gates.sh | head c64fd873d265e76dfcce853fee2d347606660033 | tracked changes besides the constitution pointer: 0 | constitution checked out at 6d93ccd19e1c2fe0e1a97ece22b49e962ef3005e (recorded pin 7ac2926fa727e6fe7dade28b98a4177012649fac is not fetchable from github: "not our ref") | sha256 check=36be8ac9209cdd1ae237722d376831163b264322bfc29d66c15e12e6eb1db40f pin-test=26a8e40487e5e5f5b3b62c5c354818c99938e8b03ec75544c2303aa99b8b872f contexts-test=c826280a761a1c2a7ab8add8f19cabcc3176981e01fc0915ee0711a7f363fc3b lib=668a5debea76b74317e0b2c31d9f3d8a4030aa5da0cc27cab068bc5577b87509 hook-installer=8b13986c424338bc331fab360ccc23fe59935e9c69520ca43b41d8631ad4b9a1 | config=1.27.3 | 2026-11-30T17:24:39Z
+PASS good tree exits 0
+PASS 9 per-gate PASS verdict lines
+PASS gofmt drift fails run
+PASS evidence tamper fails run
+PASS ad-hoc bluff type fails run
+PASS bad layer in manifest fails run
+PASS squash landing form in config fails run
+PASS missing delivery config fails run
+PASS account in a consumer file outside the canon corpus does not trip the canon-corpus gate (scope as documented)
+PASS gate 5 FAIL on a constitution without the anchor fails the run (M14)
+PASS gate 6 scans the --constitution override (R03)
+PASS Go version drift fails the run (gate 8)
+PASS failing Go pin self-test fails the run (gate 9 runs it)
+PASS passing Go pin self-test passes gate 9 (other polarity)
+PASS repo hooks dir observable (/home/milosvasic/.cache/claude-tmp/toolchain-pin-r4/repo/.git/hooks), so the untouched check is not vacuous
+PASS installer writes executable pre-commit into given dir
+PASS hook passes the committed work tree as --root
+PASS repo .git/hooks untouched
+PASS installer refuses to overwrite foreign/existing hook
+PASS installer without --hooks-dir only prints (dry run)
+PASS dangling symlink treated as existing, not overwritten
+PASS --hooks-dir without value: usage, rc 2
+== 22 passed, 0 failed
+rc=0

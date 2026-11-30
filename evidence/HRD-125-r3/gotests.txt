@@ -1,0 +1,58 @@
+# cmd: GOTOOLCHAIN=go1.27.3 go build ./... && go vet ./... && go test -count=1 -p 4 ./... (per module core, server, tools/verify) | base head 74ec5cf0c2ba0cac34b120b30281208d6bacd0b4 + uncommitted | config/go_toolchain.txt=1.27.3 | 2026-11-30T14:20:41Z
+== core
+go version go1.27.3 linux/amd64
+build-vet-ok
+--- PASS: TestHRD070CanonicalOutput (0.00s)
+--- PASS: TestHRD070CanonicalRejections (0.00s)
+--- PASS: TestHRD070CanonicalForSigning (0.00s)
+--- PASS: TestHRD070CanonicalErrorText (0.00s)
+--- PASS: TestHRD070CanonicalDepthLimit (0.02s)
+--- PASS: TestHRD070CanonicalErrorMessages (0.01s)
+ok  	github.com/helixreader/helix/core/pkg/lcpfuzz	0.046s
+ok  	github.com/helixreader/helix/core/cache	0.012s
+ok  	github.com/helixreader/helix/core/formats	0.014s
+ok  	github.com/helixreader/helix/core/hdm	0.009s
+ok  	github.com/helixreader/helix/core/hlc	0.015s
+ok  	github.com/helixreader/helix/core/isbn	0.018s
+ok  	github.com/helixreader/helix/core/pkg/convert	0.033s
+ok  	github.com/helixreader/helix/core/pkg/crypto	0.047s
+ok  	github.com/helixreader/helix/core/pkg/fts	0.006s
+ok  	github.com/helixreader/helix/core/pkg/hdm	0.010s
+ok  	github.com/helixreader/helix/core/pkg/identify	0.004s
+ok  	github.com/helixreader/helix/core/pkg/lcp	20.833s
+ok  	github.com/helixreader/helix/core/pkg/lcpfuzz	0.138s
+ok  	github.com/helixreader/helix/core/pkg/parse/cbz	0.487s
+ok  	github.com/helixreader/helix/core/pkg/parse/epub	0.267s
+ok  	github.com/helixreader/helix/core/pkg/parse/fb2	2.536s
+ok  	github.com/helixreader/helix/core/pkg/parse/mobi	0.331s
+ok  	github.com/helixreader/helix/core/pkg/parse/parseutil	0.004s
+ok  	github.com/helixreader/helix/core/pkg/parse/txt	0.264s
+ok  	github.com/helixreader/helix/core/pkg/pse	0.006s
+ok  	github.com/helixreader/helix/core/pkg/settings	0.005s
+ok  	github.com/helixreader/helix/core/pkg/source	0.005s
+ok  	github.com/helixreader/helix/core/pkg/store	0.059s
+ok  	github.com/helixreader/helix/core/pkg/sync	0.004s
+ok  	github.com/helixreader/helix/core/pkg/theme	0.012s
+ok  	github.com/helixreader/helix/core/sources	0.004s
+== server
+go version go1.27.3 linux/amd64
+build-vet-ok
+ok  	github.com/helixreader/helix/server/cmd/helix-pse-check	0.006s
+ok  	github.com/helixreader/helix/server/internal/aimemory	0.018s
+ok  	github.com/helixreader/helix/server/internal/catalog	0.011s
+ok  	github.com/helixreader/helix/server/internal/config	0.014s
+ok  	github.com/helixreader/helix/server/internal/covers	0.019s
+ok  	github.com/helixreader/helix/server/internal/httpapi	117.412s
+ok  	github.com/helixreader/helix/server/internal/identify	0.040s
+ok  	github.com/helixreader/helix/server/internal/ingest	30.249s
+ok  	github.com/helixreader/helix/server/internal/kosync	1.779s
+ok  	github.com/helixreader/helix/server/internal/liveverify	17.735s
+ok  	github.com/helixreader/helix/server/internal/opds	0.020s
+ok  	github.com/helixreader/helix/server/internal/sources	0.383s
+ok  	github.com/helixreader/helix/server/internal/syncstore	0.009s
+== tools/verify
+go version go1.27.3 linux/amd64
+build-vet-ok
+ok  	github.com/helixreader/helix/tools/verify/internal/mutation	12.995s
+ok  	github.com/helixreader/helix/tools/verify/internal/uiverify	0.035s
+# finished 2026-11-30T14:23:23Z

@@ -1,0 +1,11 @@
+# round-2 RED: new check semantics vs the base tools/verify/go.mod (go 1.26) | # cmd: scripts/check_go_toolchain_pin.sh on tools/verify/go.mod at base (go 1.26); head af5e9aa; config 1.27.3; 2026-11-30T14:04:12Z
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+FAIL tools/verify/go.mod: go 1.26, want 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 6 declarations against pin 1.27.3; rc=1
+rc=1

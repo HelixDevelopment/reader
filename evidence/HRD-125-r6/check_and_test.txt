@@ -1,0 +1,89 @@
+# cmd: scripts/check_go_toolchain_pin.sh; tests/test_go_toolchain_pin.sh | head c64fd873d265e76dfcce853fee2d347606660033 | tracked changes besides the constitution pointer: 0 | constitution checked out at 6d93ccd19e1c2fe0e1a97ece22b49e962ef3005e (recorded pin 7ac2926fa727e6fe7dade28b98a4177012649fac is not fetchable from github: "not our ref") | sha256 check=36be8ac9209cdd1ae237722d376831163b264322bfc29d66c15e12e6eb1db40f pin-test=26a8e40487e5e5f5b3b62c5c354818c99938e8b03ec75544c2303aa99b8b872f contexts-test=c826280a761a1c2a7ab8add8f19cabcc3176981e01fc0915ee0711a7f363fc3b lib=668a5debea76b74317e0b2c31d9f3d8a4030aa5da0cc27cab068bc5577b87509 hook-installer=8b13986c424338bc331fab360ccc23fe59935e9c69520ca43b41d8631ad4b9a1 | config=1.27.3 | 2026-11-30T17:23:54Z
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+ok   tools/verify/go.mod: go 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 8 declarations against pin 1.27.3; rc=0
+check rc=0
+PASS C0 (rc=0)
+PASS K01 (rc=1)
+PASS K02 (rc=1)
+PASS K03 (rc=1)
+PASS K04 (rc=1)
+PASS K05 (rc=1)
+PASS K06 (rc=1)
+PASS K07 (rc=1)
+PASS M07 (rc=1)
+PASS M08 (rc=1)
+PASS M09 (rc=1)
+PASS M10 (rc=1)
+PASS M11 (rc=1)
+PASS M12 (rc=1)
+PASS M19 (rc=1)
+PASS M26 (rc=1)
+PASS M13 (rc=1)
+PASS M14 (rc=1)
+PASS M21 (rc=1)
+PASS M22 (rc=1)
+PASS M23 (rc=1)
+PASS M25 (rc=2)
+PASS M27 (rc=2)
+PASS M28 (rc=1)
+PASS M30 (rc=2)
+PASS P15 (rc=0)
+PASS P16 (rc=0)
+PASS P17 (rc=0)
+PASS P18 (rc=0)
+PASS P29 (rc=0)
+PASS P20 (rc=0)
+PASS P24 (rc=0)
+PASS P31 (rc=0)
+PASS N02 (rc=0)
+PASS N03 (rc=1)
+PASS N11 (rc=1)
+PASS N12 (rc=1)
+PASS N13 (rc=1)
+PASS N14 (rc=1)
+PASS N31 (rc=1)
+PASS N40 (rc=1)
+PASS T01 (rc=1)
+PASS T02 (rc=1)
+PASS P02 (rc=0)
+PASS P03 (rc=0)
+PASS T03 (rc=1)
+PASS T03b (rc=1)
+PASS P04 (rc=0)
+PASS T04 (rc=0)
+PASS T04b (rc=1)
+PASS T12 (rc=0)
+PASS T12b (rc=1)
+PASS T14 (rc=1)
+PASS T15 (rc=1)
+PASS B01 (rc=2)
+PASS R01 runtime mismatch fails
+PASS R02 runtime match passes
+PASS R03 runtime checks every go.mod directory
+PASS G01 (rc=0)
+PASS G02 (rc=1)
+PASS G03 (rc=1)
+PASS G05 (rc=0)
+PASS G06 (rc=0)
+PASS G07 (rc=1)
+PASS G08 (rc=1)
+PASS G09 (rc=1)
+PASS G10 (rc=1)
+PASS G11 (rc=1)
+PASS G12 (rc=1)
+PASS G13 (rc=0)
+PASS G14 (rc=1)
+PASS E01 (rc=1)
+PASS E02 (rc=1)
+PASS G04 non-git fallback reads it
+PASS N50 no git + git work tree: explicit exit 2
+PASS N51 no git + plain directory: rc 0
+== 76/76 cases as expected
+pin-test rc=0

@@ -14,7 +14,7 @@
 
 ## Toolchains
 
-- Go 1.27.3, matching both `go.mod` files.
+- Go 1.27.3, matching every `go.mod` (core, server, tools/verify).
 - Node.js and npm versions compatible with the Vite lockfile in the prototype.
 - Python 3 with Playwright and Chromium for browser verification.
 - PostgreSQL, Redis, and optionally pgvector for live integration checks.
