@@ -1,0 +1,23 @@
+"""Disable one validator rule at a time in a TEMP copy of tests/test_helixqa_banks.py; the suite must FAIL (KILLED)."""
+import re, shutil, subprocess, sys, tempfile, os
+root = os.getcwd(); src = open("tests/test_helixqa_banks.py").read()
+rules = ["WEB-RUNNER", "WEB-RUNNER-ISOLATION", "WEB-RUNNER-RAW", "WEB-RUNNER-PROOF", "WEB-HOST-LEAK", "WEB-HOST-BROWSER", "WEB-RUNNER-REF",
+         "WEB-RUNNER-BANK", "WEB-RUNNER-VERIFY", "WEB-RUNNER-INSIDE", "WEB-SELECTOR", "WEB-FIXTURE", "WEB-META", "WEB-ACTION", "WEB-URL",
+         "WEB-FILL", "CRED-FILL", "WEB-PLATFORM", "WEB-ORACLE", "WEB-PIN"]
+survived = 0
+for r in rules:
+    # every emission of the rule becomes a no-op string (list append of a value that never starts with the rule)
+    pat = re.compile(r'(\[?f?)"' + re.escape(r) + r':')
+    n = len(pat.findall(src))
+    mut = pat.sub(lambda m: m.group(1) + '"DISABLED-' + r + ':', src)
+    td = tempfile.mkdtemp(prefix="metamut-")
+    try:
+        os.makedirs(f"{td}/tests"); open(f"{td}/tests/test_helixqa_banks.py", "w").write(mut)
+        # ROOT in the copy must still point at the real repo: patch it
+        p = f"{td}/tests/test_helixqa_banks.py"; t = open(p).read().replace("ROOT = Path(__file__).resolve().parent.parent", f"ROOT = Path({root!r})"); open(p, "w").write(t)
+        rc = subprocess.run([sys.executable, "-m", "unittest", "test_helixqa_banks"], cwd=f"{td}/tests", capture_output=True).returncode
+    finally:
+        shutil.rmtree(td)
+    print(f"{r:22s} sites={n} {'KILLED' if rc else 'SURVIVED'}"); survived += 0 if rc else 1
+print(f"meta-mutation: {len(rules)} rules, {survived} survived")
+sys.exit(1 if survived else 0)

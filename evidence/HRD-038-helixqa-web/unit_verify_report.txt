@@ -1,0 +1,76 @@
+test_attempts_page_state_and_viewport (tests.test_verify_report.T.test_attempts_page_state_and_viewport) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmparcapvhm/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/test_verify_report.py:65: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmparcapvhm/report.json' mode='r' encoding='UTF-8'>
+  make(self.d); self.rep = json.load(open(Path(self.d) / "report.json")); del self.rep["cases"][0]["steps"][0]["page_state"]; self.save(); self.has("page_state")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/test_verify_report.py:66: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmparcapvhm/report.json' mode='r' encoding='UTF-8'>
+  make(self.d); self.rep = json.load(open(Path(self.d) / "report.json")); self.rep["cases"][0]["steps"][0]["page_state"]["viewport_height"] = 757; self.save(); self.has("viewport")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bool_attempts_rejected (tests.test_verify_report.T.test_bool_attempts_rejected) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpejocohf2/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes) ... ok
+test_duplicate_case_ids (tests.test_verify_report.T.test_duplicate_case_ids) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmp4hyu3shb/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_fail_or_skip_step (tests.test_verify_report.T.test_fail_or_skip_step) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmptb8268bn/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_green (tests.test_verify_report.T.test_green) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpam56kud8/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_or_symlinked_report (tests.test_verify_report.T.test_missing_or_symlinked_report) ... ok
+test_no_cases (tests.test_verify_report.T.test_no_cases) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpcmdmxxm2/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_pin_errors_in_report (tests.test_verify_report.T.test_pin_errors_in_report) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmp17p_m03f/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_pins_required_and_checked (tests.test_verify_report.T.test_pins_required_and_checked) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpskmo5ylj/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/test_verify_report.py:60: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpskmo5ylj/report.json' mode='r' encoding='UTF-8'>
+  make(self.d); self.rep = json.load(open(Path(self.d) / "report.json")); self.rep["expected_steps"] = 3; self.save(); self.has("pinned 3")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/test_verify_report.py:61: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpskmo5ylj/report.json' mode='r' encoding='UTF-8'>
+  make(self.d); self.rep = json.load(open(Path(self.d) / "report.json")); self.rep["expected_cases"] = 2; self.save(); self.has("pinned 2")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_screenshot_missing_or_tampered (tests.test_verify_report.T.test_screenshot_missing_or_tampered) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpdzjl5in7/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_screenshot_symlink_rejected (tests.test_verify_report.T.test_screenshot_symlink_rejected) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmp4fbtyj3p/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_totals_must_add_up (tests.test_verify_report.T.test_totals_must_add_up) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpancnqky2/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unreadable_report (tests.test_verify_report.T.test_unreadable_report) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpdh4d1a6g/report.json' mode='r' encoding='UTF-8'>
+  return [f"report.json unreadable: {e}"]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unreferenced_png (tests.test_verify_report.T.test_unreferenced_png) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmpkzcx8rt1/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unsafe_screenshot_name (tests.test_verify_report.T.test_unsafe_screenshot_name) ... /home/milosvasic/.cache/claude-tmp/hrd-helixqa-web/tests/helixqa_web/verify_report.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/tmp2t59pzsj/report.json' mode='r' encoding='UTF-8'>
+  rep = json.load(open(rp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.140s
+
+OK
+exit=0

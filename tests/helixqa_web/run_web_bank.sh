@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# run_web_bank.sh - HRD-038: execute qa/helixqa/web_banks/helix-web.yaml in a rootless, network-less container.
+# usage: run_web_bank.sh <helix-server-bin> <out-dir below evidence/> [bank.yaml]
+#   env: WEBRUNNER = the built webrunner binary (`go build` in tests/helixqa_web with a go.work over the submodules)
+#        ISO_WORK  = scratch directory strictly inside ~/.cache/claude-tmp or ~/.cache/helix-iso (tools/isolation/bindcheck.py)
+#        WEBDIR    = optional (mutant) copy of clients/web; clients/web must already hold node_modules and the built dist/
+# Host side is headless: server + redis via tools/isolation/start_server.sh (MODE=hq: the fixed throwaway credentials the
+# bank hard-codes). The browser runs ONLY inside the container made by tools/isolation/run_container.sh (--network none; the
+# server is reached through the unix-socket bridge on the container's 127.0.0.1:38191). Nothing touches the host display.
+# Output contract of run_container.sh (review rounds 3, 5, 6): the container proof (-p) and the raw streams (-o) stay in a
+# HOST-ONLY directory; after the container stopped $OUT is scanned (safe_io scan --allow) and only sanitized copies are published.
+# Memory: GUI container 1.5 GiB + redis 128 MiB < 2 GiB; one container at a time (refuses if any hrdiso-* is running).
+set -eu
+SERVER_BIN=${1:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}; OUT=${2:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}
+HERE=$(cd "$(dirname "$0")" && pwd); R=$(cd "$HERE/../.." && pwd)
+BANK=${3:-$R/qa/helixqa/web_banks/helix-web.yaml}; : "${WEBRUNNER:?set WEBRUNNER to the built webrunner binary}"
+WORK=${ISO_WORK:?set ISO_WORK to a scratch dir inside ~/.cache/claude-tmp or ~/.cache/helix-iso}
+[ -z "$(podman ps -q --filter name=hrdiso)" ] || { echo "another hrdiso-* container is running; one at a time" >&2; exit 75; }
+"$R/tools/isolation/fresh_out.sh" "$OUT"; OUT=$(cd "$OUT" && pwd)
+RUN=$WORK/hrd038; rm -rf "${RUN:?}"; mkdir -p "$RUN/lib" "$RUN/bin" "$RUN/banks" "$RUN/inside"
+ST=$RUN/st; HW=$RUN/host-proof; RAW=$HW/raw; mkdir -p "$HW"; mkdir -m 700 "$RAW"
+SIO="python3 -I $R/tools/isolation/safe_io.py"; SAN="python3 -I $R/tools/isolation/sanitize.py"
+cleanup() { "$R/tools/isolation/start_server.sh" stop "$ST" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+python3 -I "$R/qa/helixqa/fixtures/make_fixtures.py" "$RUN/lib"
+cp "$WEBRUNNER" "$RUN/bin/webrunner"; chmod 755 "$RUN/bin/webrunner"
+WEB=$R/clients/web; [ -z "${WEBDIR:-}" ] || { cp -a "$WEBDIR" "$RUN/web"; WEB=$RUN/web; }   # WEBDIR: a (mutant) copy of the client
+cp "$BANK" "$RUN/banks/bank.yaml"; cp "$HERE/inside_web_bank.sh" "$RUN/inside/"
+MODE=hq "$R/tools/isolation/start_server.sh" start "$SERVER_BIN" "$ST" "$RUN/lib"
+RC=0
+"$R/tools/isolation/run_container.sh" -n hrdiso-hrd038 -o "$RAW" -p "$HW/container_proof.json" -m 1536m -c 2 -t 600 \
+  -r "$WEB:/work/web" -r "$RUN/inside:/work/inside" -r "$RUN/bin:/work/bin" -r "$RUN/banks:/work/banks" \
+  -r "$HOME/.cache/ms-playwright:/ms-playwright" -w "$OUT:/out" -b "$ST/sock" \
+  -e SERVER=http://127.0.0.1:38191 -e BANK=/work/banks/bank.yaml -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright -e "NO_AUTOEXIT_SHIM=${NO_AUTOEXIT_SHIM:-}" \
+  -- sh /work/inside/inside_web_bank.sh || RC=$?
+# the container is gone: refuse a tainted output tree, then publish sanitized streams and the host-written proof (never raw container bytes)
+$SIO scan "$OUT" --allow || { echo "run_web_bank: $OUT holds a link, special file or non-allow-listed file written by the container: evidence is tainted" >&2; exit 1; }
+[ ! -f "$RAW/stdout.raw" ] || $SAN < "$RAW/stdout.raw" | $SIO put "$OUT" run.txt
+[ ! -f "$RAW/stderr.raw" ] || $SAN --prefix "[container:stderr] " < "$RAW/stderr.raw" | $SIO put "$OUT" run.stderr.txt
+[ ! -f "$HW/container_proof.json" ] || $SIO put "$OUT" container_proof.json < "$HW/container_proof.json"
+# post-run cross-check: report.json re-derived against the files it claims (hashes, counts, pins, attempts, viewport)
+if [ "$RC" -eq 0 ]; then
+  python3 -I "$HERE/verify_report.py" "$OUT/shots" > "$HW/verify.txt" 2>&1 || RC=$?
+else
+  echo "verify_report skipped: container run failed (exit $RC)" > "$HW/verify.txt"
+fi
+echo "exit=$RC" >> "$HW/verify.txt"
+$SAN --prefix "" < "$HW/verify.txt" | $SIO put "$OUT" verify_report.txt
+$SAN --prefix "" < "$HW/verify.txt" >&2
+exit "$RC"
