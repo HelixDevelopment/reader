@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Helix Reader HelixQA bank: service health + capability metadata.
 # Every step asserts an exact status AND exact body content (anti-bluff 11.4.1:
-# no existence-only checks). Run: qa/helixqa/run_helixqa_banks.sh
+# no existence-only checks). Run only via: qa/isolation/run_helixqa_container.sh
 version: "1.0"
 name: "Helix Reader health and capability metadata"
 description: "Liveness, readiness, format registry and source-protocol registry of helix-server"

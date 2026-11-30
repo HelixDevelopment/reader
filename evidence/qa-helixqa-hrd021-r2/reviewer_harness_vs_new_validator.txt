@@ -1,0 +1,18 @@
+CLEAN     CTRL-baseline (must be clean)
+KILLED    CTRL-AWS key in a KOSync body (text scan, must be KILLED)   problems=['SECRET-SHAPE: helix-kosync.yaml matches AKIA[0-9A-Z]{16}', 'CRED-BODY: helix-kosync.yaml:HLX-KOS-001:register body field password not in the fixed allowlist']
+KILLED    B1 bank with zero test cases (test_cases: [])   problems=['CASES-EMPTY: helix-auth.yaml']
+KILLED    B2 case with zero steps (HLX-AUTH-001 steps: [])   problems=['STEPS-EMPTY: helix-auth.yaml:HLX-AUTH-001']
+KILLED    B3 step _skip: true on the anonymous-401 check   problems=["UNKNOWN-KEY: helix-auth.yaml:HLX-AUTH-001:no credentials step keys ['_skip', '_skip_reason']"]
+KILLED    B4 case requires_env on an unset variable (whole case SKIP-OK)   problems=["UNKNOWN-KEY: helix-auth.yaml:HLX-AUTH-003 case keys ['requires_env']"]
+KILLED    B5 unresolved {placeholder} in path (executor SKIPs)   problems=['PLACEHOLDER: helix-catalog.yaml:HLX-CAT-005:work by id /v1/works/{work_id}']
+SURVIVED  B6 real-looking Basic password behind a fake-prefixed user
+KILLED    B7 real-looking random bearer that happens to start with 'd'   problems=['CRED-HEADER: helix-auth.yaml:HLX-AUTH-003:valid admin token reaches validation (400 on empty config, not 401) authorization not in the fixed allowlist']
+KILLED    B8a md5-shaped x-auth-key starting with 'd'   problems=['CRED-HEADER: helix-kosync.yaml:HLX-KOS-003:valid x-auth-key not in the fixed allowlist']
+KILLED    B8b md5-shaped x-auth-key with no fake prefix (expect KILLED)   problems=['CRED-HEADER: helix-kosync.yaml:HLX-KOS-003:valid x-auth-key not in the fixed allowlist']
+KILLED    B9 real-looking password in a request body   problems=['CRED-BODY: helix-kosync.yaml:HLX-KOS-001:register body field password not in the fixed allowlist']
+KILLED    B10 wrong method on an existing route (DELETE /v1/formats)   problems=['ROUTE: helix-health-meta.yaml:HLX-HLT-003:epub entry DELETE /v1/formats not in router']
+KILLED    B11 non-existent OPDS version path (/opds/9.9/...)   problems=['ROUTE: helix-opds.yaml:HLX-OPDS-004:1.2 entry root element GET /opds/9.9/editions/edition-3e9ca79384826e50cdb28606 not in router']
+KILLED    B12 negative-only step (expect_status removed, only expect_body_not_contains left)   problems=['ORACLE: helix-kosync.yaml:HLX-KOS-004:no progress fields leak no integer expect_status']
+KILLED    F1 fixture epub bytes drift from the bank's sha256/size oracle   problems=["FIXTURE-HASH: builder output differs from the pinned sha256 for ['hq-novel.epub']"]
+SURVIVED  F2 wall-clock zip timestamp vs the PR determinism test (2 builds back to back)   problems=['hashes differ from real builder: True']
+controls_ok=True killed=14 survived=2 total_mutants=16

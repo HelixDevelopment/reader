@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Helix Reader HelixQA bank: KOReader sync (kosync) protocol.
 # Reference status codes: duplicate registration = 402 (errors.lua 2002), unknown document = 200 {}.
-# STATEFUL: run against a fresh Redis (the runner flushes it) - the cases are ordered and
+# STATEFUL: run against a fresh Redis (qa/isolation/run_helixqa_container.sh starts a per-run redis) - the cases are ordered and
 # HLX-KOS-001 creates the user the later cases use. The key is the 32-char KOReader digest.
 version: "1.0"
 name: "Helix Reader KOSync"
