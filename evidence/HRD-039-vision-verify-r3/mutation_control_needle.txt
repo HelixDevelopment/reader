@@ -1,0 +1,5 @@
+# Round-3 control needle for the mutation harness (UNIT-CLASS): an EQUIVALENT mutant (comment text change in scripts/vision_verify.py) run through mutlib.run with the same paths and test command as scripts/mutate_vision_verify.py must be reported SURVIVED; expected exit=1
+baseline on the copy: GREEN
+CTRL equivalent mutant (comment only): SURVIVED
+mutation: 1 mutants, 1 survived/invalid; working tree untouched
+exit=1

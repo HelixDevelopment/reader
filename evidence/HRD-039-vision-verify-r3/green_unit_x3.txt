@@ -1,0 +1,15 @@
+## run 1 2026-11-30T17:45:09Z head=1a7faf8b8a170f56ce6cf696fe12d86da00c24c1 script sha256=e84826835f63370ea69ce7c977bc46fb6d5402366a6977e873aebed28a2ab031 tests sha256=1ab0175a492c1d0ffdb1b2c2875b42288a48b682edfbecc34d23e25767dbed45; python3 -B -W error::ResourceWarning -m unittest tests.test_vision_verify
+Ran 71 tests in 24.456s
+
+OK
+rc=0
+## run 2 2026-11-30T17:45:34Z head=1a7faf8b8a170f56ce6cf696fe12d86da00c24c1 script sha256=e84826835f63370ea69ce7c977bc46fb6d5402366a6977e873aebed28a2ab031 tests sha256=1ab0175a492c1d0ffdb1b2c2875b42288a48b682edfbecc34d23e25767dbed45; python3 -B -W error::ResourceWarning -m unittest tests.test_vision_verify
+Ran 71 tests in 24.858s
+
+OK
+rc=0
+## run 3 2026-11-30T17:45:59Z head=1a7faf8b8a170f56ce6cf696fe12d86da00c24c1 script sha256=e84826835f63370ea69ce7c977bc46fb6d5402366a6977e873aebed28a2ab031 tests sha256=1ab0175a492c1d0ffdb1b2c2875b42288a48b682edfbecc34d23e25767dbed45; python3 -B -W error::ResourceWarning -m unittest tests.test_vision_verify
+Ran 71 tests in 24.612s
+
+OK
+rc=0

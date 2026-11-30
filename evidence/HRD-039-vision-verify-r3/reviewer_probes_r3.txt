@@ -1,0 +1,44 @@
+## reviewer round-2 probes (rev-pr47b/probe2.py sha256 7176666654a1a90d..., probe3.py 36a911faac8c8ece...) run against the round-3 script sha256 e84826835f63370e...
+## Only change to the reviewer's files: three lines that read a verdict file or list --out now tolerate their absence
+## (the round-3 tool writes nothing when it is UNDETERMINED / INCOMPLETE / BAD MANIFEST). Class: UNIT-CLASS (11.4.289(C)).
+## probe2
+A stale: rerun gate-refused                                    | run1 rc=0 | run2 rc=3 | SUMS present, sha256sum -c rc=0 | ['.vision_verify_owned.json', 'VISION_SHA256SUMS', 'lib.png.golden.vision.json', 'set.png.bad-control.vision.json'] | vision_verify: REFUSED - llmctl require-validated vision exit 1:
+A stale: rerun image-missing                                   | run1 rc=0 | run2 rc=2 | SUMS present, sha256sum -c rc=1 | ['.vision_verify_owned.json', 'VISION_SHA256SUMS', 'lib.png.golden.vision.json', 'set.png.bad-control.vision.json'] | vision_verify: UNDETERMINED - image 'set.png' not found or unreadable 
+A stale: rerun bad-manifest                                    | run1 rc=0 | run2 rc=4 | SUMS present, sha256sum -c rc=0 | ['.vision_verify_owned.json', 'VISION_SHA256SUMS', 'lib.png.golden.vision.json', 'set.png.bad-control.vision.json'] | vision_verify: BAD MANIFEST - manifest has no bad-control case
+A stale: rerun different-manifest-midrun-fail                  | run1 rc=0 | run2 rc=2 | no SUMS | [] | vision_verify: UNDETERMINED - model call for /home/milosvasic/.cache/c
+B golden FAIL on 1st call, HTTP 500 on 2nd                     | rc=1 | stdout='FAIL                   golden       lib.png\nvision_verify: INCOMPLETE - 1 defect(s) determined before the run stopped; nothing written; run_id cbade45b60654a00b0b4aecdf2c269ce' | vision_verify: INCOMPLETE - model call for /home/milosvasic/.cache/claude-tmp/probe2-25rcr
+C extra args ('--help',)                                       | rc=2 | out dir exists=False | stdout starts ''
+C extra args ('--he',)                                         | rc=2 | out dir exists=False | stdout starts ''
+C extra args ('-h',)                                           | rc=2 | out dir exists=False | stdout starts ''
+D1 verdict name is a symlink to a victim                       | rc=2 | victim intact=True | link replaced by regular file=False
+D2 verdict name is a directory                                 | rc=2 | dir+content intact=True | ['lib.png.golden.vision.json'] | vision_verify: UNDETERMINED - output path /home/milosvasic/.cache/claude-tmp/pro
+D3 VISION_SHA256SUMS is a directory                            | rc=2 | dir+content intact=True | ['VISION_SHA256SUMS'] | vision_verify: UNDETERMINED - output path /home/milosvasic/.cache/claude-tmp/pro
+D4 VISION_SHA256SUMS is a symlink to a victim                  | rc=2 | victim intact=True
+D5 --out/sub is a symlink to a victim dir (rerun fails mid-run) | rc=2 | victim file outside --out still exists=True
+D6 --out==--shots, an INPUT image named like a verdict file    | rc=4 | input image still present=True | vision_verify: BAD MANIFEST - output name(s) ['lib.png.golden.vision.json'] collide with a
+D7 --out==--shots, an INPUT image named VISION_SHA256SUMS      | rc=4 | vision_verify: BAD MANIFEST - output name(s) ['VISION_SHA256SUMS'] collide with an input (
+E image under --shots is a symlink to a file outside --shots   | rc=2 (read+sent the outside file)
+F PNG replaced after the model read it                         | rc=2 | verdict=NO-VERDICT-FILE | recorded image_sha256==judged bytes=False | recorded==replacement bytes=False | no SUMS
+G chat answer is a JSON list                                   | rc=2 | vision_verify: UNDETERMINED - model call for /home/milosvasic/.cache/claude-tmp/ | no SUMS
+G /v1/models is a JSON list                                    | rc=3 | vision_verify: REFUSED - cannot read http://127.0.0.1:46857/v1/models: list indi | no SUMS
+G 5 MB answer                                                  | rc=0 |  | SUMS present, sha256sum -c rc=0
+G unicode + lone surrogate + RTL override in answer            | rc=0 |  | SUMS present, sha256sum -c rc=0
+H doc is a list                                                | rc=4 | vision_verify: BAD MANIFEST - manifest is not a JSON object with a "cases" list | 
+H doc without cases                                            | rc=4 | vision_verify: BAD MANIFEST - manifest is not a JSON object with a "cases" list | 
+H cases is a dict                                              | rc=4 | vision_verify: BAD MANIFEST - manifest 'cases' is not a list | 
+H image is a list (unhashable)                                 | rc=4 | vision_verify: BAD MANIFEST - image ['lib.png'] is not a normalised relative path inside - | 
+H control_of is a list (unhashable)                            | rc=4 | vision_verify: BAD MANIFEST - bad-control 'set.png' control_of ['G-LIB'] is not a golden i | 
+H golden id is a dict (unhashable)                             | rc=4 | vision_verify: BAD MANIFEST - golden 'lib.png' id must be a string; bad-control 'set.png'  | 
+H image with a newline                                         | rc=4 | vision_verify: BAD MANIFEST - image 'se\nt.png' is not a normalised relative path inside - | no SUMS
+I 'lib.png' FAIL + './lib.png' PASS                            | rc=4 | stdout='' | files=[] | verdicts on disk=[] | no SUMS
+J stdout -> /dev/full (clean run)                              | rc=0 | vision_verify: note - stdout could not be written ([Errno 28] No space left on device); th | SUMS present, sha256sum -c rc=0
+J stdout -> /dev/full (defect run)                             | rc=1 | vision_verify: note - stdout could not be written ([Errno 28] No space left on device); th | SUMS present, sha256sum -c rc=0
+probe dir removed: True
+## probe3
+T1 finish_reason=length hides the forbidden 'Error' banner : rc=2 |  | finish_reason recorded=False
+T1-control same screens, full answer (finish_reason=stop)  : rc=1 | PASS                   golden       lib.png / FAIL                   golden       set.png / REJECTED-AS-EXPECTED   bad-control  set.png / vision_verify: 3 images, 1 defect(s), run_id 2856951dcbad435cb25386dc7607debc
+T2 finish_reason=length cuts a required string           : rc=1 | FAIL                   golden       set.png / vision_verify: INCOMPLETE - 1 defect(s) determined before the run stopped; nothing written; run_id 7f6f52e150f74e5d993fde4feaa299bb
+T3 allow_empty_answer="false" (a string) + empty answer   : rc=4 |  | vision_verify: BAD MANIFEST - allow_empty_answer of 'set.png' must be true or false (a JSON bool)
+T4 golden FAIL determined, then set.png vanishes mid-run  : rc=1 | stdout='FAIL                   golden       lib.png / vision_verify: INCOMPLETE - 1 defect(s) determined before the run stopped; nothing written; run_id 4468648cdf3a44d18c33e5f9a133cad1' | vision_verify: INCOMPLETE - cannot read image /home/milosvasic/.cache/claude-tmp/probe3-nt4rhx82/defect-then-v
+T5 llmctl hangs (sh forks sleep 75), tool timeout is 60 s : rc=2 | elapsed=60.2s | vision_verify: UNDETERMINED - cannot run llmctl require-validated vision: TimeoutExpired: Command '['/home/mil
+probe dir removed: True
