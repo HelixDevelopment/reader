@@ -27,3 +27,5 @@ Keep 1.27.3, do not pin down to 1.26.8:
 - HRD-125 adds one config file declaring `1.27.3` and a consistency check with a paired mutant per file kind.
 - The older go1.26.8 host statement in `EVIDENCE.md` describes the 2026-11-20 campaign host, not the project pin.
 - Whether the check is wired into `scripts/gates/run_local_gates.sh` is UNKNOWN and decided in HRD-125.
+- Superseded 2026-11-30 by HRD-125 (PR #44): the check is wired into `scripts/gates/run_local_gates.sh` as
+  gate 8 (`go_toolchain_pin_check`) and its self-test as gate 9 (`go_toolchain_pin_selftest`).

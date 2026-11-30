@@ -11,9 +11,17 @@
 #   5 cm_pr_delivery_anchor_wired              constitution §11.4.297 anchor wired (runs on the pinned constitution)
 #   6 cm_pr_delivery_account_name_free         §11.4.297(D)(1): accounts of config/delivery.conf absent from the rule corpus
 #   7 pr_delivery_config_valid                 config/delivery.conf parses under scripts/pr/deliver.py (closed sets, no unknown key)
-#   8 go_toolchain_pin_check                   HRD-125: every Go version declaration equals config/go_toolchain.txt
-#                                              (scripts/check_go_toolchain_pin.sh over the tree under test)
-#   9 go_toolchain_pin_selftest                HRD-125: paired mutants of that check (tests/test_go_toolchain_pin.sh)
+#   8 go_toolchain_pin_check                   HRD-125: every Go version declaration in the check's covered class
+#                                              (see the header of scripts/check_go_toolchain_pin.sh) equals
+#                                              config/go_toolchain.txt, over the tree under test (--root)
+#   9 go_toolchain_pin_selftest                HRD-125: paired mutants of that check (tests/test_go_toolchain_pin.sh).
+#                                              It ignores --root: it tests THIS repository's check on copies of
+#                                              THIS repository's declaration files, so it also fails when this
+#                                              repository itself drifts (gate 8 names the file)
+# Invocation contexts (plain shell, --root, the pre-commit hook under commit / commit -a / partial / amend /
+# merge resolution, a subdirectory, a linked worktree, a submodule, paths with spaces or non-ASCII) are driven
+# by tests/test_go_toolchain_pin_contexts.sh; the runner itself passes git's hook environment unchanged to the
+# gates (gate 2 reads the index being committed); gates 8 and 9 clear repository-local git variables themselves.
 # Output: one line per gate "GATE <name> PASS|FAIL" (gate detail printed above it), then a summary.
 # Usage: scripts/gates/run_local_gates.sh [--root DIR] [--constitution DIR]
 #        --root          tree under test (default: this repository)
