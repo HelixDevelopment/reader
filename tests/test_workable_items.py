@@ -861,7 +861,7 @@ class WorkableItemsTest(unittest.TestCase):
             self.assertTrue(self.errors_containing(f"{a}: composes_with"), (bad, wi.validate(self.db)))
 
     def test_validate_composes_with_message_names_the_offending_links(self):
-        # m1: a worse state must yield a new error string, or the baseline gate cannot see it.
+        # The message names the offending links for the reader (the writers' gate compares offender sets, see the gate matrix test).
         a, b = self.add(), self.add()
         self.set_links(a, [b, b])
         first = self.errors_containing(f"{a}: composes_with")
@@ -940,6 +940,104 @@ class WorkableItemsTest(unittest.TestCase):
         self.upd(a, composes_with=b)  # full repair through update
         self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b])
         self.assertEqual(wi.validate(self.db), [])
+
+    # --- the commit gate: item scope x category x change kind (HRD-138 round 3, class enumeration) ---------------
+
+    def fresh_registry(self, tag):
+        """Swap in a new empty registry (own database and docs directory) with six items: A..E open, F closed."""
+        root = self.root / tag
+        (root / "docs").mkdir(parents=True)
+        db = wi.connect(root / "workable_items.db")
+        self.addCleanup(db.close)
+        self.db, self.docs = db, root / "docs"
+        ids = [self.add() for _ in range(6)]
+        self.db.execute("UPDATE items SET status='Implemented (→ Fixed.md)', current_location='Fixed' WHERE atm_id=?", (ids[5],))
+        self.refresh_hash()
+        return ids
+
+    def import_edits(self, edits, clones=None):
+        """Export, rewrite the composes line of the named items (and append clones of an item under new ids), import."""
+        wi.export(self.db, self.docs, include_pdf=False)
+        for name in ("Issues.md", "Fixed.md"):
+            path = self.docs / name
+            body = path.read_text()
+            for atm, links in edits.items():
+                start = body.find(f"## [{atm}]")
+                if start < 0:
+                    continue
+                line = re.compile(r"\*\*Composes with:\*\* [^\n]*").search(body, start)
+                body = body[:line.start()] + "**Composes with:** " + (", ".join(links) if links else "None recorded") + body[line.end():]
+            if name == "Issues.md":
+                for new_id, (source, links) in (clones or {}).items():
+                    begin = body.index(f"## [{source}]")
+                    nxt = body.find("\n## [", begin + 1)
+                    section = body[begin:nxt if nxt > 0 else len(body)].rstrip("\n")
+                    section = section.replace(f"## [{source}]", f"## [{new_id}]", 1)
+                    section = re.sub(r"\*\*Composes with:\*\* [^\n]*", lambda _m: "**Composes with:** " + ", ".join(links), section, count=1)
+                    body = body.rstrip("\n") + "\n\n" + section + "\n"
+            path.write_text(body)
+        return wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="gate matrix")
+
+    def gate_cell(self, label, dirty, edits, refused, clones=None):
+        """One cell of the matrix: dirty = {item index: links}; edits = {item index: links}; links may use ids by index (ints)."""
+        ids = self.fresh_registry(label)
+        resolve = lambda links, me=None: [ids[x] if isinstance(x, int) else (me if x == "SELF" else x) for x in links]
+        for index, links in dirty.items():
+            self.set_links(ids[index], resolve(links, ids[index]))
+        edit_map = {ids[index]: resolve(links, ids[index]) for index, links in edits.items()}
+        new_id = f"{KEY}-{len(ids) + 1:03d}"
+        clone_map = {new_id: (ids[src], resolve(links, new_id)) for src, links in (clones or {}).items()}
+        before = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
+        if refused:
+            with self.assertRaises(ValueError, msg=label):
+                self.import_edits(edit_map, clone_map)
+            after = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
+            self.assertEqual(after, before, label)
+            self.assertEqual(self.db.execute("SELECT count(*) FROM items").fetchone()[0], len(ids), label)
+        else:
+            self.import_edits(edit_map, clone_map)
+            for index, links in edits.items():
+                self.assertEqual(wi.require_item(self.db, ids[index])["composes_with"], resolve(links, ids[index]), label)
+
+    def test_commit_gate_matrix_item_scope_category_change_kind(self):
+        """The class 'gate item scope x category x change kind', every cell for the import writer.
+
+        Items: 0..4 open (0 = a, 1 = b, 2 = c ...), 5 closed. Item scope: same (sole dirty), other (a clean item gains an offender),
+        new (the write creates the item), closed (clean and dirty registry), multi-dirty (first or later in sort order, improve one while
+        worsening the other). Category: unknown, duplicate, self-link. Change: gain a new offender id, gain another copy, trade, improve,
+        reorder. Impossible cells (stated): `add` cannot gain an offender (it stores an empty list; it can only resolve a dangling link,
+        covered by test_writes_that_improve_a_dirty_composes_with_are_accepted) and `update` checks the edited list itself (covered by
+        test_update_composes_with_checks_hold_on_a_dirty_baseline), so the gate's own item dimension is observable through import only."""
+        U1, U2 = f"{KEY}-998", f"{KEY}-999"
+        GAIN = {"unknown": [U2], "duplicate": [3, 3], "self-link": ["SELF"]}
+        for category in ("unknown", "duplicate", "self-link"):
+            with self.subTest(category=category):
+                # same item, sole dirty: gain refused
+                self.gate_cell(f"same-{category}", {0: [U1]}, {0: [U1, *GAIN[category]]}, True)
+                # other item: a clean item gains the category offender while another is dirty
+                self.gate_cell(f"other-{category}", {0: [U1]}, {1: GAIN[category]}, True)
+                # new item created by the write carrying the offender
+                self.gate_cell(f"new-{category}", {0: [U1]}, {}, True, clones={1: GAIN[category]})
+                self.gate_cell(f"new-clean-{category}", {}, {}, True, clones={1: GAIN[category]})
+                # closed item gains the offender, clean registry and dirty registry
+                self.gate_cell(f"closed-clean-{category}", {}, {5: GAIN[category]}, True)
+                self.gate_cell(f"closed-dirty-{category}", {0: [U1]}, {5: GAIN[category]}, True)
+                # multi-dirty: improve the first and worsen the later one; worsen only the later one; worsen the first, improve the later
+                self.gate_cell(f"multi-later-{category}", {0: [U1], 2: [U1]}, {0: [], 2: [U1, *GAIN[category]]}, True)
+                self.gate_cell(f"multi-later-only-{category}", {0: [U1], 2: [U1]}, {2: [U1, *GAIN[category]]}, True)
+                self.gate_cell(f"multi-first-{category}", {0: [U1], 2: [U1]}, {0: [U1, *GAIN[category]], 2: []}, True)
+        # the same offender id on a second item (unknown), trade of one offender id for another, extra copies of a duplicated id
+        self.gate_cell("other-same-unknown-id", {0: [U1]}, {1: [U1]}, True)
+        self.gate_cell("trade-unknown", {0: [U1]}, {0: [U2]}, True)
+        self.gate_cell("more-copies", {0: [3, 3]}, {0: [3, 3, 3]}, True)
+        self.gate_cell("new-duplicate-id", {0: [3, 3]}, {0: [3, 3, 4, 4]}, True)
+        # improvements and reorders are accepted, whatever the item scope
+        self.gate_cell("improve-sole", {0: [U1, U2]}, {0: [U1]}, False)
+        self.gate_cell("improve-all", {0: [U1], 2: [U1]}, {0: [], 2: []}, False)
+        self.gate_cell("improve-closed", {5: [U1, U2]}, {5: [U1]}, False)
+        self.gate_cell("improve-duplicate-copies", {0: [3, 3, 3]}, {0: [3, 3]}, False)
+        self.gate_cell("reorder", {0: [U1, U2]}, {0: [U2, U1]}, False)
+        self.gate_cell("clean-registry-valid-links", {}, {0: [1, 2], 5: [0]}, False)
 
     def test_update_composes_with_checks_hold_on_a_dirty_baseline(self):
         # m2: with the same offender already in the baseline the validator's error string is unchanged, so
