@@ -1,0 +1,21 @@
+# cmd: bash scripts/gates/test_run_local_gates.sh | af5e9aa7b72f6035f5da45c32823e2f1d397506a + changes | 2026-11-30T14:18:42Z
+PASS good tree exits 0
+PASS 9 per-gate PASS verdict lines
+PASS gofmt drift fails run
+PASS evidence tamper fails run
+PASS ad-hoc bluff type fails run
+PASS bad layer in manifest fails run
+PASS squash landing form in config fails run
+PASS missing delivery config fails run
+PASS account in a consumer file outside the canon corpus does not trip the canon-corpus gate (scope as documented)
+PASS gate 5 FAIL on a constitution without the anchor fails the run (M14)
+PASS gate 6 scans the --constitution override (R03)
+PASS Go version drift fails the run (gate 8)
+PASS repo hooks dir observable (/home/milosvasic/.cache/claude-tmp/toolchain-pin/repo2/.git/hooks), so the untouched check is not vacuous
+PASS installer writes executable pre-commit into given dir
+PASS repo .git/hooks untouched
+PASS installer refuses to overwrite foreign/existing hook
+PASS installer without --hooks-dir only prints (dry run)
+PASS dangling symlink treated as existing, not overwritten
+PASS --hooks-dir without value: usage, rc 2
+== 19 passed, 0 failed

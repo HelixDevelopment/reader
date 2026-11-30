@@ -11,6 +11,9 @@
 #   5 cm_pr_delivery_anchor_wired              constitution §11.4.297 anchor wired (runs on the pinned constitution)
 #   6 cm_pr_delivery_account_name_free         §11.4.297(D)(1): accounts of config/delivery.conf absent from the rule corpus
 #   7 pr_delivery_config_valid                 config/delivery.conf parses under scripts/pr/deliver.py (closed sets, no unknown key)
+#   8 go_toolchain_pin_check                   HRD-125: every Go version declaration equals config/go_toolchain.txt
+#                                              (scripts/check_go_toolchain_pin.sh over the tree under test)
+#   9 go_toolchain_pin_selftest                HRD-125: paired mutants of that check (tests/test_go_toolchain_pin.sh)
 # Output: one line per gate "GATE <name> PASS|FAIL" (gate detail printed above it), then a summary.
 # Usage: scripts/gates/run_local_gates.sh [--root DIR] [--constitution DIR]
 #        --root          tree under test (default: this repository)
@@ -35,5 +38,7 @@ gate cm_ledger_row_typed_from_closed_vocabulary bash "$cg/cm_ledger_row_typed_fr
 gate cm_pr_delivery_anchor_wired                bash "$cg/cm_pr_delivery_anchor_wired.sh" --root "$const"
 gate cm_pr_delivery_account_name_free           bash "$cg/cm_pr_delivery_account_name_free.sh" --root "$const" --consumer-config "$root/config/delivery.conf"
 gate pr_delivery_config_valid                   python3 -I -c 'import importlib.util,sys;s=importlib.util.spec_from_file_location("d",sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.parse_config(sys.argv[2]);print("config ok")' "$repo/scripts/pr/deliver.py" "$root/config/delivery.conf"
+gate go_toolchain_pin_check                     bash "$repo/scripts/check_go_toolchain_pin.sh" "$root"
+gate go_toolchain_pin_selftest                  bash "$repo/tests/test_go_toolchain_pin.sh"
 echo "=== local gates: $((total-failed))/$total passed"
 [ $failed = 0 ]

@@ -1,6 +1,6 @@
 module github.com/helixreader/helix/tools/verify
 
-go 1.26
+go 1.27.3
 
 require (
 	github.com/chromedp/cdproto v0.0.0-20260405000525-47a8ff65b46a

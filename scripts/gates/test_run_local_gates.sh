@@ -9,7 +9,8 @@ pass=0; fail=0; ok(){ pass=$((pass+1)); echo "PASS $1"; }; bad(){ fail=$((fail+1
 HDR=$'id\tcapability\tbluff_type\tseverity\tclaim_status\tlayer\tsource\tevidence_path\tevidence_sha256\tproducer\tlast_verified\tnotes'
 mk() { d="$1"; mkdir -p "$d/docs/evidence" "$d/evidence" "$d/core"
   mkdir -p "$d/config"; cp "$repo/config/delivery.conf" "$d/config/delivery.conf"
-  printf 'l1\nl2\nl3\n' > "$d/README.md"; echo ok > "$d/evidence/a.log"; printf 'package x\n\nfunc F() int { return 1 }\n' > "$d/core/a.go"
+  while read -r pf; do mkdir -p "$d/$(dirname "$pf")"; cp "$repo/$pf" "$d/$pf"; done < <(bash "$repo/scripts/check_go_toolchain_pin.sh" --list "$repo")
+  printf 'l1\nl2\nl3\n' >> "$d/README.md"; echo ok > "$d/evidence/a.log"; printf 'package x\n\nfunc F() int { return 1 }\n' > "$d/core/a.go"
   { echo "$HDR"; printf 'LED-001\tcap\tdoc-vs-code-drift\thigh\tVERIFIED\tSOURCE\tREADME.md:2\tevidence/a.log\tnone\tcmd\t2026-11-23\tn\n'; } > "$d/docs/claim_reality_ledger.tsv"
   ( cd "$d" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm i ) >/dev/null 2>&1
   "$here/build_evidence_manifest.sh" --root "$d" >/dev/null 2>&1; }
@@ -17,7 +18,7 @@ g="$here/run_local_gates.sh"
 [ -x "$g" ] || { echo "FAIL run_local_gates.sh missing or not executable"; exit 1; }
 d="$base/good"; mk "$d"; out="$("$g" --root "$d" 2>&1)"; rc=$?
 [ $rc = 0 ] && ok "good tree exits 0" || bad "good tree rc=$rc: $out"
-n="$(echo "$out" | grep -c '^GATE .* PASS$')"; [ "$n" = 7 ] && ok "7 per-gate PASS verdict lines" || bad "verdict lines=$n: $out"
+n="$(echo "$out" | grep -c '^GATE .* PASS$')"; [ "$n" = 9 ] && ok "9 per-gate PASS verdict lines" || bad "verdict lines=$n: $out"
 # per-gate mutations
 d="$base/m1"; mk "$d"; printf 'package x\n\ntype T struct {\n\tA  int\n\tBBB int\n}\n' > "$d/core/bad.go"; out="$("$g" --root "$d" 2>&1)"; rc=$?
 { [ $rc != 0 ] && echo "$out" | grep -q '^GATE gofmt_clean FAIL'; } && ok "gofmt drift fails run" || bad "gofmt mutation rc=$rc"
@@ -41,6 +42,9 @@ d="$base/r03"; mk "$d"; mkdir -p "$base/dirtyconst"; acct="$(sed -n 's/^pr_revie
 for f in Constitution.md CLAUDE.md AGENTS.md QWEN.md GEMINI.md; do printf 'reviewer %s here\n' "$acct" > "$base/dirtyconst/$f"; done
 out="$("$g" --root "$d" --constitution "$base/dirtyconst" 2>&1)"; rc=$?
 { [ $rc != 0 ] && echo "$out" | grep -q '^GATE cm_pr_delivery_account_name_free FAIL'; } && ok "gate 6 scans the --constitution override (R03)" || bad "gate 6 override rc=$rc: $(echo "$out" | grep '^GATE' | tr '\n' '|')"
+# HRD-125: gate 8 (go_toolchain_pin_check) must fail the run when a declaration drifts in the tree under test
+d="$base/m15"; mk "$d"; sed -i 's/^go .*/go 1.26.8/' "$d/server/go.mod"; out="$("$g" --root "$d" 2>&1)"; rc=$?
+{ [ $rc != 0 ] && echo "$out" | grep -q '^GATE go_toolchain_pin_check FAIL'; } && ok "Go version drift fails the run (gate 8)" || bad "gate 8 wiring rc=$rc: $(echo "$out" | grep '^GATE' | tr '\n' '|')"
 # installer
 i="$here/install_hooks.sh"; [ -x "$i" ] || { bad "install_hooks.sh missing"; echo "== $pass passed, $fail failed"; exit 1; }
 rh="$(git -C "$repo" rev-parse --git-path hooks)"; case "$rh" in /*) ;; *) rh="$repo/$rh";; esac
