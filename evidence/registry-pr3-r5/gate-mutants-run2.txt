@@ -1,0 +1,40 @@
+control-unmutated                                                  PASS     failed_tests= 0 key_space_cells=    0 import_matrix_cells=0
+control-gate-off                                                   KILLED   failed_tests=10 key_space_cells= 8053 import_matrix_cells=260
+r2-G03-baseline-registry-wide                                      KILLED   failed_tests= 6 key_space_cells= 1901 import_matrix_cells=56
+r2-G04-first-dirty-item-only                                       KILLED   failed_tests= 4 key_space_cells=  945 import_matrix_cells=108
+r2-G05-closed-items-skipped                                        KILLED   failed_tests= 4 key_space_cells=  853 import_matrix_cells=168
+r3-N01-skip-items-closed-with-their-type-closure                   KILLED   failed_tests= 3 key_space_cells=  220 import_matrix_cells=92
+r3-N02-offenders-of-Issues-location-only                           KILLED   failed_tests= 4 key_space_cells=  853 import_matrix_cells=168
+r3-N03-duplicate-baseline-registry-wide                            KILLED   failed_tests= 5 key_space_cells=  947 import_matrix_cells=28
+r3-N04-gate-ignores-empty-link-growth                              KILLED   failed_tests= 7 key_space_cells= 1689 import_matrix_cells=36
+r3-N05-gate-skips-items-created-by-the-write                       KILLED   failed_tests= 4 key_space_cells= 1023 import_matrix_cells=32
+r3-N06-gate-skips-last-of-several-dirty                            KILLED   failed_tests= 4 key_space_cells=  945 import_matrix_cells=60
+r3-N07-gate-only-when-baseline-has-any-error                       KILLED   failed_tests= 7 key_space_cells= 1561 import_matrix_cells=16
+r3-N08-category-blind-max-copies-per-id                            SURVIVES failed_tests= 0 key_space_cells=    0 import_matrix_cells=0
+r3-N09-last-dirty-item-only                                        KILLED   failed_tests= 6 key_space_cells= 4459 import_matrix_cells=96
+r3-N10-gate-breaks-at-first-unchanged-item                         KILLED   failed_tests= 4 key_space_cells=  372 import_matrix_cells=108
+r3-N11-skip-closed-items-with-evidence                             KILLED   failed_tests= 4 key_space_cells=  853 import_matrix_cells=92
+r3-N12-dirty-registry-checks-only-already-dirty-items              KILLED   failed_tests= 6 key_space_cells= 1752 import_matrix_cells=96
+r4-V01-duplicate-counted-only-for-existing-ids                     KILLED   failed_tests= 5 key_space_cells= 3924 import_matrix_cells=0
+r4-V02-duplicate-skips-the-empty-id                                KILLED   failed_tests= 5 key_space_cells= 1357 import_matrix_cells=0
+r4-V03-known-ids-frozen-at-the-baseline                            KILLED   failed_tests= 7 key_space_cells= 1215 import_matrix_cells=0
+r4-V04-in-progress-items-exempt                                    KILLED   failed_tests= 2 key_space_cells=  216 import_matrix_cells=0
+r4-V05-obsolete-items-exempt                                       KILLED   failed_tests= 2 key_space_cells=  211 import_matrix_cells=0
+r4-V06-closed-bugs-exempt                                          KILLED   failed_tests= 2 key_space_cells=  216 import_matrix_cells=0
+r4-V07-feature-items-exempt                                        KILLED   failed_tests= 2 key_space_cells=  702 import_matrix_cells=0
+r4-V08-own-offender-tolerance-raised-to-registry-max               KILLED   failed_tests= 3 key_space_cells=  205 import_matrix_cells=0
+author-items-outside-baseline-inherit-own-offenders                KILLED   failed_tests= 8 key_space_cells= 3689 import_matrix_cells=116
+author-gate-needs-two-gains-in-one-item                            KILLED   failed_tests= 9 key_space_cells= 5578 import_matrix_cells=245
+author-equal-copies-count-as-growth                                KILLED   failed_tests= 7 key_space_cells= 9030 import_matrix_cells=129
+r5-M01-tolerance-summed-over-the-id-categories                     KILLED   failed_tests= 5 key_space_cells= 1060 import_matrix_cells=0
+r5-M02-item-without-baseline-borrows-first-dirty-items-tolerance   KILLED   failed_tests= 6 key_space_cells= 1107 import_matrix_cells=32
+r5-M03-refusal-names-only-the-first-gained-key                     KILLED   failed_tests= 6 key_space_cells= 2703 import_matrix_cells=15
+r5-M04-own-id-never-an-offender                                    KILLED   failed_tests=10 key_space_cells= 2060 import_matrix_cells=95
+r5-M05-duplicate-needs-three-copies                                KILLED   failed_tests=12 key_space_cells= 4344 import_matrix_cells=138
+r5-M06-gate-known-ids-from-open-items-only                         KILLED   failed_tests= 3 key_space_cells=  121 import_matrix_cells=0
+r5-M07-gate-skips-items-whose-key-set-is-unchanged                 KILLED   failed_tests= 6 key_space_cells=  843 import_matrix_cells=15
+r5-M08-self-link-tolerance-read-from-the-duplicate-key             KILLED   failed_tests= 5 key_space_cells=  161 import_matrix_cells=31
+
+real	13m51.371s
+user	33m26.640s
+sys	1m52.411s

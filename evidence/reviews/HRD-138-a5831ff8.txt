@@ -1,0 +1,272 @@
+VERDICT: NO-GO
+HEAD: a5831ff825a4331a66078a0da7f437bfce95dc32
+
+Independent review, round 2 of at most 5 (§11.4.276), PR #45 HelixDevelopment/reader, branch
+task/HRD-138-registry-pr43-followups. The head is one commit on 3476963 (round-1 head); the base is main 52526ca.
+Reviewer: Opus 5.5 subagent (§11.4.209 primary substrate). Effort: not settable or readable on this dispatch path,
+so no effort level is claimed (§11.4.231(F.2)).
+Round-1 verdict: evidence/reviews/HRD-138-3476963e.txt, sha256 6b29312e502d4e102487eef49bc441d809c05137a86ced94ebbe90eefff555d8.
+That file is byte-identical (cmp) to the round-1 review.txt.
+Workspace: fresh clone under ~/.cache/claude-tmp/rev-pr45b/. Worktrees there: repo (head), mut and mut2 (head, mutants),
+r1 (3476963), base (52526ca), red (head tests + r1 engine). The primary tree and the primary DB were not touched.
+Every probe and mutant ran on scratch SQLite DBs only. Nothing was pushed or merged.
+
+======================================================================
+SUMMARY
+======================================================================
+I1 is closed. Duplicate growth is refused, the refusal message names the duplicate ids, and my own re-expressions of
+X01/X02/X03/X07/X13 are killed by the suite (8/8, two runs).
+
+The head behaviour of the new per-item, per-category commit gate is correct on all 25 of my probe scenarios.
+
+The PROOF of that gate is incomplete. Three of my ten new gate mutants survive the full unit suite in two identical runs.
+All three attack the gate's ITEM dimension. That dimension is claimed in docs/workable-items.md:41, in the commit message
+(F1 bullet) and in the HRD-138 acceptance, but no test drives it.
+
+One survivor (G05) re-opens a refusal that base and round-1 both enforce on a CLEAN registry. A surviving reviewer mutant
+of the batch's proving guard is a source-defect (§11.4.235(D), §11.4.194(6)(d)). It is never minor-class (§11.4.276(G.2)).
+Hence NO-GO with one Important finding, I2.
+
+======================================================================
+FINDINGS
+======================================================================
+
+I2 [Important; finding_layer source-defect; proof-of-batch evidence]
+The commit gate's item scope is claimed but untested. Reviewer mutants G03, G04 and G05 survive.
+
+Code:
+- scripts/workable_items.py:946-954 (commit_write). The loop runs over `after = composes_offenders(db)` (946/948) and
+  takes a per-item baseline (949).
+- scripts/workable_items.py:954 filters every validator string containing ": composes_with must list distinct" out of
+  `introduced`. So for well-formed lists, the ONLY guard is that composes_offenders (360-370) covers every item and that
+  the comparison is per item. If either is narrowed, the validator's own error no longer catches the change.
+
+Claims made:
+- docs/workable-items.md:41: "it compares the offender sets per item and per category ... and refuses only a write that
+  adds an offender or another copy".
+- Commit message, F1 bullet: "compares composes_with offender sets per item and per category".
+
+Tests: tests/test_workable_items.py:886-943 (import_links and the four new tests). Every new test drives exactly ONE item
+(`a`). None has a second dirty item, another item gaining an offender that a dirty item already has, a closed item, or an
+item created by the write itself.
+
+Surviving mutants (unit suite 99 tests OK, skipped=1, in run 1 AND run 2):
+
+G03, line 949: the baseline is looked up registry-wide instead of per item.
+  before = {key: n for offenders in baseline.composes.values() for key, n in offenders.items()}
+  Probe change: Q15. Another item gaining the unknown id a dirty item already has is ACCEPTED.
+  Head, round-1 and base all refuse Q15.
+
+G04, line 948: only the first dirty item in sort order is checked (`sorted(after.items())[:1]`).
+  Probe changes: Q15, Q16, Q17, Q19 are ACCEPTED.
+  - Q16: one import improves HRD-001 and adds a copy to HRD-003.
+  - Q17: worsens the later-sorted dirty item HRD-003.
+  Head refuses all four.
+
+G05, lines 366-368: composes_offenders skips terminal (closed) items.
+  Probe changes: Q18b and Q19.
+  Q18b is on a CLEAN registry. An import that gives a closed item an unknown link is ACCEPTED.
+  Base 52526ca and round-1 3476963 both REFUSE Q18b, so this mutant would silently undo a refusal that predates the PR,
+  because line 954 removes the validator's string.
+
+Why Important and not minor:
+- The fix's own proving guard does not catch a reviewer-authored mutation of the property it claims (§11.4.194(6)(d)).
+- §11.4.235(D): a proving guard whose reviewer mutant survives means the source is not proven correct, so the finding is
+  a source-defect.
+- §11.4.276(G.2): proof-of-batch findings are never minor-class.
+- The class "commit-gate item scope" is new code of this round and was not enumerated (§11.4.276(C)).
+
+Required fix (tests + standing mutants; no engine change is needed, the head behaviour is correct):
+(a) Tests that make G03, G04 and G05 fail:
+    - Q15: another item gains the same offender id.
+    - Q16 + Q17: two dirty items; improve one and worsen the other in one import; worsen only the later-sorted one.
+    - Q18b: closed item, clean registry.
+    - Q19: closed item, dirty registry.
+    - Recommended, against future narrowing: Q25, a new item created by import-md with a dangling link. Head and base
+      both refuse Q25 today.
+(b) Adopt G03, G04 and G05 (or equivalent forms) as standing mutants in scripts/verify_workable_items.py:225-252.
+(c) Record the enumerated class in HRD-138: item = {same, other, new, closed, first/later in sort order, sole/one of
+    several dirty} × category {duplicate, self-link, unknown, empty} × change {new id, more copies, trade, fewer,
+    reorder}.
+
+Round-budget note (§11.4.276(E)): I2 has the same shape as round-1 I1: a gate property is claimed, a class member is
+untested, and a reviewer mutant survives. Both findings are non-MINOR and share that class. If round 3 does not close it,
+the round-3 convergence assessment should treat it as a structural trigger (a fresh fixer instance and a whole-scope
+class enumeration of the gate, not one more member).
+
+M1 [Minor; process-doc] Stale test comment.
+tests/test_workable_items.py:864 says "m1: a worse state must yield a new error string, or the baseline gate cannot see
+it." This has been false since this commit: the gate no longer compares composes strings (line 954 filters them out;
+docs/workable-items.md:41 says so). The assertions there now guard message naming for the reader only. Update the comment.
+
+M2 [Minor; test-instrumentation] A standing mutant is aimed at the wrong assertion.
+The mutant is "validator-duplicate-ids-not-named" (scripts/verify_workable_items.py:228, `problems.append(category)`).
+It strips the names of EVERY category. Its target test,
+test_validate_composes_with_message_names_the_offending_links, therefore fails first at line 873
+(assertIn KEY-999, the unknown name) and never reaches the new duplicate assertion at line 874.
+
+The duplicate naming IS guarded: my X03r leaves unknown ids named and strips duplicate ids, so line 873 still passes,
+and the suite killed it through that test in both runs. By construction that leaves the duplicate assertion at line 874
+(the harness records test names, not lines). But the standing mutant does not prove what its name says. Re-aim it in the X03r form:
+  category if category != "unknown" else ...
+
+M3 [Minor; process-doc] "Test first" wording overstates the RED.
+evidence/registry-pr3-r2/RED-tests-before-engine-fix.txt is exact: 1 FAIL (b,b,b not refused) + 1 ERROR (improve test).
+My own re-run gave the same 1 FAIL + 1 ERROR (head tests on the r1 engine; work/red_rerun.txt).
+
+The commit message, however, says "Test first (RED in ...):" and then lists the I1 cases, the duplicate-naming message
+and the F2 class coverage. Of these:
+- the b,b,c,c case, the duplicate-name assertion and all F2 class tests PASS on the round-1 engine;
+- the round-1 engine was already correct for those members, so they cannot be RED;
+- they are proven only by mutant kills (my X01r–X13b and the standing mutants).
+
+That is legitimate, but the commit and PR body should say so explicitly. The evidence itself is honest, so this is not a
+bluff.
+
+n1 [nit] PR body "Test types run" lists "local gates 7/7, local gates 7/7" twice. It also lists "reference check" with no
+result. Measured: status FAIL, 42 missing (NOWHERE 29, OWNED-BY-UNDELIVERED-WORK 8, OWNED-BY-PENDING-PR 5). This is
+identical to round 1: pre-existing, not introduced by this PR. State the result.
+
+n2 [nit] F3 puts the HRD-056 server-fingerprint re-run in the acceptance of both HRD-132 and HRD-138 ("shared"). Name one
+owner and link the other.
+
+======================================================================
+ROUND-1 FINDINGS: RESOLUTION
+======================================================================
+
+I1, RESOLVED (code + proof).
+- Probes Q03, Q06, Q12, Q20, Q21 and Q24 are refused, and the refusal names the new duplicate id. Base accepts every one
+  of them, and round-1 accepts Q03.
+- X01r, X02r, X02s, X03r, X07r, X07b, X13v and X13b are all killed by the unit suite in two runs.
+
+F1, CODE RESOLVED, PROOF PARTIAL (see I2).
+- Accepted on head: Q02, Q09, Q10, Q13, Q14, Q22, Q23. Round-1 falsely refused Q02 and Q09.
+- Refused on head: Q03–Q08, Q11, Q12, Q15–Q21, Q24, Q25.
+- The per-category and copy-count dimensions are proven: G01, G02 and G06–G10 are killed.
+- The per-item dimension is not proven: G03, G04 and G05 survive.
+
+F2, RESOLVED for the validator and import "position and token" class.
+- X01r, X02r, X02s, X07r, X07b, X13v and X13b are killed.
+- 8 standing mutants were added; verify reports 219 pass / 0 fail.
+- The new gate-item-scope class is open: I2.
+
+F3, RESOLVED. The re-run is in both acceptances (nit n2).
+
+F4, RESOLVED.
+- HRD-137: helix-web.yaml is removed from the title and acceptance (HRD-038 owns it). "34 cases" is stated; the second
+  run is UNCONFIRMED. The anchor correction is in the description. Links are two-way with HRD-038 and HRD-021.
+- I verified the steps statement myself: banks auth 15 + catalog 31 + health 12 + kosync 18 + opds 37 = 113 steps;
+  green-1.txt has 111.
+
+N1, N7: tracked as n8 and n9 of HRD-138 (open, accepted).
+N2: fixed (Q03 refused).
+N3, N5: fixed (GREEN-tests.txt carries its command line).
+N4: recorded in the HRD-138 acceptance.
+N6: fixed (n1–n6 listed).
+
+======================================================================
+CHECKS RUN (this session, head a5831ff unless stated)
+======================================================================
+
+Unit tests:
+- tests.test_workable_items + tests.test_helixqa_banks: Ran 127, OK (skipped=1; no reportlab).
+- tests.test_workable_items with PYTHONPATH=~/.cache/helix-docs-deps: Ran 99, OK.
+- tests.test_pr_deliver: Ran 55, OK.
+
+verify_workable_items.py (with reportlab): 219 pass / 0 fail. Every new standing mutant is killed by its intended test
+(except the M2 aim).
+
+Gates: scripts/gates/run_local_gates.sh: 7/7 passed.
+
+Registry:
+- validate: PASS (138 items).
+- diff: PASS.
+- The 8 md/html exports are byte-identical to committed; the PDF text is identical; outbox_differences is [].
+  The generated docs were not hand-edited.
+
+DB diff r1 → head:
+- Schema unchanged; no items added or removed.
+- item_history is an append-only prefix (289 → 293).
+- Changed items:
+  - HRD-038: composes +HRD-137.
+  - HRD-132: F3 acceptance.
+  - HRD-137: title, description, reproduction, acceptance.
+  - HRD-138: description, acceptance, composes +HRD-038.
+- Other tables unchanged.
+
+Evidence: evidence/registry-pr3-r2/SHA256SUMS 5/5 OK. All 5 hashes and the round-1 review hash match the PR body
+(2440f3df…, 4278cf00…, 27fdb6d9…, 43a81aa1…, 84ce9972…, 6b29312e…). A credential grep of the new evidence found only the
+benign word "token".
+
+Commit and PR body:
+- Exactly one "Roadmap-Item: HRD-138", directly above "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".
+- The PR body has "Test types run" (see n1) and ends with the Claude Code footer.
+- gh pr view: head a5831ff, OPEN.
+
+RED re-run (head tests against the r1 engine, worktree red): 1 FAIL + 1 ERROR, identical to the RED file.
+
+======================================================================
+MUTANT TABLE
+======================================================================
+Harness: work/mutants_r4.py (my own; I did not reuse the author's standing-mutant strings).
+For each mutant: apply it once, run the full tests.test_workable_items suite and the 25 probes of work/probe_r4.py, then
+restore the engine and check its sha256.
+Control engine sha256: d8bd7f6ebe215f75d74cb21b2ab7212d349a7577cbcb99ed56268a213924ab77. The control suite gives 99 OK.
+Run 1 used worktree mut, run 2 used mut2. The verdicts and probe diffs are identical in both runs. Q18a (an integrity hash
+tied to a timestamp) is excluded from the diffs.
+restored=True for every mutant.
+
+| Mutant | Change (scripts/workable_items.py) | Suite | Killing test(s) / probe changes |
+|---|---|---|---|
+| X01r | duplicate counted only in adjacent runs (link_offenders) | KILLED | clean-import, detects-each-member; Q04, Q14 |
+| X02r | self-link only in last position | KILLED | detects-each-member |
+| X02s | self-link only at first index | KILLED | clean-import, growth, detects-each-member; Q05 |
+| X03r | duplicate ids unnamed, unknown still named (_validate msg) | KILLED | message_names_the_offending_links (the duplicate assertion, line 874) |
+| X07r | empty link ignored everywhere (`set(links) - {""}`) | KILLED | clean-import, detects-each-member; Q08, Q21 |
+| X07b | import-md drops empty tokens | KILLED | clean-import; Q08, Q21 |
+| X13v | import-md dedup dict.fromkeys | KILLED | clean-import, growth; Q03,04,06,12,13,14,16,20,21,24 |
+| X13b | import-md dedup sorted(set()) | KILLED | clean-import, growth; same probes as X13v |
+| G01 | gate `>=` (refuses unchanged offenders) | KILLED | improve test (ERROR); 11 probes |
+| G02 | gate compares categories, not ids | KILLED | growth; Q03,06,07,11,12,16,17,20,24 |
+| G03 | baseline registry-wide, not per item (line 949) | SURVIVES | none; Q15 accepted |
+| G04 | only first dirty item checked (line 948) | SURVIVES | none; Q15, Q16, Q17, Q19 accepted |
+| G05 | composes_offenders skips closed items (366-368) | SURVIVES | none; Q18b (clean registry) and Q19 accepted |
+| G06 | duplicate copy count saturates at 2 | KILLED | growth; Q03, Q16 |
+| G07 | unknown never counts as growth | KILLED | clean-import, growth; Q07,08,11,15,17,18b,19 |
+| G08 | self-link never counts as growth | KILLED | clean-import, growth; Q05, Q20 |
+| G09 | clean item treated as its own baseline | KILLED | clean-import; Q04,05,08,15,18b,19 |
+| G10 | gate checks only already-dirty items | KILLED | clean-import; Q04,05,08,15,18b,19 |
+
+Totals: 18 mutants, 15 killed, 3 survive (G03, G04, G05, all on the gate's item dimension).
+
+Probe Q25 (work/probe_newitem.py): import-md adds a NEW item HRD-004 with a dangling link.
+- Head: refused, on a clean and on a dirty registry ("HRD-004: composes_with gained unknown 'HRD-999'").
+- Base: refused, on both.
+
+======================================================================
+UNCONFIRMED (§11.4.6)
+======================================================================
+- verify_workable_items.py was not run on the mutant engines; the kill/survive column comes from the unit suite and the
+  probes only.
+- Whether the author's own standing mutants kill G03/G04/G05-equivalent forms: no such standing mutant exists at
+  verify_workable_items.py:225-252, so none is claimed.
+- The reviewer-request state of the PR (gh shows reviewRequests: []) was not part of this review's scope and is not
+  judged here.
+
+======================================================================
+FILES (sha256; under ~/.cache/claude-tmp/rev-pr45b/work/)
+======================================================================
+9cfa7cf1b0ef0f8d9156201e9c260c3c833f589d8a1afd5f6f7eb70605fc19cd  mutants_r4.py
+d75d41f3ad4aacd5cea666273e41159ec6c9f97100ff764cf2574ba637639a68  probe_r4.py
+4ec6885576ff803bf491572de0ec2bafae46ac384bcc30722f091530f359d8ca  probe_newitem.py
+2727e25497a01755bf225cb4bb47764e5c57aa26a031449a68bc1044a0f0804a  mutants_r4_run1.txt
+13b02369c42e7b2b83765b1727c8ce2190b76959cd741ff2a1bec683b71f591a  mutants_r4_run2.txt
+8c7f6ef04b35f1c3d9ada72e8dec7a35ec8108d3c374d078926f58e687618fd8  probe_r4_mut.txt   (head)
+50962bf258cc2821ee3beb8817beb55f71ab23431cdc6e628936b7b7f198379b  probe_r4_r1.txt    (3476963)
+51cf37587720e7168a95bd6ebc9b257ef71b9d6d90c5d4e833b0128f41ce48d6  probe_r4_base.txt  (52526ca)
+188937ecfaeefa8f5ce1be9b0f097741ecdfe0677aa5ec3a5ca5813b4f3e6d68  red_rerun.txt
+7a02b6fe86072c6683bf19b0f241837b43921f4971ed6c2c3ccae4f178472fd1  verify_head.txt
+e47cbd3a069352f31a6e89ba9da984865b2e7acec223d784d63170881522d0b8  gates_head.txt
+1480064240ac0ff9123aef086f972ba76c6d663f5fc6b5bb3e08facb3f0b63bc  ut_noreportlab.txt
+7359bf25262ee7dd2646a62c14b5630da799bfcaf284b8a3031c4da1b84c8f45  ut_reportlab.txt
+a07389a55d2600d501ad69b04122b46c280828404c9eaa502ee9bfca788d03f5  ut_prdeliver.txt

@@ -1,0 +1,5 @@
+FAIL: test_add_cli_refuses_created_by_outside_the_vocabulary (tests.test_workable_items.WorkableItemsTest.test_add_cli_refuses_created_by_outside_the_vocabulary)
+FAIL: test_update_composes_with_requires_existing_item_ids (tests.test_workable_items.WorkableItemsTest.test_update_composes_with_requires_existing_item_ids)
+FAIL: test_validate_flags_composes_with_unknown_non_id_or_self (tests.test_workable_items.WorkableItemsTest.test_validate_flags_composes_with_unknown_non_id_or_self)
+Ran 90 tests in 16.355s
+FAILED (failures=3, skipped=1)

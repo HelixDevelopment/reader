@@ -1,0 +1,4 @@
+Round 3 of HRD-138 (PR 45). reportlab from PYTHONPATH=~/.cache/helix-docs-deps for verify_workable_items.py.
+- verify_workable_items.py: pass 226 / fail 0 (219 of round 2 + 7: G03 G04 G05 G06 G07 G08 and the re-aimed duplicate-ids mutant counted as a replacement, new entries = 6; the control entries add the rest).
+- tests.test_workable_items 100 + tests.test_helixqa_banks 28 = 128 OK, 1 skipped without reportlab.
+- No RED file this round: the gate behaviour was already correct; the new matrix test and the standing mutants prove it by kills (reviewer mutants G03 G04 G05 survived 99 tests in round 2 and are killed now, see GREEN-verify-workable-items.txt).

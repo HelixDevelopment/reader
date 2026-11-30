@@ -2,7 +2,7 @@
 
 Generated from the authoritative SQLite registry.
 
-In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
+In progress: 21, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
 
 | ID | Type | Severity | Status | Reopens | Description |
 |---|---|---|---|---:|---|
@@ -116,4 +116,5 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 | HRD-134 | Task | Medium | Queued | 0 | Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294) |
 | HRD-135 | Task | High | Queued | 0 | HelixQA run publish accepts an empty banks directory: no run-level case-count floor in qa/isolation/helixqa_publish.py (0 cases publishes with exit 0); ISOLATION-RUNNER check is a substring proxy |
 | HRD-136 | Task | Medium | Queued | 0 | HRD-021 PR 42 review follow-ups: oracle strength, loader parity, route escaping, header determinism, credential hygiene, builder side writes, gate wiring, docstring, README |
-| HRD-137 | Task | Medium | Queued | 0 | HelixQA banks never run live: run them through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR |
+| HRD-137 | Task | Medium | Queued | 0 | Live run of the HelixQA bank versions merged by PR 42 (qa/helixqa/banks, first committed 2026-11-30) through qa/isolation/run_helixqa_container.sh |
+| HRD-138 | Task | Medium | In progress | 0 | Review follow-ups of PR 43 (HRD-133): composes_with hardening gaps, standing-mutant strength, record corrections, missing runtime fingerprint |

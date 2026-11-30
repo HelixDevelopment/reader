@@ -341,6 +341,35 @@ def validate(db: sqlite3.Connection, check_hash: bool = True) -> list[str]:
             db.execute("COMMIT")
 
 
+def link_offenders(atm: str, links: list[str], known_ids: set[str]) -> dict[tuple[str, str], int]:
+    """Offenders of one composes_with list: {(category, id): copies}. Categories: duplicate (an id listed
+    more than once, at any position), self-link (the item's own id), unknown (an id, the empty one
+    included, that is not an item)."""
+    found: dict[tuple[str, str], int] = {}
+    for link in set(links):
+        copies = links.count(link)
+        if copies > 1:
+            found[("duplicate", link)] = copies
+        if link == atm:
+            found[("self-link", link)] = copies
+        if link not in known_ids:
+            found[("unknown", link)] = 1
+    return found
+
+
+def composes_offenders(db: sqlite3.Connection) -> dict[str, dict[tuple[str, str], int]]:
+    """Per item, the composes_with offenders of every item whose list is well-formed."""
+    known_ids = {row[0] for row in db.execute("SELECT atm_id FROM items")}
+    out: dict[str, dict[tuple[str, str], int]] = {}
+    for item in items(db):
+        links = item["composes_with"]
+        if isinstance(links, list) and all(isinstance(link, str) for link in links):
+            found = link_offenders(item["atm_id"], links, known_ids)
+            if found:
+                out[item["atm_id"]] = found
+    return out
+
+
 def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
     errors: list[str] = []
     seen = set()
@@ -382,8 +411,19 @@ def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
             if ASSIGN_RE.search(item[column] or ""):
                 errors.append(f"{atm}: {column} carries the attribution boundary label")
         links = item["composes_with"]
-        if len(set(links)) != len(links) or atm in links or any(link not in known_ids for link in links):
-            errors.append(f"{atm}: composes_with must list distinct existing item ids other than the item itself")
+        if not isinstance(links, list) or not all(isinstance(link, str) for link in links):
+            errors.append(f"{atm}: composes_with must be a list of item id strings")
+        else:
+            # The message names the offending links for the reader; the writers' gate does not compare these
+            # strings but the offender sets (link_offenders), so an improving write is never refused.
+            offenders = link_offenders(atm, links, known_ids)
+            problems = []
+            for category in ("duplicate", "self-link", "unknown"):
+                named = sorted(link for (kind, link) in offenders if kind == category)
+                if named:
+                    problems.append(category if category == "self-link" else category + " " + ", ".join(repr(n) if n == "" else n for n in named))
+            if problems:
+                errors.append(f"{atm}: composes_with must list distinct existing item ids other than the item itself ({'; '.join(problems)})")
         if item["created_by"] not in CREATED_BY_VOCABULARY:
             errors.append(f"{atm}: created_by is not in the vocabulary {sorted(CREATED_BY_VOCABULARY)}")
         if not item["title"].strip():
@@ -886,17 +926,32 @@ def outbox_differences(db: sqlite3.Connection, path: Path) -> list[str]:
     return out or [f"{path.name}: differs from registry"]
 
 
-def write_baseline(db: sqlite3.Connection) -> set[str]:
+class Baseline(set):
+    """The pre-existing validation errors, plus the composes_with offender sets they came from."""
+    composes: dict[str, dict[tuple[str, str], int]]
+
+
+def write_baseline(db: sqlite3.Connection) -> Baseline:
     """First step inside every writer's transaction: refuse tampered content, then record
     the registry's pre-existing validation errors so only NEW ones can fail the commit."""
     require_untampered(db)
-    return set(_validate(db, False))
+    baseline = Baseline(_validate(db, False))
+    baseline.composes = composes_offenders(db)
+    return baseline
 
 
 def commit_write(db: sqlite3.Connection, baseline: set[str]) -> None:
     """Last step of every writer: the registry as it would be committed must not carry any
     validation error that was not already present; otherwise the caller rolls back."""
-    introduced = [e for e in _validate(db, False) if e not in baseline]
+    after = composes_offenders(db)
+    worse = []
+    for atm, found in sorted(after.items()):
+        before = getattr(baseline, "composes", {}).get(atm, {})
+        # per item and per category: a new offender id or another copy of a duplicated id; fewer offenders is an improvement
+        grown = sorted(f"{kind} {link!r}" for (kind, link), copies in found.items() if copies > before.get((kind, link), 0))
+        if grown:
+            worse.append(f"{atm}: composes_with gained " + ", ".join(grown))
+    introduced = [e for e in _validate(db, False) if e not in baseline and ": composes_with must list distinct" not in e] + worse
     if introduced:
         raise ValueError("refused; the change would leave the registry invalid: " + "; ".join(introduced[:5]))
     db.execute("COMMIT")

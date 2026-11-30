@@ -1,0 +1,40 @@
+................................F.....................s............................FE..........
+======================================================================
+ERROR: test_validate_composes_with_reports_non_list_shapes_without_a_traceback (tests.test_workable_items.WorkableItemsTest.test_validate_composes_with_reports_non_list_shapes_without_a_traceback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 861, in test_validate_composes_with_reports_non_list_shapes_without_a_traceback
+    self.assertTrue(self.errors_containing(f"{a}: composes_with"), (bad, wi.validate(self.db)))
+                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 67, in errors_containing
+    return [error for error in wi.validate(self.db) if needle in error]
+                               ~~~~~~~~~~~^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 338, in validate
+    return _validate(db, check_hash)
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 385, in _validate
+    if len(set(links)) != len(links) or atm in links or any(link not in known_ids for link in links):
+           ~~~^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+======================================================================
+FAIL: test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline (tests.test_workable_items.WorkableItemsTest.test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 884, in test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline
+    with self.assertRaises(ValueError) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_validate_composes_with_message_names_the_offending_links (tests.test_workable_items.WorkableItemsTest.test_validate_composes_with_message_names_the_offending_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 872, in test_validate_composes_with_message_names_the_offending_links
+    self.assertNotEqual(first, second)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ['HRD-001: composes_with must list distinct existing item ids other than the item itself'] == ['HRD-001: composes_with must list distinct existing item ids other than the item itself']
+
+----------------------------------------------------------------------
+Ran 95 tests in 21.237s
+
+FAILED (failures=2, errors=1, skipped=1)

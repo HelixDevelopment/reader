@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Round-4 reviewer probes (PR 45 / HRD-138). Usage: probe_r4.py <engine.py> <out.jsonl>
+
+Each scenario builds its own scratch registry (EVIDENCE_ROOT = a scratch dir), sets the baseline with a raw
+edit + recorded hash refresh (as the unit tests' set_links does), then runs ONE writer (import-md, unless stated)
+and records ACCEPTED / REFUSED with the refusal message. Deterministic: no timestamps in the output.
+"""
+import argparse, importlib.util, json, re, sqlite3, sys, tempfile
+from pathlib import Path
+
+ENGINE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("wi", ENGINE)
+wi = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(wi)
+K = wi.PROJECT_KEY
+LONG = "A complete registry description with enough words and characters to satisfy validation."
+
+
+def ns(**kw):
+    return argparse.Namespace(**kw)
+
+
+def args(**o):
+    b = dict(type="Task", severity="High", title="Registry behaviour under test", description=LONG,
+             scope="The registry tooling and its generated documents.", reproduction="Add an item and inspect.",
+             acceptance="Lifecycle transitions validate and are recorded in history.",
+             anchor="tests/test_workable_items.py", created_by="AI", assigned_to="Operator")
+    b.update(o)
+    return ns(**b)
+
+
+class Reg:
+    def __init__(self, tmp, n=6, types=None):
+        self.root = Path(tmp)
+        (self.root / "docs").mkdir(parents=True, exist_ok=True)
+        (self.root / "evidence" / "e").mkdir(parents=True, exist_ok=True)
+        (self.root / "evidence" / "e" / "x.txt").write_text("x\n")
+        wi.EVIDENCE_ROOT = self.root
+        self.docs = self.root / "docs"
+        self.db = wi.connect(self.root / "wi.db")
+        types = types or ["Task"] * n
+        self.ids = [wi.add_item(self.db, args(type=t)) for t in types]
+
+    def raw(self, sql, params=()):
+        self.db.execute(sql, params)
+        wi.update_meta(self.db, "probe-fixture")
+
+    def links(self, atm, value):
+        self.raw("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(value), atm))
+
+    def get(self, atm):
+        return wi.require_item(self.db, atm)["composes_with"]
+
+    def import_edits(self, edits, clones=None, raw_lines=None):
+        wi.export(self.db, self.docs, include_pdf=False)
+        comp = lambda links: "**Composes with:** " + (", ".join(links) if links else "None recorded")
+        for name in ("Issues.md", "Fixed.md"):
+            p = self.docs / name
+            body = p.read_text()
+            for atm, links in edits.items():
+                s = body.find(f"## [{atm}]")
+                if s < 0:
+                    continue
+                m = re.compile(r"\*\*Composes with:\*\* [^\n]*").search(body, s)
+                line = raw_lines[atm] if raw_lines and atm in raw_lines else comp(links)
+                body = body[:m.start()] + line + body[m.end():]
+            for new_id, (src, links, status_override) in (clones or {}).items():
+                b = body.find(f"## [{src}]")
+                if b < 0:
+                    continue
+                nx = body.find("\n## [", b + 1)
+                sec = body[b:nx if nx > 0 else len(body)].rstrip("\n").replace(f"## [{src}]", f"## [{new_id}]", 1)
+                sec = re.sub(r"\*\*Composes with:\*\* [^\n]*", lambda _m: comp(links), sec, count=1)
+                if status_override:
+                    sec = re.sub(r"\*\*Status:\*\* [^\n]*", lambda _m: "**Status:** " + status_override, sec, count=1)
+                body = body.rstrip("\n") + "\n\n" + sec + "\n"
+            p.write_text(body)
+        return wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="probe")
+
+
+def outcome(fn):
+    try:
+        fn()
+        return "ACCEPTED", ""
+    except Exception as e:  # noqa: BLE001 - recorded, not swallowed
+        return "REFUSED", f"{type(e).__name__}: {e}"
+
+
+rows = []
+
+
+def rec(name, expect, fn, extra=None):
+    with tempfile.TemporaryDirectory(prefix="rv4-") as t:
+        r = Reg(t, **(extra or {}))
+        verdict, msg, info = None, "", {}
+        try:
+            verdict, msg, info = fn(r)
+        finally:
+            r.db.close()
+    rows.append({"scenario": name, "expect": expect, "got": verdict, "ok": verdict == expect, "msg": msg[:400], **info})
+
+
+# ---- category overlap: duplicate of an unknown id / of the empty id -----------------------------------------
+def s_dup_unknown_gain(r):
+    a = r.ids[0]; r.links(a, [f"{K}-999"])
+    v, m = outcome(lambda: r.import_edits({a: [f"{K}-999", f"{K}-999"]}))
+    return v, m, {"offenders_before": None}
+rec("dup-of-unknown-gain [999]->[999,999]", "REFUSED", s_dup_unknown_gain)
+
+
+def s_dup_unknown_copy(r):
+    a = r.ids[0]; r.links(a, [f"{K}-999", f"{K}-999"])
+    v, m = outcome(lambda: r.import_edits({a: [f"{K}-999"] * 3}))
+    return v, m, {}
+rec("dup-of-unknown-copy [999x2]->[999x3]", "REFUSED", s_dup_unknown_copy)
+
+
+def s_dup_empty_gain(r):
+    a = r.ids[0]; r.links(a, [""])
+    v, m = outcome(lambda: r.import_edits({a: None}, raw_lines={a: "**Composes with:** ,"}))
+    return v, m, {"stored_after": r.get(a)}
+rec("dup-of-empty-gain [''] -> ['','']", "REFUSED", s_dup_empty_gain)
+
+
+def s_dup_empty_copy(r):
+    a = r.ids[0]; r.links(a, ["", ""])
+    v, m = outcome(lambda: r.import_edits({a: None}, raw_lines={a: "**Composes with:** ,,"}))
+    return v, m, {"stored_after": r.get(a)}
+rec("dup-of-empty-copy ['','']->['','','']", "REFUSED", s_dup_empty_copy)
+
+
+def s_empty_parse(r):
+    # the parser itself: does ',' import as ['', ''] (the empty id as a duplicate)?
+    a, b = r.ids[0], r.ids[1]
+    r.links(a, [b])
+    wi.export(r.db, r.docs, include_pdf=False)
+    parsed = [i for i in wi.parse_markdown(r.docs / "Issues.md", "Issues") if i["atm_id"] == a][0]["composes_with"]
+    body = (r.docs / "Issues.md").read_text()
+    s = body.find(f"## [{a}]")
+    m = re.compile(r"\*\*Composes with:\*\* [^\n]*").search(body, s)
+    (r.docs / "Issues.md").write_text(body[:m.start()] + "**Composes with:** ," + body[m.end():])
+    parsed2 = [i for i in wi.parse_markdown(r.docs / "Issues.md", "Issues") if i["atm_id"] == a][0]["composes_with"]
+    off = wi.link_offenders(a, json.loads(parsed2), set(r.ids))
+    return "PARSED", "", {"parsed_before": parsed, "parsed_comma": parsed2, "offenders": sorted(map(list, off))}
+rec("parse ',' -> ['',''] carries (duplicate,'')", "PARSED", s_empty_parse)
+
+
+# ---- shared x copy / shared x trade (stated impossible) ----------------------------------------------------------
+def s_shared_copy(r):
+    a, b, d = r.ids[0], r.ids[1], r.ids[3]
+    r.links(a, [d, d]); r.links(b, [d, d, d])
+    v, m = outcome(lambda: r.import_edits({a: [d, d, d]}))
+    return v, m, {}
+rec("shared-copy: A[D,D] B[D,D,D] A->[D,D,D]", "REFUSED", s_shared_copy)
+
+
+def s_shared_trade(r):
+    a, b = r.ids[0], r.ids[1]
+    r.links(a, [f"{K}-997"]); r.links(b, [f"{K}-998"])
+    v, m = outcome(lambda: r.import_edits({a: [f"{K}-998"]}))
+    return v, m, {}
+rec("shared-trade: A[997] B[998] A->[998]", "REFUSED", s_shared_trade)
+
+
+# ---- link target created by the same write (known_ids is read at commit time) -------------------------------------
+def s_link_to_new(r):
+    a = r.ids[0]; new = f"{K}-{len(r.ids)+1:03d}"
+    v, m = outcome(lambda: r.import_edits({a: [new]}, clones={new: (r.ids[1], [], None)}))
+    return v, m, {"after": r.get(a) if v == "ACCEPTED" else None}
+rec("existing item gains a link to an item created by the same import", "ACCEPTED", s_link_to_new)
+
+
+def s_new_to_new(r):
+    n1, n2 = f"{K}-{len(r.ids)+1:03d}", f"{K}-{len(r.ids)+2:03d}"
+    v, m = outcome(lambda: r.import_edits({}, clones={n1: (r.ids[1], [n2], None), n2: (r.ids[2], [n1], None)}))
+    return v, m, {}
+rec("two new items link to each other in one import", "ACCEPTED", s_new_to_new)
+
+
+def s_dirty_link_to_new(r):
+    a = r.ids[0]; new = f"{K}-{len(r.ids)+1:03d}"
+    r.links(a, [f"{K}-999"])
+    v, m = outcome(lambda: r.import_edits({a: [f"{K}-999", new]}, clones={new: (r.ids[1], [], None)}))
+    return v, m, {}
+rec("dirty item adds a link to an item created by the same import", "ACCEPTED", s_dirty_link_to_new)
+
+
+# ---- new item that sorts FIRST / MIDDLE (stated impossible): gap-filling import -----------------------------------
+def s_new_first(r):
+    # baseline: item 001 removed out of band (allocation gap, a baseline error); 004 dirty; import re-creates 001 with a gain
+    r.raw("DELETE FROM item_history WHERE atm_id=?", (r.ids[0],))
+    src = r.ids[1]
+    r.raw("DELETE FROM items WHERE atm_id=?", (r.ids[0],))
+    r.links(r.ids[3], [f"{K}-998"])
+    base = wi.validate(r.db)
+    v, m = outcome(lambda: r.import_edits({}, clones={r.ids[0]: (src, [f"{K}-999"], None)}))
+    return v, m, {"baseline_errors": base}
+rec("new item sorting FIRST (gap-filling import) gains an unknown id", "REFUSED", s_new_first)
+
+
+def s_new_first_twin(r):
+    r.raw("DELETE FROM item_history WHERE atm_id=?", (r.ids[0],))
+    src = r.ids[1]
+    r.raw("DELETE FROM items WHERE atm_id=?", (r.ids[0],))
+    r.links(r.ids[3], [f"{K}-998"])
+    v, m = outcome(lambda: r.import_edits({}, clones={r.ids[0]: (src, [r.ids[2]], None)}))
+    after = wi.validate(r.db)
+    return v, m, {"after_errors": after}
+rec("new item sorting FIRST (gap-filling import), valid link (twin)", "ACCEPTED", s_new_first_twin)
+
+
+def s_new_middle(r):
+    r.raw("DELETE FROM item_history WHERE atm_id=?", (r.ids[2],))
+    r.raw("DELETE FROM items WHERE atm_id=?", (r.ids[2],))
+    r.links(r.ids[0], [f"{K}-997"]); r.links(r.ids[4], [f"{K}-998"])
+    v, m = outcome(lambda: r.import_edits({}, clones={r.ids[2]: (r.ids[1], [f"{K}-999"], None)}))
+    return v, m, {}
+rec("new item sorting MIDDLE (gap-filling import) gains an unknown id", "REFUSED", s_new_middle)
+
+
+# ---- new item with a mismatched closure: is the gate's own segment observable? -----------------------------------
+def s_new_mismatched(r):
+    new = f"{K}-{len(r.ids)+1:03d}"
+    v, m = outcome(lambda: r.import_edits({}, clones={new: (r.ids[1], [f"{K}-999"], "Implemented (→ Fixed.md)")}))
+    return v, m, {"gate_segment_present": f"{new}: composes_with gained" in m}
+rec("new item, mismatched closure, gains unknown: gate segment in message?", "REFUSED", s_new_mismatched)
+
+
+# ---- status x type sweep of an existing target (the gate never reads status or type) ------------------------------
+def make_state(r, atm, typ, status):
+    ev = "evidence/e/x.txt"
+    r.raw("UPDATE items SET type=? WHERE atm_id=?", (typ, atm))
+    if status == "In progress":
+        wi.transition_item(r.db, ns(atm_id=atm, target="In progress", actor="AI", reason="probe", evidence=ev))
+    elif status == "Operator-blocked":
+        wi.block_item(r.db, ns(atm_id=atm, what="w", why="Attempted: x", unblock="u", who="Operator"))
+    elif status == "Reopened":
+        wi.close_item(r.db, ns(atm_id=atm, status=None, evidence=ev, actor="AI", reason="probe"))
+        wi.reopen_item(r.db, ns(atm_id=atm, evidence=ev, actor="AI", reason="test-failed"))
+    elif status == "closed":
+        wi.close_item(r.db, ns(atm_id=atm, status=None, evidence=ev, actor="AI", reason="probe"))
+    elif status == "Obsolete":
+        r.raw("UPDATE items SET status='Obsolete (→ Fixed.md)', current_location='Fixed', evidence_path=? WHERE atm_id=?", (ev, atm))
+    elif status in ("Ready for testing", "In testing"):
+        r.raw("UPDATE items SET status=? WHERE atm_id=?", (status, atm))
+    item = wi.require_item(r.db, atm)
+    return item["status"]
+
+
+def sweep(typ, status, refused):
+    def fn(r):
+        a = r.ids[0]
+        got_status = make_state(r, a, typ, status)
+        clean = wi.validate(r.db)
+        links = [f"{K}-999"] if refused else [r.ids[1]]
+        v, m = outcome(lambda: r.import_edits({a: links}))
+        return v, m, {"status": got_status, "baseline_errors": clean}
+    return fn
+
+
+for typ in ("Bug", "Feature", "Task"):
+    for status in ("Queued", "In progress", "Ready for testing", "In testing", "Reopened", "Operator-blocked", "closed", "Obsolete"):
+        rec(f"sweep {typ}/{status} gains unknown", "REFUSED", sweep(typ, status, True))
+        rec(f"sweep {typ}/{status} valid link", "ACCEPTED", sweep(typ, status, False))
+
+OUT.write_text("\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n")
+bad = [r for r in rows if not r["ok"]]
+for r in rows:
+    print(("OK  " if r["ok"] else "DIFF"), r["scenario"], "->", r["got"], "|", r["msg"][:160])
+print(f"scenarios={len(rows)} unexpected={len(bad)}")

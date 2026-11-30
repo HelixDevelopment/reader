@@ -1,0 +1,15 @@
+$ python3 -m unittest tests.test_workable_items tests.test_helixqa_banks   (reportlab absent)
+----------------------------------------------------------------------
+Ran 128 tests in 44.318s
+
+OK (skipped=1)
+$ PYTHONPATH=~/.cache/helix-docs-deps python3 -m unittest tests.test_workable_items   (reportlab present)
+----------------------------------------------------------------------
+Ran 100 tests in 47.708s
+
+OK
+$ python3 -m unittest tests.test_pr_deliver
+----------------------------------------------------------------------
+Ran 55 tests in 108.564s
+
+OK

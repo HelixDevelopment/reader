@@ -2,7 +2,7 @@
 
 Generated from `docs/workable_items.db`; do not edit directly.
 
-In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
+In progress: 21, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
 
 ## [HRD-019] Complete revision-pinned research for every deduplicated reader repository
 
@@ -496,16 +496,17 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Forensic anchor:** GAP-002 docs/gap-register-2026-11-23.md#gap-002---web-ui-has-no-running-helixqa-bank-hlx-web-001002-are-skip-playwright-runtime-pending
 
-**Composes with:** None recorded
+**Composes with:** HRD-137
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-23T21:22:38Z / 2026-11-23T22:50:14Z
+**Created / modified:** 2026-11-23T21:22:38Z / 2026-11-30T15:41:28Z
 
 **History:**
 
 - 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-23 — Started by AI: Work in progress with independent review; uncommitted, not merged; evidence: evidence/campaign-2026-11-23/gap-fix/hrd038
+- 2026-11-30 — Updated by AI: PR 45 review N3: two-way composes link with HRD-137 (live run of the merged banks); evidence: none recorded
 
 ## [HRD-039] Vision ('eyes') layer never executed; no §11.4.277 llmctl known-answer validation record
 
@@ -3671,19 +3672,19 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Reproduction / current observation:** N1 and N2: read server/internal/httpapi/security_headers_test.go for the missing assertions. README: a search for a link to security-headers.md is UNCONFIRMED until run. Pre-handler 400 or 431: send an oversized header and read the response headers (UNKNOWN: not yet run).
 
-**Acceptance:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256.
+**Acceptance:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256. HRD-056 fingerprint (review of PR 43 m9, PR 45 F3): qa/headers/probe_headers.sh is re-run recording the probed server binary sha256 or commit as a machine field next to the result (evidence with sha256); until then HRD-056 runtime evidence is SHAPE-INCOMPLETE and this item cannot close.
 
-**Closure criteria:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256.
+**Closure criteria:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256. HRD-056 fingerprint (review of PR 43 m9, PR 45 F3): qa/headers/probe_headers.sh is re-run recording the probed server binary sha256 or commit as a machine field next to the result (evidence with sha256); until then HRD-056 runtime evidence is SHAPE-INCOMPLETE and this item cannot close.
 
 **Evidence:** Not yet available; no pass is claimed.
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** HRD-056, HRD-021
+**Composes with:** HRD-056, HRD-021, HRD-138
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T14:15:59Z
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T15:41:41Z
 
 **History:**
 
@@ -3692,6 +3693,8 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 - 2026-11-30 — Updated by AI: HRD-133: add details of the compose, README and pre-handler parts and link to HRD-056; evidence: none recorded
 - 2026-11-30 — Updated by AI: M1: give the HSTS-over-HTTP/3 and CSP-in-a-browser residuals of HRD-056 an owner; N2: explain the HRD-021 link; evidence: none recorded
 - 2026-11-30 — Updated by AI: M3: attribution resolved per item (agent observation or review follow-up), anchor limit recorded; evidence: none recorded
+- 2026-11-30 — Updated by AI: review of PR 43 m9: HRD-138 records the fingerprint re-run owned here; evidence: none recorded
+- 2026-11-30 — Updated by AI: PR 45 review F3: the HRD-056 server-fingerprint re-run owed by the PR 43 review (m9) is put into an acceptance criterion so HRD-056 cannot stay closed on SHAPE-INCOMPLETE evidence untracked; evidence: none recorded
 
 ## [HRD-133] Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record
 
@@ -3703,9 +3706,9 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id="variant" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) are normalised to User, the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN. Round 2 (PR 43 review NO-GO, I1 and I2 and M1 to M6, N1 to N3): F2 was NOT applied in round 1 although history event 247 of HRD-115, this description and commit 882e990 said so; it is applied in round 2. The two independent verdict files are committed (evidence/reviews/HRD-115-bf75ef78.txt, HRD-056-29ebfd51.txt) and the HRD-133 ownership entries removed. Residuals of HRD-056 are owned by HRD-132 (N4, N5). Engine: add --created-by choices, composes_with validated and self-links refused, standing mutation entries. PR 42 follow-ups are HRD-135, HRD-136 and HRD-137. The reportlab library needed for the 187 pass result of verify_workable_items.py is taken from PYTHONPATH=~/.cache/helix-docs-deps (without it: 186 pass, 1 FAIL, mutation-pdf-values-unescaped, environmental).
+**Description:** Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id="variant" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) were normalised to User in round 1; in round 2 (M3) HRD-124, HRD-131 and HRD-132 became AI, since an agent wrote them (real filer UNCONFIRMED); the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN. Round 2 (PR 43 review NO-GO, I1 and I2 and M1 to M6, N1 to N3): F2 was NOT applied in round 1 although history event 247 of HRD-115, this description and commit 882e990 said so; it is applied in round 2. The two independent verdict files are committed (evidence/reviews/HRD-115-bf75ef78.txt, HRD-056-29ebfd51.txt) and the HRD-133 ownership entries removed. Residuals of HRD-056 are owned by HRD-132 (N4, N5). Engine: add --created-by choices, composes_with validated and self-links refused, standing mutation entries. PR 42 follow-ups are HRD-135, HRD-136 and HRD-137. The reportlab library needed for verify_workable_items.py is taken from PYTHONPATH=~/.cache/helix-docs-deps. Corrected numbers (review of PR 43, m6): on the PR 43 head 9fb7f0f the run gives 199 pass / 0 fail with reportlab and 198 pass / 1 fail without (mutation-pdf-values-unescaped, environmental); the earlier 186/187 were measured before round 2 added its standing entries. RED file correction (m7): evidence/registry-pr2-r2/RED-round2-engine.txt lists 4 failures, one from a half-edited test file; the committed tests fail exactly 3 on the e8e8264 engine (evidence/registry-pr3/RED-pr43-committed-tests-vs-e8e8264-engine.txt). Round 2 also covered M3 (created_by attribution) and M6 (HRD-056 closure evidence class). Review follow-ups of PR 43 are HRD-138.
 
-**Affected scope:** docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md
+**Affected scope:** docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md, scripts/verify_workable_items.py, evidence/reviews/, evidence/registry-pr2/, evidence/registry-pr2-r2/
 
 **Reproduction / current observation:** F3 and F7 reproduction: python3 scripts/workable_items.py update HRD-124 --created-by User fails with unrecognized arguments before this change; a SELECT created_by FROM items shows nine rows with the free text. F5: python3 scripts/check_registry_references.py reports NOWHERE for config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh (31 NOWHERE before). RED run of the three new engine tests: evidence/registry-pr2/RED-engine-update-flags.txt.
 
@@ -3717,11 +3720,11 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Forensic anchor:** Review of PR 41 (registry register items HRD-124 to HRD-132)
 
-**Composes with:** HRD-124, HRD-115, HRD-056, HRD-125, HRD-129, HRD-132, HRD-134, HRD-135, HRD-136, HRD-137, HRD-021
+**Composes with:** HRD-124, HRD-115, HRD-056, HRD-125, HRD-129, HRD-132, HRD-134, HRD-135, HRD-136, HRD-137, HRD-021, HRD-138
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T13:37:35Z / 2026-11-30T14:16:41Z
+**Created / modified:** 2026-11-30T13:37:35Z / 2026-11-30T15:02:02Z
 
 **History:**
 
@@ -3729,6 +3732,7 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 - 2026-11-30 — Updated by AI: record the items this follow-up touches; evidence: none recorded
 - 2026-11-30 — Started by AI: Work in progress under PR 43; lifecycle regularised (review N1); evidence: evidence/registry-pr2
 - 2026-11-30 — Updated by AI: Record round 2 of the PR 43 review; evidence: none recorded
+- 2026-11-30 — Updated by AI: review of PR 43 n1 n4 m6 m7: stale description corrected (attribution, numbers, RED file), affected scope completed, HRD-138 linked; evidence: none recorded
 
 ## [HRD-134] Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294)
 
@@ -3814,7 +3818,7 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Affected scope:** tests/test_helixqa_banks.py, qa/helixqa/fixtures/make_fixtures.py, qa/helixqa/banks, scripts/gates/run_local_gates.sh and its self-test, README.md and a qa/helixqa README
 
-**Reproduction / current observation:** Read tests/test_helixqa_banks.py against the pinned HelixQA loader: the reviewer's mutants N1 to N7, N9, N10, N11, N12, N14 to N16 pass the validator (read from the review; not re-run here, UNCONFIRMED).
+**Reproduction / current observation:** Read tests/test_helixqa_banks.py against the pinned HelixQA loader: the reviewer's mutants N1 to N7, N8 (nondeterministic headers, sub-part m4), N9, N10, N11, N12, N14 to N16 pass the validator (read from the review; not re-run here, UNCONFIRMED).
 
 **Acceptance:** Each sub-part has a RED test that fails before and passes after with a paired mutant, evidence under evidence/ with sha256; the validator runs in run_local_gates.sh with the self-test updated; qa/helixqa has a README linked from the main README; validate passes.
 
@@ -3824,18 +3828,19 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Forensic anchor:** Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (m1 to m4, m6 to m9, n1)
 
-**Composes with:** HRD-021, HRD-135, HRD-137
+**Composes with:** HRD-021, HRD-135, HRD-137, HRD-138
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T14:16:40Z
+**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T15:02:02Z
 
 **History:**
 
 - 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-30 — Updated by AI: link the PR 42 follow-ups; evidence: none recorded
+- 2026-11-30 — Updated by AI: review of PR 43 n5: the mutant list omitted N8 (nondeterministic headers) although m4 is in scope; evidence: none recorded
 
-## [HRD-137] HelixQA banks never run live: run them through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR
+## [HRD-137] Live run of the HelixQA bank versions merged by PR 42 (qa/helixqa/banks, first committed 2026-11-30) through qa/isolation/run_helixqa_container.sh
 
 **Status:** Queued
 
@@ -3845,27 +3850,70 @@ In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testi
 
 **Reopens:** 0
 
-**Description:** PR 42 (HRD-021) merged the banks helix-auth, helix-catalog, helix-health-meta, helix-kosync and helix-opds validated offline only; the live result stays UNCONFIRMED. Owed: a live run of every bank through qa/isolation/run_helixqa_container.sh in the rootless isolated container against the real server (section 11.4.289, no stubs), with per-case evidence and sha256. The web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002, SKIP while the Playwright executor is pending, see the gap register GAP-002) was held back from PR 42 and is delivered with the helixqa_web work. Composes with HRD-021 and HRD-135.
+**Description:** Scope clarification (review of PR 43, m5, section 11.4.214): HRD-021 recorded a live run on 2026-11-23 (34 cases, 32 PASS / 0 FAIL / 2 SKIP web, one run read in the tree (green-1.txt line 147); HRD-021 also cites a second run (green-2.txt) and red-mutant.txt, neither of which is in the tree: UNCONFIRMED; evidence/campaign-2026-11-23/helixqa/green-1.txt and PROVENANCE.txt). What has NOT been run live is the bank files as merged by PR 42 (dc41453, 01d00d3). That run is HRD-021's own open acceptance ('Helix-specific banks run live'); this item exists as the separately schedulable owner of it and is to be folded into HRD-021 if the operator prefers. The held-back web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002) is the scope of HRD-038 (web bank gap, GAP-002), which this item now links. It is not a finding of the PR 42 review (that review lists it only under NOT CLAIMED). PR 42 (HRD-021) merged the banks helix-auth, helix-catalog, helix-health-meta, helix-kosync and helix-opds validated offline only; the live result stays UNCONFIRMED. Owed: a live run of every bank through qa/isolation/run_helixqa_container.sh in the rootless isolated container against the real server (section 11.4.289, no stubs), with per-case evidence and sha256. The web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002) was held back from PR 42; it is NOT owned here: HRD-038 owns it (web bank gap, GAP-002). Composes with HRD-021, HRD-135, HRD-136, HRD-038 and HRD-138. Forensic-anchor correction (PR 45 review F4): the stored anchor says 'round 2 minor findings' of PR 42, which is wrong; this item is an owed live run, not a finding of that review. `update` has no anchor option, so the correction lives here.
 
 **Affected scope:** qa/isolation/run_helixqa_container.sh, qa/helixqa/banks, tests/helixqa_web, evidence/
 
-**Reproduction / current observation:** No live run of these banks exists in the repository: UNCONFIRMED until searched at item start.
+**Reproduction / current observation:** The 2026-11-23 live run (evidence/campaign-2026-11-23/helixqa/green-1.txt, 34 cases, 32 PASS / 0 FAIL / 2 SKIP) used the bank versions of that date; the banks merged by PR 42 contain 113 http steps against 111 in that run (HLX-CAT-007 gained 2 range steps), so the merged versions have not been run live. Read from the PR 45 review; not re-run here (UNCONFIRMED).
 
-**Acceptance:** All banks run in the isolated container against the real server with a result file listing every case, at least 32 cases, no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256; helix-web.yaml lands with the web run; validate passes.
+**Acceptance:** The merged banks run in the isolated container against the real server with a result file listing every case (at least 32 cases), no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256 and the server binary sha256; the web bank (helix-web.yaml) is NOT part of this acceptance, HRD-038 owns it; validate passes.
 
-**Closure criteria:** All banks run in the isolated container against the real server with a result file listing every case, at least 32 cases, no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256; helix-web.yaml lands with the web run; validate passes.
+**Closure criteria:** The merged banks run in the isolated container against the real server with a result file listing every case (at least 32 cases), no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256 and the server binary sha256; the web bank (helix-web.yaml) is NOT part of this acceptance, HRD-038 owns it; validate passes.
 
 **Evidence:** Not yet available; no pass is claimed.
 
 **Forensic anchor:** Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (owed live run and held-back bank)
 
-**Composes with:** HRD-021, HRD-135, HRD-136
+**Composes with:** HRD-021, HRD-135, HRD-136, HRD-038, HRD-138
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T14:16:40Z
+**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T15:41:27Z
 
 **History:**
 
 - 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-30 — Updated by AI: link the PR 42 follow-ups; evidence: none recorded
+- 2026-11-30 — Updated by AI: review of PR 43 m5: the title said the banks were never run live, which contradicts the live run recorded in HRD-021; retitled to the merged bank versions, HRD-038 linked; evidence: none recorded
+- 2026-11-30 — Updated by AI: review of PR 43 m5: link HRD-038 (owner of the web bank gap); evidence: none recorded
+- 2026-11-30 — Updated by AI: PR 45 review F4 N3: HRD-137 no longer owns helix-web.yaml (HRD-038 does); stale reproduction refreshed; 34 cases; second run unconfirmed; anchor correction recorded; evidence: none recorded
+
+## [HRD-138] Review follow-ups of PR 43 (HRD-133): composes_with hardening gaps, standing-mutant strength, record corrections, missing runtime fingerprint
+
+**Status:** In progress
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Follow-ups of the independent GO-with-follow-ups review of PR 43 (head 9fb7f0f, verdict evidence/reviews/HRD-133-9fb7f0f0.txt, sha256 0cc10c446a1f80a4a3b1bba749413f91bdcfc6093f6a3917db94822ec8cbe3b3), grouped as one parent with sub-parts (section 11.4.214, no duplicates). Sub-parts: m1 (source-defect, minor) import-md could make composes_with worse under a dirty baseline because the validator message was constant per item; m2 (test-instrumentation) the claim that single-layer update mutants are equivalent was wrong: R01-R03 passed the suite and need a dirty-baseline test and single-layer standing entries; m3 (test-instrumentation) validator gaps for closed items (R04), id case (R07) and links after the first (R08); m4 (source-defect, minor) a composes_with that is not a list of strings (null, nested list, dict) crashed validate or passed; m5 (process-doc) HRD-137 title said never run live although HRD-021 recorded a live run on 2026-11-23, and HRD-038 owns the web bank gap; m6 (process-doc) evidence numbers 186/187 versus the measured 198/199; m7 (process-doc) RED file listed 4 failures against 3 matching committed tests; m8 (process-doc) docs/workable-items.md not updated; m9 (process-doc) HRD-056 runtime evidence class has no server fingerprint. Nits: n1 HRD-133 description stale; n2 HRD-115 has two apply-F2 events; n3 ownership pr null for HRD-125; n4 HRD-133 scope omitted verify script and evidence dirs; n5 HRD-136 lacks N8; n6 Opened actor stays User for HRD-124/131/132. Delivered in this task: m1, m2, m3, m4 (engine fix and tests first, RED in evidence/registry-pr3/RED-tests-before-engine-fix.txt), m5, m6, m7, m8, n1, n3, n4, n5; m9 is recorded as honest SHAPE-INCOMPLETE on HRD-056 and its re-run with a fingerprint is owed (HRD-132 owns the HRD-056 residuals); n2 and n6 are record-only (history is append-only). Round 2 (PR 45 review NO-GO at 3476963, verdict evidence/reviews/HRD-138-3476963e.txt): I1 duplicate growth under a dirty baseline (new engine tests; reviewer mutants X01, X02, X03, X07, X13 adopted as standing mutants); F1 the commit gate now compares composes_with offender sets per item and per category and copy count instead of error strings, so improving writes pass (Q2, Q9, Q10) and growth is refused (Q3 N2, Q6, Q7); F2 the class 'detection by position or token' is enumerated: duplicate (adjacent, non-adjacent, extra copies), self-link (any position), unknown (empty id included), shape (non-list, non-string), each by validator test and import-md test; F3 the HRD-056 fingerprint re-run is in the acceptance of HRD-132 and of this item; F4 HRD-137 corrected; N2 N3 N5 N6 folded. Tracked, not folded: N1 (a composes_with column holding invalid JSON gives an opaque validate error rc 2 and a JSONDecodeError traceback on hash refresh; pre-existing, sibling of m4) and N7 (docs/gap-register-item-map-2026-11-23.md line 10 says the tool has no composes command; a dated snapshot, stale) are sub-parts n8 and n9 of this item and are open. N4: HRD-133 stays In progress and its closure is owed after PR 45 merges (this item's acceptance). Round 3 (PR 45 review NO-GO at a5831ff, verdict evidence/reviews/HRD-138-a5831ff8.txt): I2 the commit gate's item dimension was claimed but untested (reviewer mutants r2-G03 baseline registry-wide, r2-G04 first dirty item only, r2-G05 closed items skipped survived). Round 3 added a hand-listed matrix (9 item scopes x 3 categories = 27 refused gain cells, plus 4 refused and 6 accepted extra cells) and standing mutants r2-G03, r2-G04, r2-G05 and three author mutants (commit-gate-items-outside-baseline-inherit-own-offenders, formerly named new-items-inherit-own-offenders; commit-gate-needs-two-gains-in-one-item; commit-gate-equal-copies-count-as-growth; called G06-G08 in the round-3 text, labels that collide with the round-2 reviewer table and are no longer used), plus the re-aimed duplicate-ids-not-named mutant (M2). Two round-3 claims were wrong (review round 3, I3 and M4): 'every cell has a test' (change kinds were not crossed with the item scopes) and 'closed item in a clean registry' (the closed fixture item was a Task with the Feature closure and no evidence, so every registry carried two validator errors; and the multi-first cell had one dirty item at commit). Wording correction (M3): the b,b,c,c case, the duplicate-name assertion and the F2 class tests PASSED on the round-1 engine (3476963) and are proven by mutant kills only; the RED file of round 2 is 1 FAIL plus 1 ERROR. Fingerprint re-run owner (n2): HRD-132 owns it; HRD-138 only tracks it. Round 4 (PR 45 review NO-GO at 6e51d95, verdict evidence/reviews/HRD-138-6e51d959.txt; structural round per section 11.4.276(E)(3)): I3 the matrix test now runs a generator of the gate's whole scope derived from the code (commit_gate_cells in tests/test_workable_items.py; the matrix and its stated impossibilities are written down in evidence/registry-pr3-r4/gate-scope-matrix.txt): relation (same, other, new) x state (open, closed with its own type's closure and evidence, closed with a mismatched closure) x position among the items still dirty at commit (sole, sole with another dirty item repaired in the same write, first, middle, last) x category (unknown, duplicate, self-link) x token (unknown: a non-empty or the empty id) x id (fresh, or shared with another dirty item) x change kind (gain, another copy, trade; accepted twins improve, reorder, valid link, no links) = 431 cells (260 refused, 171 accepted twins) over 108 scopes, each scope with a refused cell and an accepted twin; 13 combinations were stated impossible (COMMIT_GATE_IMPOSSIBLE); round 5 found three of those claims false and one misleading, see Round 5. Every cell asserts that it realises its scope (target state, baseline dirty set, validate() == [] for a clean registry, position at commit, fresh or shared id) and that a refusal is the gate's own message naming the target and the gained offender (M5). The template's closed item is closed through the close command (Task, Completed, evidence). The import helper writes an empty list as 'None recorded' (n3). Reviewer mutants r3-N01, r3-N03, r3-N07, r3-N09, r3-N11 are standing mutants. All 18 gate mutants of the three rounds were run twice against the matrix with byte-identical results (evidence/registry-pr3-r4/gate-mutants-run1.jsonl and run2): 17 killed; r3-N08 survives and is the equivalent mutant stated in round 3. No engine change. Round 5 (PR 45 review NO-GO at 3e94e1b, verdict evidence/reviews/HRD-138-3e94e1b4.txt; last round per section 11.4.276, structural): I4 the hand-listed dimensions left out class members again (shared copy and trade, duplicated empty or unknown id, item state beyond Task). Method changed: the gate cells are now generated from the space of offender keys (GATE_KEY_ALPHABET in tests/test_workable_items.py, written down in evidence/registry-pr3-r5/gate-key-space.txt): a target item and one other item each hold a link list before and after, built from the ids own, existing, second existing, missing, missing shared with the other item, empty and an item created by the same write (m2), each 0 to 3 times, crossed with every Type x Status of the target, the other item and the link target (m1), and with the target existing or created by the write, including an import that fills an allocation gap (claim 1). Each cell runs the engine's own gate seam and compares the exact message with an oracle written without the engine's link_offenders. Exhaustive sub-spaces K1 2592, K2 5376, N 972, S-T 2400, S-C 2400, S-V 600, S-L 480, S-N 600 cells, and a 2-wise covering array K3 of 137 cells over the 33 factors of the full space (4^14 x 4^12 x 30^3 x 2 cells, not enumerable): 15557 cells in about 47 s, all agree with the oracle. Interactions of order 3 or more outside the exhaustive sub-spaces are not claimed covered. Corrected in COMMIT_GATE_IMPOSSIBLE and docs/workable-items.md (m3): claim 1 (a created item sorting first or in the middle) is possible through a gap-filling import-md; claim 6 (shared copy and trade) and claim 10 (duplicated empty id) are possible; claim 2 (created item with a mismatched closure) is refused by the closure rule and the refusal still names the gate's gained key; test_import_md_gap_fill_same_write_links_and_mismatched_created_item proves those through import-md. Mutants: the reviewer's G03-G05, N01-N12, V01-V08, the three author mutants and eight new author mutants r5-M01 to r5-M08 were run twice against the full unit file with byte-identical results (evidence/registry-pr3-r5/gate-mutants-run1.jsonl and run2): 35 killed, r3-N08 survives and is equivalent (proof in evidence/registry-pr3-r5/r3-N08-equivalence.txt). N02, N04, N05, N06, N10, N12, V01-V08 and r5-M01 to r5-M08 are now standing mutants in scripts/verify_workable_items.py. No engine change; the reviewer's 62 probes reproduce byte-identically against the head engine.
+
+**Affected scope:** scripts/workable_items.py, tests/test_workable_items.py, scripts/verify_workable_items.py, docs/workable-items.md, docs/tracking/pending_ownership.json, docs/workable_items.db and generated docs, evidence/registry-pr3/, evidence/reviews/HRD-133-9fb7f0f0.txt
+
+**Reproduction / current observation:** Read from the review of PR 43 and reproduced by the reviewer with probes (importprobe.py, probe.py, mutants_r2.py); this task reproduced the engine items first as unit tests: evidence/registry-pr3/RED-tests-before-engine-fix.txt shows 3 failing tests on the pre-fix engine (message not naming the links; non-list composes_with raising a TypeError; import-md accepted under a dirty baseline). m2 and m3 tests pass on the fixed engine and are proven by the single-layer standing mutants in scripts/verify_workable_items.py. The reviewer observations on HRD-056 (no fingerprint) are read from the review, UNCONFIRMED by a re-run here.
+
+**Acceptance:** validate and diff pass; python3 -m unittest tests.test_workable_items passes; verify_workable_items.py passes with single-layer mutants for the three update-level composes checks and mutants for closed items, id case, links after the first, non-list shapes and the unnamed message; docs/workable-items.md describes the rules; HRD-137, HRD-133, HRD-136, HRD-056 records corrected; m9 owner recorded. Also: the HRD-056 m9 fingerprint re-run of qa/headers/probe_headers.sh (server binary sha256) is OWNED by HRD-132 and tracked here; HRD-133 is closed with evidence after PR 45 merges; n8 (invalid JSON in composes_with gives an opaque error) and n9 (stale line in the gap-register item map) are fixed or consciously closed.
+
+**Closure criteria:** validate and diff pass; python3 -m unittest tests.test_workable_items passes; verify_workable_items.py passes with single-layer mutants for the three update-level composes checks and mutants for closed items, id case, links after the first, non-list shapes and the unnamed message; docs/workable-items.md describes the rules; HRD-137, HRD-133, HRD-136, HRD-056 records corrected; m9 owner recorded. Also: the HRD-056 m9 fingerprint re-run of qa/headers/probe_headers.sh (server binary sha256) is OWNED by HRD-132 and tracked here; HRD-133 is closed with evidence after PR 45 merges; n8 (invalid JSON in composes_with gives an opaque error) and n9 (stale line in the gap-register item map) are fixed or consciously closed.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 43 (HRD-133), GO-with-follow-ups verdict 9fb7f0f, findings m1 to m9 and nits n1 to n6
+
+**Composes with:** HRD-133, HRD-137, HRD-136, HRD-056, HRD-132, HRD-021, HRD-038
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T15:01:44Z / 2026-11-30T18:40:50Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: link the items this follow-up group touches; evidence: none recorded
+- 2026-11-30 — Started by AI: task started: PR 43 review follow-ups; evidence: evidence/registry-pr3
+- 2026-11-30 — Updated by AI: PR 45 review round 1: description and acceptance extended with round 2, F3 fingerprint criterion, tracked nits n8 n9 and the HRD-133 closure owed; evidence: none recorded
+- 2026-11-30 — Updated by AI: PR 45 review round 2: I2 gate matrix enumerated, mutants G03-G08, M3 wording, n2 single owner HRD-132; evidence: none recorded
+- 2026-11-30 — Updated by AI: PR 45 review round 3 (structural round 4): I3 gate scope generated from the code, M4 M5 n3 n4 n5, reviewer mutants N01 N03 N07 N09 N11 standing; evidence: evidence/reviews/HRD-138-6e51d959.txt
+- 2026-11-30 — Updated by AI: PR 45 review round 5: key-space method, corrected impossibility claims, standing mutants; evidence: evidence/reviews/HRD-138-3e94e1b4.txt

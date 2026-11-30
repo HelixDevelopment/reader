@@ -1,0 +1,4 @@
+Round 2 of HRD-138 (PR 45). Python 3.14.x; reportlab from PYTHONPATH=~/.cache/helix-docs-deps for verify_workable_items.py.
+- verify_workable_items.py with reportlab: pass 219 / fail 0 (GREEN-verify-workable-items.txt).
+- tests.test_workable_items 99 tests + tests.test_helixqa_banks 28 = 127 tests OK, 1 skipped without reportlab (GREEN-tests.txt).
+- The earlier 207 is the round-1 count; 12 standing entries were added in round 2 (reviewer mutants X01 X02 X03 X07 X13 and gate mutants).

@@ -1,0 +1,215 @@
+HRD-138 / PR 45 review round 5 (structural): the commit gate's key space, generated from tests/test_workable_items.py
+Engine scripts/workable_items.py unchanged, sha256 d8bd7f6ebe215f75d74cb21b2ab7212d349a7577cbcb99ed56268a213924ab77
+
+Definition (verbatim from the test file):
+
+# --- the commit gate's KEY SPACE (HRD-138, PR 45 review round 5, structural) --------------------------------------
+#
+# Rounds 1 to 4 enumerated hand-written dimension lists, and every round left out a member the code tells apart (the
+# findings I1, I2, I3, I4). This section stops listing dimensions by hand: the cells are generated from the SPACE OF
+# OFFENDER KEYS. An offender key is (category, id); the keys a composes_with list has are a function of how many times
+# each id occurs and of what the id is relative to the item and the registry. So the space is built over ids and
+# multiplicities, and category overlaps, shared copies and shared trades occur by construction.
+#   alphabet  the ids a list can hold, seen from the target item T (GATE_KEY_ALPHABET):
+#             own        T's own id
+#             existing   the id of an existing item E1 (E1's Type x Status is a dimension: S-link)
+#             existing2  the id of a second existing item E2
+#             missing    an id no item has, which the companion item C never carries
+#             missing-shared  an id no item has, which C may carry too
+#             empty      the empty id
+#             created    an id no item has in the baseline, created by the same write (m2)
+#   counts    every id 0..3 times (GATE_KEY_COUNTS) in T's baseline list and in T's written list, and in C's
+#   items     T existing (sorting before or after C) or created by the write: next id (sorts last) or an id that
+#             fills an allocation gap (sorts first or in the middle; import-md keeps the Markdown's ids, claim 1);
+#             every Type x Status of T, of C and of the link target E1 (m1), mismatched closures included
+# The gate decision of each cell is compared with an oracle built from the offender definition (oracle_offenders,
+# independent of the engine's link_offenders) and the per-item, per-key growth rule, and the refusal message must be
+# exactly the gate's message for exactly the gained keys. The cell runs the engine's own gate seam on a copy of the
+# registry: write_baseline, the write's row changes inside the same transaction, commit_write (what every writer
+# runs); the writer wiring of import-md is proven by the import matrix above and by the named import tests.
+# The full product of all dimensions is intractable (see GATE_KEY_SPACE_SIZE), so it is split into spaces that are
+# each EXHAUSTIVE over their own dimensions, plus one pairwise (2-wise) covering array over the full space:
+#   K1   one id, T and C both varying: 6 classes x tb x ta x cb x ca x 2 positions (missing: C carries nothing)
+#   K2   two distinct ids of the 7-id alphabet, T only: 21 pairs x tb x ta for each id; C carries missing-shared once
+#   N    T created by the write: 3 layouts (next, gap-first, gap-middle) x 6 classes x ta x cb x ca
+#   S-T  every Type x Status of T x 5 classes x tb x ta
+#   S-C  every Type x Status of C x 5 classes x cb x ca (T unchanged)
+#   S-V  every Type x Status of C x 4 shared classes x a gain of T up to C's count or beyond (V08's tolerance)
+#   S-L  every Type x Status of the link target E1 x tb x ta of the existing id
+#   S-N  every Type x Status of a created T x 5 classes x ta (a mismatched closure is also refused by the closure
+#        rule; the refusal still carries the gate's own segment for the gained keys: claim 2)
+#   K3   2-wise covering array over all 33 dimensions at once (all 7 ids x tb, ta; 6 C ids x cb, ca; the three
+#        Type x Status pairs; position), so that every pair of values of any two dimensions occurs in some cell
+
+GATE_KEY_ALPHABET = ('own', 'existing', 'existing2', 'missing', 'missing-shared', 'empty', 'created')
+GATE_KEY_COUNTS   = (0, 1, 2, 3)
+GATE_KEY_STATES   = 30 Type x Status pairs (3 types x 10 statuses)
+
+K1      2592 cells (exhaustive over its dimensions)
+K2      5376 cells (exhaustive over its dimensions)
+N        972 cells (exhaustive over its dimensions)
+S-C     2400 cells (exhaustive over its dimensions)
+S-L      480 cells (exhaustive over its dimensions)
+S-N      600 cells (exhaustive over its dimensions)
+S-T     2400 cells (exhaustive over its dimensions)
+S-V      600 cells (exhaustive over its dimensions)
+K3       137 cells (deterministic greedy 2-wise covering array over 33 factors, levels [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 10, 3, 10, 3, 10, 2]; the test asserts every value pair of every two factors occurs)
+Total 15557 cells, about 47 s (3.0 ms per cell); refused/accepted per space are asserted in the tests (test_commit_gate_key_space_*).
+
+Why pairwise for the full space: GATE_KEY_SPACE_SIZE = 4^14 x 4^12 x 30^3 x 2 = 243194379878006784000 (about 2.4e+20) cells; at 3.0 ms
+per cell an exhaustive run takes about 2.3e+10 years. Every lower-dimensional sub-space above is exhaustive; K3
+adds every 2-way interaction of the full space. Interactions of order 3 or more outside the exhaustive sub-spaces are NOT claimed covered.
+
+COMMIT_GATE_IMPOSSIBLE (import matrix; corrected in round 5):
+   1. new x {first, middle}: NOT impossible. This matrix's template has contiguous ids, so an item the import creates here takes the next id and sorts last; import-md keeps the Markdown's ids, so an import that fills an allocation gap creates an item that sorts first or in the middle. Covered by the key space (space N, layouts gap-first and gap-middle) and by test_import_md_gap_fill_same_write_links_and_mismatched_created_item
+   2. new x closed-mismatched: not in this matrix. The created item's closure error is a new validator error, so the write is refused whatever its links are and the outcome does not isolate the gate; the refusal still carries the gate's own segment for the gained keys, which is observable. Covered by the key space (space S-N, exact message) and by test_import_md_gap_fill_same_write_links_and_mismatched_created_item
+   3. new x same: impossible, a created item has no baseline offenders
+   4. shared x self-link: impossible, a self-link's id is the item's own id, so no other item has the same offender
+   5. shared x sole: impossible by definition, no other dirty item exists to carry the id
+   6. shared x {copy, trade}: NOT impossible. The target can hold its own baseline offender while another item carries the same key (a shared copy: T [D, D], C [D, D, D], T writes [D, D, D]; a shared trade: T [997], C [998], T writes [998]). Not in this matrix; covered by the key space (K1 copies, K2 trades, S-V tolerance)
+   7. copy x unknown: an unknown id has one unknown key; its second copy is a duplicate gain. The duplicate cells with an unknown, empty or created id are in the key space (K1 classes missing, missing-shared, empty, created)
+   8. trade x self-link: impossible, an item has one own id
+   9. {copy, trade} x {other, new}: impossible by definition, the target has no baseline offender to copy or trade
+  10. empty token x duplicate: NOT impossible, import-md parses ',' as ['', ''], a duplicated empty id (duplicate '' and unknown ''). Covered by the key space (K1 class empty). empty token x self-link: impossible, an item's own id is never empty
+  11. add: stores an empty composes_with, so it cannot gain an offender (it can only resolve a dangling link: test_writes_that_improve_a_dirty_composes_with_are_accepted)
+  12. update: checks the edited list itself and rejects unknown, duplicate and self ids before the gate (test_update_composes_with_checks_hold_on_a_dirty_baseline), so the item dimension is observable through import
+  13. shape: import parses composes_with into a list of strings, so a write cannot make the list malformed; the shape rule is covered by test_validate_composes_with_reports_non_list_shapes_without_a_traceback
+
+K3 cell labels:
+  K3|next|first|T=Bug/Queued|C=Bug/Queued|E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|last|T=Feature/In progre|C=Feature/In progre|E1=Feature/In progre|tb=0111111|ta=1111111|cb=1110111|ca=1110111
+  K3|next|first|T=Task/Ready for|C=Task/Ready for|E1=Task/Ready for|tb=0222222|ta=2222222|cb=2220222|ca=2220222
+  K3|next|last|T=Bug/In testin|C=Feature/In testin|E1=Task/In testin|tb=0333333|ta=3333333|cb=3330333|ca=3330333
+  K3|next|last|T=Feature/Reopened|C=Task/Reopened|E1=Bug/Reopened|tb=0012301|ta=2301230|cb=1230012|ca=3010230
+  K3|next|last|T=Task/Operator-|C=Bug/Operator-|E1=Feature/Operator-|tb=0021032|ta=1032103|cb=2100321|ca=0320103
+  K3|next|first|T=Feature/Fixed (→ |C=Bug/Fixed (→ |E1=Bug/Fixed (→ |tb=0030123|ta=0123012|cb=3010230|ca=1230012
+  K3|next|first|T=Feature/Implement|C=Bug/Implement|E1=Bug/Implement|tb=0003210|ta=3210321|cb=0320103|ca=2100321
+  K3|next|first|T=Bug/Completed|C=Feature/Completed|E1=Feature/Completed|tb=0001320|ta=1320132|cb=0130201|ca=3200132
+  K3|next|first|T=Bug/Obsolete |C=Task/Obsolete |E1=Task/Obsolete |tb=0002130|ta=2130213|cb=0210302|ca=1300213
+  K3|next|last|T=Task/Completed|C=Feature/Completed|E1=Task/Completed|tb=1000231|ta=0231023|cb=1020310|ca=2310023
+  K3|next|first|T=Task/Completed|C=Task/Completed|E1=Feature/Fixed (→ |tb=1123003|ta=2013201|cb=3200132|ca=0130201
+  K3|next|last|T=Bug/Obsolete |C=Bug/Obsolete |E1=Bug/Obsolete |tb=1210312|ta=0312031|cb=2030120|ca=3120031
+  K3|next|first|T=Task/Completed|C=Feature/Ready for|E1=Feature/Reopened|tb=1301102|ta=3102310|cb=2310023|ca=1020310
+  K3|next|first|T=Bug/Fixed (→ |C=Task/In testin|E1=Task/Operator-|tb=1132010|ta=1203120|cb=3120031|ca=2030120
+  K3|next|last|T=Feature/Obsolete |C=Feature/Obsolete |E1=Task/Obsolete |tb=1100021|ta=3021302|cb=1300213|ca=0210302
+  K3|next|last|T=Task/Reopened|C=Task/In progre|E1=Bug/Ready for|tb=1113222|ta=0000113|cb=0030031|ca=0200313
+  K3|next|first|T=Feature/In testin|C=Bug/Implement|E1=Feature/In testin|tb=1110033|ta=1202032|cb=1100302|ca=1020021
+  K3|next|last|T=Feature/Queued|C=Task/Queued|E1=Feature/Implement|tb=1111203|ta=1233120|cb=2220210|ca=3330102
+  K3|next|first|T=Feature/In progre|C=Task/Operator-|E1=Task/In progre|tb=1000003|ta=2320003|cb=3210021|ca=2000020
+  K3|next|last|T=Bug/Ready for|C=Bug/Fixed (→ |E1=Task/Ready for|tb=1000000|ta=0101101|cb=0130313|ca=3120210
+  K3|next|first|T=Bug/Operator-|C=Bug/Reopened|E1=Feature/Queued|tb=1100300|ta=0103222|cb=1300120|ca=2210130
+  K3|next|first|T=Task/Implement|C=Feature/In progre|E1=Bug/Operator-|tb=1110000|ta=0322310|cb=3200312|ca=3210103
+  K3|next|last|T=Task/In testin|C=Task/Ready for|E1=Bug/In testin|tb=2000000|ta=0000020|cb=2310131|ca=0310231
+  K3|next|first|T=Feature/Operator-|C=Feature/Reopened|E1=Task/Reopened|tb=2111113|ta=2021201|cb=3020203|ca=2030003
+  K3|next|last|T=Bug/Fixed (→ |C=Feature/In testin|E1=Feature/Queued|tb=2231201|ta=1110303|cb=0100010|ca=1100202
+  K3|next|last|T=Task/Ready for|C=Bug/Fixed (→ |E1=Bug/In progre|tb=2320310|ta=0230012|cb=1210002|ca=0200321
+  K3|next|first|T=Feature/Reopened|C=Bug/Ready for|E1=Feature/Completed|tb=2312021|ta=3012101|cb=0000120|ca=3030002
+  K3|next|last|T=Feature/Queued|C=Feature/Queued|E1=Task/Fixed (→ |tb=2203130|ta=1321020|cb=1330133|ca=1120110
+  K3|next|last|T=Task/Implement|C=Bug/In testin|E1=Bug/Implement|tb=2030002|ta=2001131|cb=1310002|ca=0310000
+  K3|next|first|T=Bug/In progre|C=Bug/Reopened|E1=Bug/Reopened|tb=2200001|ta=3003010|cb=3110301|ca=0020322
+  K3|next|first|T=Feature/Completed|C=Bug/Operator-|E1=Bug/Operator-|tb=2212013|ta=0030001|cb=0300103|ca=0110213
+  K3|next|last|T=Bug/Obsolete |C=Feature/Implement|E1=Bug/Obsolete |tb=2321201|ta=1301220|cb=2120231|ca=0000130
+  K3|next|first|T=Bug/Implement|C=Task/In progre|E1=Task/In progre|tb=2002333|ta=2013302|cb=0020200|ca=1330330
+  K3|next|first|T=Feature/In testin|C=Task/Completed|E1=Bug/Queued|tb=2212112|ta=3102130|cb=2220003|ca=0330110
+  K3|next|first|T=Feature/Ready for|C=Feature/Obsolete |E1=Feature/Ready for|tb=2321103|ta=0203000|cb=0030012|ca=2010120
+  K3|next|first|T=Bug/In progre|C=Bug/Implement|E1=Task/Implement|tb=3000000|ta=0000000|cb=0000000|ca=0020200
+  K3|next|last|T=Feature/Queued|C=Feature/Operator-|E1=Bug/In testin|tb=3111111|ta=1111113|cb=1020321|ca=2230331
+  K3|next|first|T=Task/Operator-|C=Task/Queued|E1=Bug/Completed|tb=3222222|ta=3133230|cb=3310112|ca=3100020
+  K3|next|first|T=Bug/Reopened|C=Feature/Fixed (→ |E1=Feature/Operator-|tb=3333331|ta=2122221|cb=2110220|ca=1110111
+  K3|next|first|T=Bug/Ready for|C=Bug/Reopened|E1=Bug/Fixed (→ |tb=3000003|ta=0200302|cb=0230031|ca=0130003
+  K3|next|first|T=Bug/In testin|C=Bug/In progre|E1=Bug/Reopened|tb=3000000|ta=0300000|cb=0000003|ca=0300002
+  K3|next|first|T=Task/Fixed (→ |C=Task/Ready for|E1=Bug/Queued|tb=3303332|ta=2031231|cb=1230002|ca=0010302
+  K3|next|first|T=Bug/Implement|C=Bug/In testin|E1=Feature/Ready for|tb=3221121|ta=1130003|cb=2100120|ca=1020211
+  K3|next|first|T=Bug/Completed|C=Bug/Fixed (→ |E1=Bug/In progre|tb=3030000|ta=0000000|cb=0200100|ca=0020000
+  K3|next|first|T=Task/Obsolete |C=Bug/Operator-|E1=Feature/Obsolete |tb=3033003|ta=0203102|cb=3000010|ca=2030010
+  K3|next|first|T=Bug/Operator-|C=Bug/Completed|E1=Bug/Completed|tb=3330000|ta=0000310|cb=0310020|ca=1020200
+  K3|next|first|T=Task/In progre|C=Bug/Obsolete |E1=Bug/Reopened|tb=3033200|ta=1000120|cb=3120031|ca=0030000
+  K3|next|first|T=Bug/Ready for|C=Bug/Fixed (→ |E1=Bug/Implement|tb=0113031|ta=1010030|cb=3300100|ca=1200033
+  K3|next|first|T=Bug/Reopened|C=Bug/Ready for|E1=Task/In testin|tb=0130013|ta=1303003|cb=3100210|ca=0100102
+  K3|next|first|T=Bug/Operator-|C=Bug/Reopened|E1=Task/Completed|tb=0103113|ta=2000000|cb=2200033|ca=0000311
+  K3|next|first|T=Bug/Reopened|C=Bug/In progre|E1=Bug/Fixed (→ |tb=0201100|ta=0230302|cb=0320303|ca=2320020
+  K3|next|first|T=Bug/Queued|C=Task/Fixed (→ |E1=Bug/Ready for|tb=0201202|ta=3300303|cb=0020001|ca=2300200
+  K3|next|first|T=Task/Queued|C=Feature/Implement|E1=Bug/Implement|tb=0232122|ta=2123113|cb=3210310|ca=3310011
+  K3|next|first|T=Bug/In progre|C=Bug/Operator-|E1=Bug/In progre|tb=0203222|ta=3002220|cb=2330333|ca=3000202
+  K3|next|first|T=Bug/In testin|C=Bug/Reopened|E1=Bug/In testin|tb=0222222|ta=2020201|cb=0200003|ca=0200010
+  K3|next|first|T=Bug/Queued|C=Bug/Queued|E1=Bug/Fixed (→ |tb=0320300|ta=0002231|cb=0100002|ca=2000023
+  K3|next|first|T=Bug/In progre|C=Bug/Operator-|E1=Bug/Ready for|tb=0322330|ta=0230332|cb=0000202|ca=0200033
+  K3|next|first|T=Bug/Implement|C=Bug/In testin|E1=Bug/Operator-|tb=0300000|ta=0000200|cb=0030031|ca=0000002
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/In progre|E1=Bug/Implement|tb=0320000|ta=3000220|cb=2000020|ca=0000200
+  K3|next|first|T=Task/Ready for|C=Bug/Reopened|E1=Bug/Reopened|tb=0330030|ta=1012103|cb=0000000|ca=1300000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Queued|E1=Bug/Queued|tb=0010000|ta=0302000|cb=0300103|ca=3320031
+  K3|next|first|T=Feature/In testin|C=Bug/In testin|E1=Bug/Queued|tb=0010000|ta=0022012|cb=0200200|ca=0200000
+  K3|next|first|T=Bug/In testin|C=Bug/Queued|E1=Bug/Fixed (→ |tb=0012211|ta=3000103|cb=2000010|ca=3010330
+  K3|next|first|T=Bug/Reopened|C=Bug/Queued|E1=Bug/Queued|tb=0020000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Queued|E1=Bug/Reopened|tb=0020020|ta=0230002|cb=0000100|ca=0100101
+  K3|next|first|T=Bug/In testin|C=Bug/Queued|E1=Bug/Ready for|tb=0030000|ta=2010310|cb=0000321|ca=0200200
+  K3|next|first|T=Bug/Queued|C=Bug/In progre|E1=Bug/In progre|tb=0030000|ta=0000030|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In testin|C=Bug/Operator-|E1=Bug/Operator-|tb=0001000|ta=0001000|cb=0000000|ca=2100000
+  K3|next|first|T=Bug/In progre|C=Bug/Fixed (→ |E1=Bug/Queued|tb=0002000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Ready for|C=Bug/Completed|E1=Bug/Operator-|tb=0000120|ta=3010032|cb=1000000|ca=0000330
+  K3|next|first|T=Bug/Queued|C=Bug/Ready for|E1=Bug/Operator-|tb=0000200|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Operator-|C=Task/Implement|E1=Bug/Ready for|tb=0000300|ta=0030000|cb=0030020|ca=0230002
+  K3|next|first|T=Bug/Operator-|C=Bug/Ready for|E1=Bug/Implement|tb=0000300|ta=0302002|cb=0130031|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Reopened|E1=Bug/Ready for|tb=0000010|ta=0000000|cb=1310000|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Implement|E1=Task/Queued|tb=0000023|ta=0200000|cb=3010331|ca=0000023
+  K3|next|first|T=Bug/Operator-|C=Bug/In progre|E1=Bug/In testin|tb=0000001|ta=0210000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In progre|C=Bug/Ready for|E1=Bug/Fixed (→ |tb=0000002|ta=0000000|cb=0000020|ca=0000000
+  K3|next|first|T=Bug/Ready for|C=Bug/Queued|E1=Bug/In testin|tb=0000000|ta=0300000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Reopened|E1=Bug/Obsolete |tb=0000000|ta=0030000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/Queued|E1=Bug/Ready for|tb=0000000|ta=0000000|cb=3000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Ready for|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000300|ca=0000003
+  K3|next|first|T=Bug/Ready for|C=Bug/Operator-|E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=1000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Operator-|E1=Bug/Reopened|tb=0000000|ta=0000000|cb=0000000|ca=0200000
+  K3|next|first|T=Bug/In progre|C=Bug/Queued|E1=Bug/Operator-|tb=0000000|ta=0000000|cb=0000000|ca=0300000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Queued|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000020
+  K3|next|first|T=Bug/In progre|C=Bug/In testin|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000020
+  K3|next|first|T=Bug/Queued|C=Bug/In testin|E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Completed|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Obsolete |E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In progre|C=Bug/Completed|E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In progre|C=Bug/In progre|E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Ready for|C=Bug/In progre|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Ready for|C=Bug/In testin|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Ready for|C=Bug/Implement|E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In testin|C=Bug/Fixed (→ |E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In testin|C=Bug/Obsolete |E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In testin|C=Bug/Reopened|E1=Bug/Implement|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/In testin|C=Bug/Queued|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Reopened|C=Bug/In testin|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Reopened|C=Bug/Operator-|E1=Bug/Implement|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Reopened|C=Bug/Implement|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Reopened|C=Bug/Completed|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Reopened|C=Bug/Obsolete |E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Operator-|C=Bug/In testin|E1=Bug/Fixed (→ |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Operator-|C=Bug/Fixed (→ |E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Operator-|C=Bug/Obsolete |E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Completed|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Obsolete |E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Fixed (→ |E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Fixed (→ |C=Bug/Ready for|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Queued|E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Reopened|E1=Bug/In progre|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Operator-|E1=Bug/Fixed (→ |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Fixed (→ |E1=Bug/Reopened|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Completed|E1=Bug/Ready for|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Obsolete |E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Operator-|E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Implement|C=Bug/Queued|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/In progre|E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/In testin|E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/Reopened|E1=Bug/Operator-|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/Implement|E1=Bug/Reopened|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/Obsolete |E1=Bug/Implement|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Completed|C=Bug/Queued|E1=Bug/Obsolete |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/In progre|E1=Bug/Queued|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Ready for|E1=Bug/Ready for|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/In testin|E1=Bug/Reopened|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Reopened|E1=Bug/In testin|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Fixed (→ |E1=Bug/Operator-|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Completed|E1=Bug/Implement|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Implement|E1=Bug/Fixed (→ |tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Obsolete |C=Bug/Queued|E1=Bug/Completed|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Implement|E1=Bug/Operator-|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Completed|E1=Bug/Reopened|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Obsolete |E1=Bug/Operator-|tb=0000000|ta=0000000|cb=0000000|ca=0000000
+  K3|next|first|T=Bug/Queued|C=Bug/Obsolete |E1=Bug/Fixed (→ |tb=0000000|ta=0000000|cb=0000000|ca=0000000

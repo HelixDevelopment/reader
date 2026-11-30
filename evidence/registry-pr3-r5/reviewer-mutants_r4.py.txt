@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Round-4 reviewer mutants (PR 45 / HRD-138), none of them N01-N12, G03-G05 or the author's.
+Usage: mutants_r4.py <clone> <run-label> <out.jsonl>
+
+For each mutant: a fresh detached worktree of <clone> at HEAD, the mutation applied by exact string replacement
+(each anchor must occur exactly once), then
+  (1) the full unit file tests.test_workable_items (the matrix test included),
+  (2) the reviewer probes work/probe_r4.py against the mutated engine.
+The worktree is removed afterwards. Output is deterministic (sorted, no timings)."""
+import concurrent.futures, json, re, subprocess, sys
+from pathlib import Path
+
+CLONE = Path(sys.argv[1]).resolve()
+RUN = sys.argv[2]
+OUT = Path(sys.argv[3]).resolve()
+WORK = Path(__file__).resolve().parent
+BASE = WORK.parent / f"mt-{RUN}"
+PROBE = WORK / "probe_r4.py"
+MATRIX = "test_commit_gate_matrix_item_scope_category_change_kind"
+
+DUP = "        if copies > 1:\n            found[(\"duplicate\", link)] = copies"
+COF = '            found = link_offenders(item["atm_id"], links, known_ids)\n            if found:'
+WB = "baseline.composes = composes_offenders(db)"
+COF_DEF = "def composes_offenders(db: sqlite3.Connection) -> dict[str, dict[tuple[str, str], int]]:"
+KNOWN = '    known_ids = {row[0] for row in db.execute("SELECT atm_id FROM items")}\n    out: dict[str, dict[tuple[str, str], int]] = {}'
+AFTER = "    after = composes_offenders(db)\n"
+BEFORE = 'before = getattr(baseline, "composes", {}).get(atm, {})'
+
+
+def exempt(cond):
+    return [(COF, f'            found = link_offenders(item["atm_id"], links, known_ids) if not ({cond}) else {{}}\n            if found:')]
+
+
+MUTANTS = [
+    ("V01-duplicate-counted-only-for-existing-ids",
+     [(DUP, DUP.replace("if copies > 1:", "if copies > 1 and link in known_ids:"))]),
+    ("V02-duplicate-skips-the-empty-id",
+     [(DUP, DUP.replace("if copies > 1:", "if copies > 1 and link:"))]),
+    ("V03-known-ids-frozen-at-the-baseline",
+     [(WB, WB + '; baseline.known = {r[0] for r in db.execute("SELECT atm_id FROM items")}'),
+      (COF_DEF, COF_DEF.replace("(db: sqlite3.Connection)", "(db: sqlite3.Connection, known=None)")),
+      (KNOWN, KNOWN.replace("    known_ids = {", "    known_ids = known if known is not None else {")),
+      (AFTER, '    after = composes_offenders(db, getattr(baseline, "known", None))\n')]),
+    ("V04-in-progress-items-exempt", exempt('item["status"] == "In progress"')),
+    ("V05-obsolete-items-exempt", exempt('item["status"] == "Obsolete (→ Fixed.md)"')),
+    ("V06-closed-bugs-exempt", exempt('item["status"] == "Fixed (→ Fixed.md)"')),
+    ("V07-feature-items-exempt", exempt('item["type"] == "Feature"')),
+    ("V08-own-offender-tolerance-raised-to-registry-max",
+     [(BEFORE, BEFORE + '; before = {k: max([n] + [o.get(k, 0) for o in getattr(baseline, "composes", {}).values()]) for k, n in before.items()}')]),
+]
+
+
+def sh(cmd, cwd=None):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3600)
+
+
+def one(name, pairs):
+    wt = BASE / name
+    r = sh(["git", "-C", str(CLONE), "worktree", "add", "--detach", "-q", str(wt), "HEAD"])
+    assert r.returncode == 0, r.stderr
+    try:
+        engine = wt / "scripts" / "workable_items.py"
+        text = engine.read_text()
+        for old, new in pairs:
+            assert text.count(old) == 1, (name, old[:60], text.count(old))
+            text = text.replace(old, new, 1)
+        if pairs:
+            engine.write_text(text)
+        u = sh([sys.executable, "-m", "unittest", "tests.test_workable_items"], cwd=wt)
+        tail = [l for l in u.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
+        failed_tests = sorted({l.split()[1] for l in u.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+        cells = sorted({l.split("cell='", 1)[1].split("'", 1)[0] for l in u.stderr.splitlines()
+                        if l.startswith(("FAIL:", "ERROR:")) and "cell='" in l})
+        out = WORK / f"probe-{RUN}-{name}.jsonl"
+        p = sh([sys.executable, str(PROBE), str(engine), str(out)])
+        prow = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+        diffs = sorted(r["scenario"] for r in prow if not r["ok"])
+        return {"mutant": name, "suite_rc": u.returncode, "suite_tail": [re.sub(r" in [0-9.]+s", "", l) for l in tail],
+                "failed_tests": failed_tests, "matrix_cells_failed": len(cells), "matrix_killed": MATRIX in " ".join(failed_tests),
+                "probe_rc": p.returncode, "probe_flips": diffs,
+                "verdict": "KILLED" if u.returncode != 0 else "SURVIVES-SUITE"}
+    finally:
+        sh(["git", "-C", str(CLONE), "worktree", "remove", "--force", str(wt)])
+
+
+def main():
+    BASE.mkdir(parents=True, exist_ok=True)
+    jobs = [("control-unmutated", [])] + MUTANTS
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        rows = list(ex.map(lambda j: one(*j), jobs))
+    OUT.write_text("\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n")
+    for r in rows:
+        print(f'{r["mutant"]:50s} {r["verdict"]:15s} suite_rc={r["suite_rc"]} failed={r["failed_tests"]} '
+              f'matrix_cells={r["matrix_cells_failed"]} probe_flips={len(r["probe_flips"])}')
+    BASE.rmdir()
+
+
+if __name__ == "__main__":
+    main()

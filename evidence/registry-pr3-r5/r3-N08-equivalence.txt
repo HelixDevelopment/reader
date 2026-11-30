@@ -1,0 +1,23 @@
+HRD-138 round 5: r3-N08 (category-blind max copies per id) is an equivalent mutant; it is not a standing mutant.
+
+Engine gate (scripts/workable_items.py, commit_write): for each item and each offender key (kind, id) of the written
+list, refuse when copies > before.get((kind, id), 0).
+Mutant: refuse when copies > max over the item's baseline keys (k2, id) with the same id, of their copy counts (0 if none).
+
+Claim: for every write the two decisions are equal.
+1. The keys an id can have in one item: duplicate (copies = n, n >= 2), self-link (copies = n, n >= 1, only for the
+   item's own id), unknown (copies = 1, only for an id not in the known ids). For a given id, every key present in one
+   list has a copy count of n (the number of occurrences) except unknown, which is 1.
+2. Known ids only grow during a write: an item can be created (import-md) but not deleted, so an id unknown after the
+   write was unknown before, and an id known before is known after.
+3. Mutant refuses but engine accepts: a key K after has copies c > m (the max over the id's baseline keys) while
+   c <= before[K]. Then before[K] > m, but before[K] is one of the values the max ranges over: contradiction.
+4. Engine refuses but mutant accepts: c > before[K] (possibly 0) and c <= m = before[K'] for another category K' of
+   the same id. Cases: (a) K = unknown, c = 1: then m >= 1 means the id had some baseline key; if the id had
+   unknown before, before[K] = 1 = c (no refusal); otherwise the id was known before, so it is known after (2) and
+   cannot be unknown after: contradiction. (b) K = duplicate, c = n after >= 2: baseline keys of the id are
+   duplicate (n_b), self-link (n_b, own id), unknown (1). before[dup] absent means n_b <= 1, so every baseline key of
+   the id has count <= 1 < 2 <= c: m < c, contradiction. (c) K = self-link, c = n after: before[self] absent means
+   n_b = 0 occurrences of the own id, so no baseline key of the own id exists (own id is known, so not unknown): m = 0
+   < c; if before[self] = n_b < c then m = max(n_b (self), n_b (dup, only if n_b >= 2)) = n_b < c: contradiction.
+Hence no input distinguishes the mutant; run 1 and run 2 of the round-5 harness both record 0 disagreeing cells.

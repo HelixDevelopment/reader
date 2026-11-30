@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""HRD-138 round 5: every commit-gate mutant of the review rounds against the FULL unit file tests.test_workable_items.
+
+Mutants: the reviewer's round-2 G03-G05, round-3 N01-N12 and round-4 V01-V08 strings, the author's three standing gate
+mutants, and the round-5 author mutants R5-M01..R5-M08 (new in this round). Each runs in its own sandbox copy (engine +
+tests + seeded evidence, as scripts/verify_workable_items.py does), with an unmutated control and a gate-off control
+(non-vacuity of the key-space tests). Per mutant: the unit result, the failed tests, and per key-space test the number
+of disagreeing cells it reports. Output is deterministic (no timings, sorted). Usage: gate_mutants_r5.py <repo> <out.jsonl>"""
+import concurrent.futures, json, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+REPO = Path(sys.argv[1]).resolve()
+OUT = Path(sys.argv[2]).resolve()
+GATE = 'if copies > before.get((kind, link), 0)'
+BEFORE = 'before = getattr(baseline, "composes", {}).get(atm, {})'
+COF = '            found = link_offenders(item["atm_id"], links, known_ids)\n            if found:'
+LOOP = 'for atm, found in sorted(after.items()):'
+ITEMS = 'for item in items(db):\n        links = item["composes_with"]\n        if isinstance(links, list)'
+INTRO = '    introduced = [e for e in _validate(db, False)'
+GROWN = '        if grown:\n            worse.append'
+WB = 'baseline.composes = composes_offenders(db)'
+DUP = "        if copies > 1:\n            found[(\"duplicate\", link)] = copies"
+COF_DEF = "def composes_offenders(db: sqlite3.Connection) -> dict[str, dict[tuple[str, str], int]]:"
+KNOWN = '    known_ids = {row[0] for row in db.execute("SELECT atm_id FROM items")}\n    out: dict[str, dict[tuple[str, str], int]] = {}'
+AFTER = "    after = composes_offenders(db)\n"
+GROWN_LINE = 'grown = sorted(f"{kind} {link!r}" for (kind, link), copies in found.items() if copies > before.get((kind, link), 0))'
+SETLINKS = "    for link in set(links):\n        copies = links.count(link)"
+
+
+def exempt(cond):
+    return [(COF, f'            found = link_offenders(item["atm_id"], links, known_ids) if not ({cond}) else {{}}\n            if found:')]
+
+
+MUTANTS = [
+    ("r2-G03-baseline-registry-wide", [(BEFORE, 'before = {key: n for offenders in getattr(baseline, "composes", {}).values() for key, n in offenders.items()}')]),
+    ("r2-G04-first-dirty-item-only", [(LOOP, "for atm, found in sorted(after.items())[:1]:")]),
+    ("r2-G05-closed-items-skipped", exempt('item["status"] in TERMINAL')),
+    ("r3-N01-skip-items-closed-with-their-type-closure", exempt('item["status"] == CLOSED.get(item["type"])')),
+    ("r3-N02-offenders-of-Issues-location-only", [(ITEMS, ITEMS.replace("items(db)", 'items(db, "Issues")', 1))]),
+    ("r3-N03-duplicate-baseline-registry-wide", [(BEFORE, BEFORE + '; [before.setdefault(k, n) for o in getattr(baseline, "composes", {}).values() for k, n in o.items() if k[0] == "duplicate"]')]),
+    ("r3-N04-gate-ignores-empty-link-growth", [(GATE, GATE + ' and link != ""')]),
+    ("r3-N05-gate-skips-items-created-by-the-write", [(WB, WB + '; baseline.ids = {r[0] for r in db.execute("SELECT atm_id FROM items")}'),
+                                                      (LOOP, 'for atm, found in sorted((k, v) for k, v in after.items() if k in getattr(baseline, "ids", {k})):')]),
+    ("r3-N06-gate-skips-last-of-several-dirty", [(LOOP, "for atm, found in (sorted(after.items())[:-1] if len(after) > 1 else sorted(after.items())):")]),
+    ("r3-N07-gate-only-when-baseline-has-any-error", [(INTRO, '    worse = worse if len(baseline) else []\n' + INTRO)]),
+    ("r3-N08-category-blind-max-copies-per-id", [(GATE, 'if copies > max([n for (k2, l2), n in before.items() if l2 == link] or [0])')]),
+    ("r3-N09-last-dirty-item-only", [(LOOP, "for atm, found in sorted(after.items())[-1:]:")]),
+    ("r3-N10-gate-breaks-at-first-unchanged-item", [(GROWN, '        if not grown:\n            break\n' + GROWN)]),
+    ("r3-N11-skip-closed-items-with-evidence", exempt('item["status"] in TERMINAL and item["evidence_path"].strip()')),
+    ("r3-N12-dirty-registry-checks-only-already-dirty-items", [(LOOP, 'for atm, found in sorted((k, v) for k, v in after.items() if k in getattr(baseline, "composes", {}) or not getattr(baseline, "composes", {})):')]),
+    ("r4-V01-duplicate-counted-only-for-existing-ids", [(DUP, DUP.replace("if copies > 1:", "if copies > 1 and link in known_ids:"))]),
+    ("r4-V02-duplicate-skips-the-empty-id", [(DUP, DUP.replace("if copies > 1:", "if copies > 1 and link:"))]),
+    ("r4-V03-known-ids-frozen-at-the-baseline",
+     [(WB, WB + '; baseline.known = {r[0] for r in db.execute("SELECT atm_id FROM items")}'),
+      (COF_DEF, COF_DEF.replace("(db: sqlite3.Connection)", "(db: sqlite3.Connection, known=None)")),
+      (KNOWN, KNOWN.replace("    known_ids = {", "    known_ids = known if known is not None else {")),
+      (AFTER, '    after = composes_offenders(db, getattr(baseline, "known", None))\n')]),
+    ("r4-V04-in-progress-items-exempt", exempt('item["status"] == "In progress"')),
+    ("r4-V05-obsolete-items-exempt", exempt('item["status"] == "Obsolete (→ Fixed.md)"')),
+    ("r4-V06-closed-bugs-exempt", exempt('item["status"] == "Fixed (→ Fixed.md)"')),
+    ("r4-V07-feature-items-exempt", exempt('item["type"] == "Feature"')),
+    ("r4-V08-own-offender-tolerance-raised-to-registry-max",
+     [(BEFORE, BEFORE + '; before = {k: max([n] + [o.get(k, 0) for o in getattr(baseline, "composes", {}).values()]) for k, n in before.items()}')]),
+    ("author-items-outside-baseline-inherit-own-offenders", [(BEFORE, 'before = getattr(baseline, "composes", {}).get(atm, found)')]),
+    ("author-gate-needs-two-gains-in-one-item", [(GROWN, '        if len(grown) > 1:\n            worse.append')]),
+    ("author-equal-copies-count-as-growth", [(GATE, 'if copies >= before.get((kind, link), 0)')]),
+    # round 5, new (author)
+    ("r5-M01-tolerance-summed-over-the-id-categories", [(GATE, 'if copies > sum(n for (k2, l2), n in before.items() if l2 == link)')]),
+    ("r5-M02-item-without-baseline-borrows-first-dirty-items-tolerance",
+     [(BEFORE, 'before = getattr(baseline, "composes", {}).get(atm) or next(iter(getattr(baseline, "composes", {}).values()), {})')]),
+    ("r5-M03-refusal-names-only-the-first-gained-key", [(GROWN_LINE, GROWN_LINE.replace("grown = sorted(", "grown = sorted(").replace("0))", "0))[:1]"))]),
+    ("r5-M04-own-id-never-an-offender", [(SETLINKS, SETLINKS.replace("set(links):", "set(links) - {atm}:"))]),
+    ("r5-M05-duplicate-needs-three-copies", [(DUP, DUP.replace("if copies > 1:", "if copies > 2:"))]),
+    ("r5-M06-gate-known-ids-from-open-items-only", [(KNOWN, KNOWN.replace('FROM items")}', "FROM items WHERE current_location='Issues'\")}"))]),
+    ("r5-M07-gate-skips-items-whose-key-set-is-unchanged", [(BEFORE, BEFORE + "\n        if set(found) == set(before):\n            continue")]),
+    ("r5-M08-self-link-tolerance-read-from-the-duplicate-key", [(GATE, 'if copies > before.get(("duplicate" if kind == "self-link" else kind, link), 0)')]),
+]
+CONTROLS = [("control-unmutated", []), ("control-gate-off", [(GROWN, '        if False:\n            worse.append')])]
+SEED_DIRS = ["evidence/workable-items", "evidence/campaign-2026-11-20/core", "evidence/campaign-2026-11-20/formats",
+             "evidence/campaign-2026-11-20/containers"]
+SEED_FILES = ["evidence/campaign-2026-11-20/pool-needles/README.md", "evidence/campaign-2026-11-20/lock-scope/summary.md"]
+
+
+def case(root, name):
+    c = root / name
+    (c / "scripts").mkdir(parents=True)
+    (c / "tests").mkdir()
+    shutil.copyfile(REPO / "scripts/workable_items.py", c / "scripts/workable_items.py")
+    shutil.copyfile(REPO / "tests/test_workable_items.py", c / "tests/test_workable_items.py")
+    (c / "tests/__init__.py").write_text("")
+    for d in SEED_DIRS:
+        (c / d).mkdir(parents=True)
+        (c / d / "seed.txt").write_text("seeded evidence\n")
+    for f in SEED_FILES:
+        (c / f).parent.mkdir(parents=True, exist_ok=True)
+        (c / f).write_text("seeded evidence\n")
+    return c
+
+
+def one(root, name, pairs):
+    c = case(root, name)
+    p = c / "scripts/workable_items.py"
+    text = p.read_text()
+    for old, new in pairs:
+        assert text.count(old) == 1, (name, old[:70], text.count(old))
+        text = text.replace(old, new, 1)
+    p.write_text(text)
+    r = subprocess.run([sys.executable, "-m", "unittest", "tests.test_workable_items"], cwd=c, capture_output=True, text=True, timeout=7200)
+    failed = sorted({l.split()[1] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+    disagree = {}
+    for block in r.stderr.split("=" * 70):
+        head = re.search(r"^(?:FAIL|ERROR): (test_commit_gate_key_space_\w+)", block, re.M)
+        n = re.search(r"(\d+) of (\d+) cells disagree with the oracle", block)
+        if head and n:
+            disagree[head.group(1)] = int(n.group(1))
+    matrix = sorted({l.split("cell='", 1)[1].split("'", 1)[0] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:")) and "cell='" in l})
+    tail = [re.sub(r" in [0-9.]+s", "", l) for l in r.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
+    verdict = ("PASS" if r.returncode == 0 else "CONTROL-FAILS") if name == "control-unmutated" else ("KILLED" if r.returncode != 0 else "SURVIVES")
+    return {"mutant": name, "rc": r.returncode, "verdict": verdict, "suite_tail": tail, "failed_tests": failed,
+            "key_space_cells_disagree": disagree, "import_matrix_cells_failed": len(matrix)}
+
+
+def main():
+    jobs = CONTROLS + MUTANTS
+    with tempfile.TemporaryDirectory(prefix="hrd138-r5-mutants-", dir=str(OUT.parent)) as t:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+            rows = list(ex.map(lambda j: one(Path(t), *j), jobs))
+    OUT.write_text("\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n")
+    for r in rows:
+        ks = sum(r["key_space_cells_disagree"].values())
+        print(f'{r["mutant"]:66s} {r["verdict"]:8s} failed_tests={len(r["failed_tests"]):2d} key_space_cells={ks:5d} import_matrix_cells={r["import_matrix_cells_failed"]}')
+
+
+if __name__ == "__main__":
+    main()
