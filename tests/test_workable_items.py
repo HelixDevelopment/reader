@@ -834,6 +834,72 @@ class WorkableItemsTest(unittest.TestCase):
         self.refresh_hash()
         self.assertEqual(wi.validate(self.db), [])
 
+    def set_links(self, atm, value):
+        """Raw fixture edit of composes_with (any JSON), then a recorded hash refresh (an out-of-band edit)."""
+        self.db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(value), atm))
+        self.refresh_hash()
+
+    def test_validate_composes_with_flags_closed_lowercase_and_non_first_links(self):
+        # m3: the rule covers closed items, is case-exact, and checks every link, not only the first.
+        a, b = self.add(), self.add()
+        self.db.execute("UPDATE items SET status='Implemented (→ Fixed.md)', current_location='Fixed' WHERE atm_id=?", (a,))
+        self.set_links(a, [f"{KEY}-999"])
+        self.assertTrue(self.errors_containing(f"{a}: composes_with"), wi.validate(self.db))
+        self.db.execute("UPDATE items SET status='Queued', current_location='Issues' WHERE atm_id=?", (a,))
+        self.set_links(a, [b.lower()])
+        self.assertTrue(self.errors_containing(f"{a}: composes_with"), wi.validate(self.db))
+        self.set_links(a, [b, f"{KEY}-999"])
+        self.assertTrue(self.errors_containing(f"{a}: composes_with"), wi.validate(self.db))
+        self.set_links(a, [b])
+        self.assertEqual(wi.validate(self.db), [])
+
+    def test_validate_composes_with_reports_non_list_shapes_without_a_traceback(self):
+        # m4: null, nested lists, dicts, strings and numbers are validation errors, never a crash or a silent pass.
+        a, b = self.add(), self.add()
+        for bad in (None, [[b]], {b: 1}, b, [2], [b, None]):
+            self.set_links(a, bad)
+            self.assertTrue(self.errors_containing(f"{a}: composes_with"), (bad, wi.validate(self.db)))
+
+    def test_validate_composes_with_message_names_the_offending_links(self):
+        # m1: a worse state must yield a new error string, or the baseline gate cannot see it.
+        a, b = self.add(), self.add()
+        self.set_links(a, [b, b])
+        first = self.errors_containing(f"{a}: composes_with")
+        self.set_links(a, [b, f"{KEY}-999", a])
+        second = self.errors_containing(f"{a}: composes_with")
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertNotEqual(first, second)
+        self.assertIn(f"{KEY}-999", second[0])
+
+    def test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline(self):
+        # m1: the registry already carries a composes_with error; an import must not add unknown or self links.
+        a, b = self.add(), self.add()
+        self.set_links(a, [b, b])
+        text = (self.docs / "Issues.md")
+        wi.export(self.db, self.docs, include_pdf=False)
+        body = text.read_text()
+        self.assertIn(f"**Composes with:** {b}, {b}", body)
+        text.write_text(body.replace(f"**Composes with:** {b}, {b}", f"**Composes with:** {b}, {KEY}-999, {a}"))
+        with self.assertRaises(ValueError) as caught:
+            wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="probe")
+        self.assertIn("refused", str(caught.exception))
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, b])
+
+    def test_update_composes_with_checks_hold_on_a_dirty_baseline(self):
+        # m2: with the same offender already in the baseline the validator's error string is unchanged, so
+        # only update's own per-write checks can refuse these writes (single-layer, no validator help).
+        a, b, c = self.add(), self.add(), self.add()
+        self.set_links(a, [f"{KEY}-999"])
+        with self.assertRaises(ValueError):
+            self.upd(a, composes_with=f"{b},{KEY}-999")  # unknown id that is not the first link
+        self.set_links(a, [a])
+        with self.assertRaises(ValueError):
+            self.upd(a, composes_with=f"{a}")  # self-link
+        self.set_links(a, [b, b])
+        with self.assertRaises(ValueError):
+            self.upd(a, composes_with=f"{b},{c},{b}")  # non-adjacent duplicate
+
     def test_transition_sets_last_modified_and_stores_all_evidence(self):
         self.use_evidence_root()
         (self.root / "evidence" / "second.txt").write_text("more\n")

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T14:17:09Z",
+  "generated_at": "2026-11-30T15:02:12Z",
   "records": [
     {
       "client_key": "HRD-001",
@@ -1557,15 +1557,16 @@
         "closure_criteria": "Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).",
         "composes_with": [
           "HRD-132",
-          "HRD-021"
+          "HRD-021",
+          "HRD-138"
         ],
         "created_at": "2026-11-23T21:22:40Z",
         "created_by": "AI",
         "current_location": "Fixed",
-        "description": "Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server. Filed 2026-11-23 from the read-only gap audit (GAP-021, Quality, severity Medium); no work started. EVIDENCE: grep count = 1 (commands_part2.txt) ROOT CAUSE (UNCONFIRMED unless stated): Server does not set security headers for HTML/JSON/OPDS responses (UNCONFIRMED per route). PROPOSED FIX: Add header middleware + table-driven header oracle in httpapi tests and HelixQA bank asserting headers per route. REQUIRED TEST TYPES (11.4.169 / 11.4.27 members): Security (11.4.169(8)); Unit (11.4.169(1)); HelixQA (11.4.169(6)). Cross-links (11.4.214, both ways): HRD-021. Source: docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server. Audit evidence: evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Owner suggestion: server. Closure evidence class (section 11.4.226, recorded in review M6 of PR 43): RUNTIME class. The probe qa/headers/probe_headers.sh ran the built server over HTTP and TLS (27 requests per mode) and recorded response headers; machine fields in evidence/hrd056/result.json (sha256 31f1cf733ab8b9d17ea8b5c69c777aa3bc1e8d87973841b6c36d610f91056eae): RED CSP 0, HSTS 0, Cache-Control 0; GREEN CSP 55, HSTS 27, Cache-Control 55, HSTS 0 on plain HTTP; source mutants in evidence/hrd056/r2/mutants_final.txt. The independent GO verdict for head 29ebfd51 (sha256 56f3899d651ae60c5bfd38216ac68acbae8bc4e72bfa04de8d79de17a873a582) is in the repository as evidence/reviews/HRD-056-29ebfd51.txt; the 'not in the repository (UNCONFIRMED here)' remark of the closure reason is superseded. Residuals have an owner: HRD-132 (sub-parts N4 and N5).",
+        "description": "Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server. Filed 2026-11-23 from the read-only gap audit (GAP-021, Quality, severity Medium); no work started. EVIDENCE: grep count = 1 (commands_part2.txt) ROOT CAUSE (UNCONFIRMED unless stated): Server does not set security headers for HTML/JSON/OPDS responses (UNCONFIRMED per route). PROPOSED FIX: Add header middleware + table-driven header oracle in httpapi tests and HelixQA bank asserting headers per route. REQUIRED TEST TYPES (11.4.169 / 11.4.27 members): Security (11.4.169(8)); Unit (11.4.169(1)); HelixQA (11.4.169(6)). Cross-links (11.4.214, both ways): HRD-021. Source: docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server. Audit evidence: evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Owner suggestion: server. Closure evidence class (section 11.4.226, recorded in review M6 of PR 43): RUNTIME class. The probe qa/headers/probe_headers.sh ran the built server over HTTP and TLS (27 requests per mode) and recorded response headers; machine fields in evidence/hrd056/result.json (sha256 31f1cf733ab8b9d17ea8b5c69c777aa3bc1e8d87973841b6c36d610f91056eae): RED CSP 0, HSTS 0, Cache-Control 0; GREEN CSP 55, HSTS 27, Cache-Control 55, HSTS 0 on plain HTTP; source mutants in evidence/hrd056/r2/mutants_final.txt. The independent GO verdict for head 29ebfd51 (sha256 56f3899d651ae60c5bfd38216ac68acbae8bc4e72bfa04de8d79de17a873a582) is in the repository as evidence/reviews/HRD-056-29ebfd51.txt; the 'not in the repository (UNCONFIRMED here)' remark of the closure reason is superseded. Residuals have an owner: HRD-132 (sub-parts N4 and N5). Fingerprint gap (review of PR 43, m9, section 11.4.226(2)): evidence/hrd056/result.json and the probe qa/headers/probe_headers.sh do not record the server binary hash or commit, and the PR 40 verdict file does not name the probed binary; the RUNTIME class is therefore SHAPE-INCOMPLETE until the probe is re-run with the binary sha256 recorded. That re-run is owned by HRD-132 (HRD-056 residuals) and tracked by HRD-138; UNCONFIRMED which binary was probed.",
         "evidence_path": "evidence/hrd056/result.json; evidence/hrd056/r2/mutants_final.txt; evidence/hrd056/r2/go_test_headers_race3.log; evidence/hrd056/r2/red_headers.txt",
         "forensic_anchor": "GAP-021 docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server",
-        "last_modified": "2026-11-30T14:15:58Z",
+        "last_modified": "2026-11-30T15:02:02Z",
         "reopens_count": 0,
         "reproduction": "See docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server; audit evidence evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Register evidence: grep count = 1 (commands_part2.txt)",
         "severity": "Medium",
@@ -3714,7 +3715,8 @@
         "closure_criteria": "A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256.",
         "composes_with": [
           "HRD-056",
-          "HRD-021"
+          "HRD-021",
+          "HRD-138"
         ],
         "created_at": "2026-11-30T12:08:12Z",
         "created_by": "AI",
@@ -3722,7 +3724,7 @@
         "description": "Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start). Details recorded 2026-11-30 (HRD-133): the compose file deploy/docker-compose.yml passes HELIX_HTTP3 and the other service variables but neither HELIX_HSTS_MAX_AGE nor HELIX_TRUST_PROXY_TLS, both read by server/internal/config/config.go and documented in docs/security-headers.md, so HSTS behaviour behind a proxy cannot be configured through compose. docs/security-headers.md is linked from docs/user_guide.md and docs/developer_guide.md (HRD-056 merge) but a search of README.md for it returns no hit. The pre-handler 400 and 431 limit is documented in docs/security-headers.md ('Responses that bypass the handler chain'). N1, N2, the README link, the compose variables and the pre-handler responses are sub-parts of this one item; they were NOT split into separate items to avoid duplicates (section 11.4.214). Sub-part N4 (owner of a HRD-056 residual): HSTS over a real HTTP/3 (QUIC) response was never captured; the handler relies on Request.TLS set by the http3 server (UNCONFIRMED live, docs/security-headers.md). Sub-part N5: the Content-Security-Policy was not run against the web client in a browser (UNCONFIRMED; the CSP governs API responses read through fetch). Link reasons: HRD-056 is the item these follow up; HRD-021 owns the HelixQA banks (qa/helixqa/banks) that should assert the headers per route, as HRD-056's text cross-links both ways. Attribution note (HRD-133 review M3): created_by is AI because this item records an agent observation or a follow-up of an independent review; the person who asked for the registration cannot be established from the registry (UNCONFIRMED), and the generic forensic anchor 'User work-item request' does not identify a source.",
         "evidence_path": "",
         "forensic_anchor": "User work-item request",
-        "last_modified": "2026-11-30T14:15:59Z",
+        "last_modified": "2026-11-30T15:02:03Z",
         "reopens_count": 0,
         "reproduction": "N1 and N2: read server/internal/httpapi/security_headers_test.go for the missing assertions. README: a search for a link to security-headers.md is UNCONFIRMED until run. Pre-handler 400 or 431: send an oversized header and read the response headers (UNKNOWN: not yet run).",
         "severity": "Low",
@@ -3739,7 +3741,7 @@
       "operation": "upsert",
       "payload": {
         "acceptance": "update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.",
-        "affected_scope": "docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md",
+        "affected_scope": "docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md, scripts/verify_workable_items.py, evidence/reviews/, evidence/registry-pr2/, evidence/registry-pr2-r2/",
         "assigned_to": "Operator",
         "atm_id": "HRD-133",
         "closure_criteria": "update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.",
@@ -3754,15 +3756,16 @@
           "HRD-135",
           "HRD-136",
           "HRD-137",
-          "HRD-021"
+          "HRD-021",
+          "HRD-138"
         ],
         "created_at": "2026-11-30T13:37:35Z",
         "created_by": "AI",
         "current_location": "Issues",
-        "description": "Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id=\"variant\" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) are normalised to User, the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN. Round 2 (PR 43 review NO-GO, I1 and I2 and M1 to M6, N1 to N3): F2 was NOT applied in round 1 although history event 247 of HRD-115, this description and commit 882e990 said so; it is applied in round 2. The two independent verdict files are committed (evidence/reviews/HRD-115-bf75ef78.txt, HRD-056-29ebfd51.txt) and the HRD-133 ownership entries removed. Residuals of HRD-056 are owned by HRD-132 (N4, N5). Engine: add --created-by choices, composes_with validated and self-links refused, standing mutation entries. PR 42 follow-ups are HRD-135, HRD-136 and HRD-137. The reportlab library needed for the 187 pass result of verify_workable_items.py is taken from PYTHONPATH=~/.cache/helix-docs-deps (without it: 186 pass, 1 FAIL, mutation-pdf-values-unescaped, environmental).",
+        "description": "Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id=\"variant\" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) were normalised to User in round 1; in round 2 (M3) HRD-124, HRD-131 and HRD-132 became AI, since an agent wrote them (real filer UNCONFIRMED); the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN. Round 2 (PR 43 review NO-GO, I1 and I2 and M1 to M6, N1 to N3): F2 was NOT applied in round 1 although history event 247 of HRD-115, this description and commit 882e990 said so; it is applied in round 2. The two independent verdict files are committed (evidence/reviews/HRD-115-bf75ef78.txt, HRD-056-29ebfd51.txt) and the HRD-133 ownership entries removed. Residuals of HRD-056 are owned by HRD-132 (N4, N5). Engine: add --created-by choices, composes_with validated and self-links refused, standing mutation entries. PR 42 follow-ups are HRD-135, HRD-136 and HRD-137. The reportlab library needed for verify_workable_items.py is taken from PYTHONPATH=~/.cache/helix-docs-deps. Corrected numbers (review of PR 43, m6): on the PR 43 head 9fb7f0f the run gives 199 pass / 0 fail with reportlab and 198 pass / 1 fail without (mutation-pdf-values-unescaped, environmental); the earlier 186/187 were measured before round 2 added its standing entries. RED file correction (m7): evidence/registry-pr2-r2/RED-round2-engine.txt lists 4 failures, one from a half-edited test file; the committed tests fail exactly 3 on the e8e8264 engine (evidence/registry-pr3/RED-pr43-committed-tests-vs-e8e8264-engine.txt). Round 2 also covered M3 (created_by attribution) and M6 (HRD-056 closure evidence class). Review follow-ups of PR 43 are HRD-138.",
         "evidence_path": "",
         "forensic_anchor": "Review of PR 41 (registry register items HRD-124 to HRD-132)",
-        "last_modified": "2026-11-30T14:16:41Z",
+        "last_modified": "2026-11-30T15:02:02Z",
         "reopens_count": 0,
         "reproduction": "F3 and F7 reproduction: python3 scripts/workable_items.py update HRD-124 --created-by User fails with unrecognized arguments before this change; a SELECT created_by FROM items shows nine rows with the free text. F5: python3 scripts/check_registry_references.py reports NOWHERE for config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh (31 NOWHERE before). RED run of the three new engine tests: evidence/registry-pr2/RED-engine-update-flags.txt.",
         "severity": "Medium",
@@ -3849,7 +3852,8 @@
         "composes_with": [
           "HRD-021",
           "HRD-135",
-          "HRD-137"
+          "HRD-137",
+          "HRD-138"
         ],
         "created_at": "2026-11-30T14:16:39Z",
         "created_by": "AI",
@@ -3857,9 +3861,9 @@
         "description": "Grouped follow-ups of the PR 42 review (HRD-021) as sub-parts of one item (section 11.4.214, no duplicates). All finding_layer test-instrumentation except m9 (process-doc). m1 oracle strength not enforced: expect_status must satisfy type(v) is int and 100 <= v <= 599; expect_body_contains, if present, a non-empty str; no expect_body_contains or expect_body_not_contains on HEAD; FIXTURE-ORACLE must read the expect_body_contains of the 'file record' step, not the whole file text; add rule-named tests for the reviewer's N1 to N5 and N12. m2 loader parity: the offline validator says OK while the pinned loader refuses the bank (duplicate keys, bool expect_status, empty case id or name; TestCase.IsValid rules at schema.go lines 570 to 575 not mirrored): refuse duplicate YAML keys, use type(...) is int, require non-empty str id and name, add the four mutants as tests. m3 ROUTE table compiles router literals without re.escape so a dot matches any character (/opds/1x2 passes as /opds/1.2): escape literal segments. m4 refuse request header keys that collide case-insensitively (section 11.4.50 hazard). m6 credential hygiene gaps: apply an allowlist or the CRED rules and a name denylist (api_key, token, key, password, secret) to query parameters; require percentage to be int or float instead of exempting it. m7 builder side writes undetected: run make_fixtures.py with the target under a fresh temp root and assert the root holds only the target with exactly the four pinned files. m8 the validator tests/test_helixqa_banks.py is not run by scripts/gates/run_local_gates.sh (a guard nobody runs, section 11.4.226(6)); the gate self-test pins the gate count, so both change together. m9 (process-doc) the docstring states three rules more strongly than checked (consume these paths is a substring check; the epub pin may appear anywhere; integer expect_status accepts 0 and true): fix with m1, m2 and m5 or reword. n1 qa/helixqa has no README or guide linked from the main README (sections 11.4.18 and 11.4.212). Source: the PR 42 round-2 review. Composes with HRD-021 and HRD-135.",
         "evidence_path": "",
         "forensic_anchor": "Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (m1 to m4, m6 to m9, n1)",
-        "last_modified": "2026-11-30T14:16:40Z",
+        "last_modified": "2026-11-30T15:02:02Z",
         "reopens_count": 0,
-        "reproduction": "Read tests/test_helixqa_banks.py against the pinned HelixQA loader: the reviewer's mutants N1 to N7, N9, N10, N11, N12, N14 to N16 pass the validator (read from the review; not re-run here, UNCONFIRMED).",
+        "reproduction": "Read tests/test_helixqa_banks.py against the pinned HelixQA loader: the reviewer's mutants N1 to N7, N8 (nondeterministic headers, sub-part m4), N9, N10, N11, N12, N14 to N16 pass the validator (read from the review; not re-run here, UNCONFIRMED).",
         "severity": "Medium",
         "status": "Queued",
         "title": "HRD-021 PR 42 review follow-ups: oracle strength, loader parity, route escaping, header determinism, credential hygiene, builder side writes, gate wiring, docstring, README",
@@ -3881,20 +3885,57 @@
         "composes_with": [
           "HRD-021",
           "HRD-135",
-          "HRD-136"
+          "HRD-136",
+          "HRD-038",
+          "HRD-138"
         ],
         "created_at": "2026-11-30T14:16:39Z",
         "created_by": "AI",
         "current_location": "Issues",
-        "description": "PR 42 (HRD-021) merged the banks helix-auth, helix-catalog, helix-health-meta, helix-kosync and helix-opds validated offline only; the live result stays UNCONFIRMED. Owed: a live run of every bank through qa/isolation/run_helixqa_container.sh in the rootless isolated container against the real server (section 11.4.289, no stubs), with per-case evidence and sha256. The web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002, SKIP while the Playwright executor is pending, see the gap register GAP-002) was held back from PR 42 and is delivered with the helixqa_web work. Composes with HRD-021 and HRD-135.",
+        "description": "Scope clarification (review of PR 43, m5, section 11.4.214): HRD-021 recorded a live run on 2026-11-23 (34 banks, 32 PASS / 0 FAIL / 2 SKIP web, run twice; evidence/campaign-2026-11-23/helixqa/green-1.txt and PROVENANCE.txt). What has NOT been run live is the bank files as merged by PR 42 (dc41453, 01d00d3). That run is HRD-021's own open acceptance ('Helix-specific banks run live'); this item exists as the separately schedulable owner of it and is to be folded into HRD-021 if the operator prefers. The held-back web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002) is the scope of HRD-038 (web bank gap, GAP-002), which this item now links. It is not a finding of the PR 42 review (that review lists it only under NOT CLAIMED). PR 42 (HRD-021) merged the banks helix-auth, helix-catalog, helix-health-meta, helix-kosync and helix-opds validated offline only; the live result stays UNCONFIRMED. Owed: a live run of every bank through qa/isolation/run_helixqa_container.sh in the rootless isolated container against the real server (section 11.4.289, no stubs), with per-case evidence and sha256. The web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002, SKIP while the Playwright executor is pending, see the gap register GAP-002) was held back from PR 42 and is delivered with the helixqa_web work. Composes with HRD-021 and HRD-135.",
         "evidence_path": "",
         "forensic_anchor": "Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (owed live run and held-back bank)",
-        "last_modified": "2026-11-30T14:16:40Z",
+        "last_modified": "2026-11-30T15:02:01Z",
         "reopens_count": 0,
         "reproduction": "No live run of these banks exists in the repository: UNCONFIRMED until searched at item start.",
         "severity": "Medium",
         "status": "Queued",
-        "title": "HelixQA banks never run live: run them through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR",
+        "title": "Live run of the HelixQA bank versions merged by PR 42 (qa/helixqa/banks, first committed 2026-11-30) through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR",
+        "type": "Task"
+      },
+      "reason": "Exact HelixTrack API mapping and credentials have not been verified; this file is an offline outbox, not a remote push receipt.",
+      "remote_status": "NOT RUN",
+      "revision": 1
+    },
+    {
+      "client_key": "HRD-138",
+      "operation": "upsert",
+      "payload": {
+        "acceptance": "validate and diff pass; python3 -m unittest tests.test_workable_items passes; verify_workable_items.py passes with single-layer mutants for the three update-level composes checks and mutants for closed items, id case, links after the first, non-list shapes and the unnamed message; docs/workable-items.md describes the rules; HRD-137, HRD-133, HRD-136, HRD-056 records corrected; m9 owner recorded.",
+        "affected_scope": "scripts/workable_items.py, tests/test_workable_items.py, scripts/verify_workable_items.py, docs/workable-items.md, docs/tracking/pending_ownership.json, docs/workable_items.db and generated docs, evidence/registry-pr3/, evidence/reviews/HRD-133-9fb7f0f0.txt",
+        "assigned_to": "Operator",
+        "atm_id": "HRD-138",
+        "closure_criteria": "validate and diff pass; python3 -m unittest tests.test_workable_items passes; verify_workable_items.py passes with single-layer mutants for the three update-level composes checks and mutants for closed items, id case, links after the first, non-list shapes and the unnamed message; docs/workable-items.md describes the rules; HRD-137, HRD-133, HRD-136, HRD-056 records corrected; m9 owner recorded.",
+        "composes_with": [
+          "HRD-133",
+          "HRD-137",
+          "HRD-136",
+          "HRD-056",
+          "HRD-132",
+          "HRD-021"
+        ],
+        "created_at": "2026-11-30T15:01:44Z",
+        "created_by": "AI",
+        "current_location": "Issues",
+        "description": "Follow-ups of the independent GO-with-follow-ups review of PR 43 (head 9fb7f0f, verdict evidence/reviews/HRD-133-9fb7f0f0.txt, sha256 0cc10c446a1f80a4a3b1bba749413f91bdcfc6093f6a3917db94822ec8cbe3b3), grouped as one parent with sub-parts (section 11.4.214, no duplicates). Sub-parts: m1 (source-defect, minor) import-md could make composes_with worse under a dirty baseline because the validator message was constant per item; m2 (test-instrumentation) the claim that single-layer update mutants are equivalent was wrong: R01-R03 passed the suite and need a dirty-baseline test and single-layer standing entries; m3 (test-instrumentation) validator gaps for closed items (R04), id case (R07) and links after the first (R08); m4 (source-defect, minor) a composes_with that is not a list of strings (null, nested list, dict) crashed validate or passed; m5 (process-doc) HRD-137 title said never run live although HRD-021 recorded a live run on 2026-11-23, and HRD-038 owns the web bank gap; m6 (process-doc) evidence numbers 186/187 versus the measured 198/199; m7 (process-doc) RED file listed 4 failures against 3 matching committed tests; m8 (process-doc) docs/workable-items.md not updated; m9 (process-doc) HRD-056 runtime evidence class has no server fingerprint. Nits n1-n6 are recorded as sub-parts below. Delivered in this task: m1, m2, m3, m4 (engine fix and tests first, RED in evidence/registry-pr3/RED-tests-before-engine-fix.txt), m5, m6, m7, m8, n1, n3, n4, n5; m9 is recorded as honest SHAPE-INCOMPLETE on HRD-056 and its re-run with a fingerprint is owed (HRD-132 owns the HRD-056 residuals); n2 and n6 are record-only (history is append-only).",
+        "evidence_path": "",
+        "forensic_anchor": "Review of PR 43 (HRD-133), GO-with-follow-ups verdict 9fb7f0f, findings m1 to m9 and nits n1 to n6",
+        "last_modified": "2026-11-30T15:02:08Z",
+        "reopens_count": 0,
+        "reproduction": "Read from the review of PR 43 and reproduced by the reviewer with probes (importprobe.py, probe.py, mutants_r2.py); this task reproduced the engine items first as unit tests: evidence/registry-pr3/RED-tests-before-engine-fix.txt shows 3 failing tests on the pre-fix engine (message not naming the links; non-list composes_with raising a TypeError; import-md accepted under a dirty baseline). m2 and m3 tests pass on the fixed engine and are proven by the single-layer standing mutants in scripts/verify_workable_items.py. The reviewer observations on HRD-056 (no fingerprint) are read from the review, UNCONFIRMED by a re-run here.",
+        "severity": "Medium",
+        "status": "In progress",
+        "title": "Review follow-ups of PR 43 (HRD-133): composes_with hardening gaps, standing-mutant strength, record corrections, missing runtime fingerprint",
         "type": "Task"
       },
       "reason": "Exact HelixTrack API mapping and credentials have not been verified; this file is an offline outbox, not a remote push receipt.",

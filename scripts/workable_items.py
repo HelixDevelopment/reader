@@ -382,8 +382,22 @@ def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
             if ASSIGN_RE.search(item[column] or ""):
                 errors.append(f"{atm}: {column} carries the attribution boundary label")
         links = item["composes_with"]
-        if len(set(links)) != len(links) or atm in links or any(link not in known_ids for link in links):
-            errors.append(f"{atm}: composes_with must list distinct existing item ids other than the item itself")
+        if not isinstance(links, list) or not all(isinstance(link, str) for link in links):
+            errors.append(f"{atm}: composes_with must be a list of item id strings")
+        else:
+            # The message names the offending links: the writers' baseline gate compares error strings, so a
+            # worse state (another unknown id, a self-link) has to read differently from the state before it.
+            problems = []
+            duplicated = sorted({link for link in links if links.count(link) > 1})
+            unknown = sorted({link for link in links if link not in known_ids})
+            if duplicated:
+                problems.append("duplicate " + ", ".join(duplicated))
+            if atm in links:
+                problems.append("self-link")
+            if unknown:
+                problems.append("unknown " + ", ".join(unknown))
+            if problems:
+                errors.append(f"{atm}: composes_with must list distinct existing item ids other than the item itself ({'; '.join(problems)})")
         if item["created_by"] not in CREATED_BY_VOCABULARY:
             errors.append(f"{atm}: created_by is not in the vocabulary {sorted(CREATED_BY_VOCABULARY)}")
         if not item["title"].strip():

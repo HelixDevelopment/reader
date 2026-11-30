@@ -1,0 +1,5 @@
+Environment of the round-3 qualification (HRD-138), measured on this head.
+- Python 3.14.4; reportlab taken from PYTHONPATH=~/.cache/helix-docs-deps (needed for the PDF mutation entry and the PDF export test).
+- With reportlab: python3 scripts/verify_workable_items.py: pass 207 / fail 0 (GREEN-verify-workable-items.txt); python3 -m unittest tests.test_workable_items: 95 tests OK (1 skipped without reportlab only).
+- Without reportlab (env -u PYTHONPATH): pass 206 / fail 1, the one failure being the PDF mutation entry mutation-pdf-values-unescaped (environmental; stdout in verify-without-reportlab.txt).
+- Correction of the earlier record (review of PR 43, m6): the round-2 files evidence/registry-pr2-r2/ENVIRONMENT.txt and the HRD-133 description quote 186/187; those were measured before the 12 standing entries of round 2 were added. Measured on the PR 43 head 9fb7f0f: 199 / 0 with reportlab, 198 / 1 without.
