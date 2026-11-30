@@ -754,6 +754,86 @@ class WorkableItemsTest(unittest.TestCase):
             step()
             self.assertEqual(wi.validate(self.db), [], f"step {n}")
 
+    def upd(self, atm, **kw):
+        base = dict(atm_id=atm, title=None, description=None, scope=None, reproduction=None, acceptance=None,
+                    severity=None, actor="AI", reason="r", evidence="")
+        base.update(kw)
+        return wi.update_item(self.db, ns(**base))
+
+    def test_update_created_by_uses_the_closed_vocabulary(self):
+        atm = self.add()
+        self.upd(atm, created_by="User")
+        self.assertEqual(wi.require_item(self.db, atm)["created_by"], "User")
+        for bad in ("User work-item request", "Reviewer", ""):
+            with self.assertRaises(ValueError, msg=bad):
+                self.upd(atm, created_by=bad)
+        self.assertEqual(wi.require_item(self.db, atm)["created_by"], "User")
+        self.assertEqual(wi.validate(self.db), [])
+
+    def test_validate_flags_created_by_outside_the_vocabulary(self):
+        atm = self.add()
+        self.db.execute("UPDATE items SET created_by=? WHERE atm_id=?", ("User work-item request", atm))
+        self.refresh_hash()
+        self.assertTrue(self.errors_containing("created_by is not in the vocabulary"), wi.validate(self.db))
+
+    def test_update_composes_with_requires_existing_item_ids(self):
+        a, b = self.add(), self.add()
+        c = self.add()
+        self.upd(a, composes_with=f"{b}, {c}")
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, c])
+        for bad in (f"{KEY}-999", "core/formats", f"{b},{b}", f"{a}", f"{b},{KEY}-999", f"{b},{c},{b}"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.upd(a, composes_with=bad)
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, c])
+        self.upd(a, composes_with="")
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [])
+        self.assertEqual(wi.validate(self.db), [])
+        wi.export(self.db, self.docs, include_pdf=False)
+        self.assertEqual(wi.diff(self.db, self.docs), [])
+
+    def run_cli(self, *argv):
+        import subprocess, sys
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "workable_items.py"), "--db", str(self.root / "workable_items.db"), *argv],
+                              capture_output=True, text=True, timeout=60)
+
+    def test_update_cli_end_to_end_for_created_by_and_composes_with(self):
+        a, b = self.add(), self.add()
+        ok = self.run_cli("update", a, "--created-by", "User", "--composes-with", b)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(self.run_cli("update", a, "--created-by", "Reviewer").returncode != 0, True)
+        self.assertNotEqual(self.run_cli("update", a, "--composes-with", f"{b},{KEY}-999").returncode, 0)
+        self.assertNotEqual(self.run_cli("update", a, "--composes-with", f"{b},{a},{b}").returncode, 0)
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+        check = wi.connect(self.root / "workable_items.db")
+        self.addCleanup(check.close)
+        item = wi.require_item(check, a)
+        self.assertEqual((item["created_by"], item["composes_with"]), ("User", [b]))
+
+    def test_add_cli_refuses_created_by_outside_the_vocabulary(self):
+        base = ("add", "Task", "Low", "--title", "T", "--description", LONG, "--scope", "S", "--reproduction", "R", "--acceptance", "A")
+        bad = self.run_cli(*base, "--created-by", "User work-item request")
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("invalid choice", bad.stderr)
+        self.assertEqual(self.run_cli(*base, "--created-by", "AI").returncode, 0)
+
+    def test_validate_flags_bad_created_by_on_a_closed_item(self):
+        self.use_evidence_root()
+        atm = self.add()
+        wi.close_item(self.db, ns(atm_id=atm, status="completed", evidence="evidence/evidence.txt", actor="AI", reason="v"))
+        self.db.execute("UPDATE items SET created_by=? WHERE atm_id=?", ("User work-item request", atm))
+        self.refresh_hash()
+        self.assertTrue(self.errors_containing("created_by is not in the vocabulary"), wi.validate(self.db))
+
+    def test_validate_flags_composes_with_unknown_non_id_or_self(self):
+        a, b = self.add(), self.add()
+        for bad in ([f"{KEY}-999"], ["core/formats"], [a], [b, b]):
+            self.db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(bad), a))
+            self.refresh_hash()
+            self.assertTrue(self.errors_containing("composes_with"), (bad, wi.validate(self.db)))
+        self.db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps([b]), a))
+        self.refresh_hash()
+        self.assertEqual(wi.validate(self.db), [])
+
     def test_transition_sets_last_modified_and_stores_all_evidence(self):
         self.use_evidence_root()
         (self.root / "evidence" / "second.txt").write_text("more\n")
@@ -1553,7 +1633,7 @@ class WorkableItemsTest(unittest.TestCase):
         for kind in ("Bug", "Feature", "Task"):
             atm = self.add(type=kind, created_by="User", assigned_to="Reviewer")
             if kind == "Feature":
-                self.db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(["core/formats"]), atm))
+                self.db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps([f"{KEY}-001"]), atm))
                 self.refresh_hash()
             wi.close_item(self.db, ns(atm_id=atm, status={"Bug": "fixed", "Feature": "implemented", "Task": "completed"}[kind],
                                       evidence="evidence/workable-items", actor="AI", reason="verified"))
@@ -1568,7 +1648,7 @@ class WorkableItemsTest(unittest.TestCase):
             self.assertEqual(content, documents[name], name)
         self.assertEqual(sorted(documents), ["Fixed.md", "Fixed_Summary.md", "Issues.md", "Issues_Summary.md"])
         self.assertIn("created by User", documents["Fixed.md"], "attribution is lost in the round trip")
-        self.assertIn("core/formats", documents["Fixed.md"])
+        self.assertIn(f"**Composes with:** {KEY}-001", documents["Fixed.md"])
 
     def test_outbox_never_claims_remote_push(self):
         self.add()

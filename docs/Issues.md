@@ -2,7 +2,7 @@
 
 Generated from `docs/workable_items.db`; do not edit directly.
 
-In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testing: 0, Reopened: 0
+In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
 
 ## [HRD-019] Complete revision-pinned research for every deduplicated reader repository
 
@@ -98,17 +98,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** Retrospective evidence-backed baseline imported on 2026-10-29; registry timestamps are import times, not claimed original implementation dates.
 
-**Composes with:** None recorded
+**Composes with:** HRD-135, HRD-136, HRD-137, HRD-056
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-10-28T17:35:51Z / 2026-11-23T21:22:45Z
+**Created / modified:** 2026-10-28T17:35:51Z / 2026-11-30T14:16:40Z
 
 **History:**
 
 - 2026-10-28 — Opened by AI: retrospective-evidence-baseline; evidence: evidence/helixqa-build-test.log; submodules/qa/helix-deps.yaml
 - 2026-11-23 — Updated by AI: helixqa-banks-green-twice-mutant-red-partial; evidence: evidence/campaign-2026-11-23/helixqa/PROVENANCE.txt
 - 2026-11-23 — Updated by AI: gap-register cross-link (covered by / linked to gap items); evidence: docs/gap-register-item-map-2026-11-23.md
+- 2026-11-30 — Updated by AI: Follow-ups of the PR 42 review registered as HRD-135 to HRD-137 (HRD-133); evidence: none recorded
 
 ## [HRD-022] Deliver catalog and reader clients for native desktop, mobile, and workstation platforms
 
@@ -1095,40 +1096,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 - 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-23 — Started by AI: Work in progress with independent review; uncommitted, not merged; evidence: evidence/campaign-2026-11-23/gap-fix/hrd055_red.txt; evidence/campaign-2026-11-23/gap-fix/hrd055_green.txt
-
-## [HRD-056] Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
-
-**Status:** Queued
-
-**Type:** Task
-
-**Severity:** Medium
-
-**Reopens:** 0
-
-**Description:** Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server. Filed 2026-11-23 from the read-only gap audit (GAP-021, Quality, severity Medium); no work started. EVIDENCE: grep count = 1 (commands_part2.txt) ROOT CAUSE (UNCONFIRMED unless stated): Server does not set security headers for HTML/JSON/OPDS responses (UNCONFIRMED per route). PROPOSED FIX: Add header middleware + table-driven header oracle in httpapi tests and HelixQA bank asserting headers per route. REQUIRED TEST TYPES (11.4.169 / 11.4.27 members): Security (11.4.169(8)); Unit (11.4.169(1)); HelixQA (11.4.169(6)). Cross-links (11.4.214, both ways): HRD-021. Source: docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server. Audit evidence: evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Owner suggestion: server.
-
-**Affected scope:** Quality gap GAP-021: Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
-
-**Reproduction / current observation:** See docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server; audit evidence evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Register evidence: grep count = 1 (commands_part2.txt)
-
-**Acceptance:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
-
-**Closure criteria:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
-
-**Evidence:** Not yet available; no pass is claimed.
-
-**Forensic anchor:** GAP-021 docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server
-
-**Composes with:** None recorded
-
-**Attribution:** created by AI; assigned to Operator
-
-**Created / modified:** 2026-11-23T21:22:40Z / 2026-11-23T21:22:40Z
-
-**History:**
-
-- 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
 
 ## [HRD-057] Postgres paths unrun for LCP/GC refs
 
@@ -3122,41 +3089,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 - 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
 
-## [HRD-115] LCP license Parse accepts case-variant member names (ID accepted as id, listed as unknown member too)
-
-**Status:** Queued
-
-**Type:** Bug
-
-**Severity:** Medium
-
-**Reopens:** 0
-
-**Description:** Production bug found by the review of PR 12 (pr12-review-b1ecbb9.txt line 35, N1; carried as F5 in pr12-review-5aedf44.txt line 47): Parse accepts case-variant member names through Go case-insensitive struct matching. Probe: a document with "ID":"x" instead of "id" is ACCEPTED with id="x" AND UnknownMembers=[ID], which is self-contradictory (the same member is used and listed unknown). LCP and JSON member names are case-sensitive; required-member checks can be satisfied by wrongly cased members. It is also the root of finding B1 of that review. Not fixed in PR 12 (test-only). UNCONFIRMED whether other required members behave the same. Related: HRD-031, HRD-070, HRD-114.
-
-**Affected scope:** core lcp license Parse (path UNKNOWN: read the PR 12 and PR 13 diffs), core/pkg/lcpfuzz tests.
-
-**Reproduction / current observation:** Parse a license JSON with the member written ID instead of id and read id and UnknownMembers (the probe is in the PR 12 review b1ecbb9, zz_probe2_test.go). Section 11.4.294 state record (the registry engine has no reproduction_state or investigation_state columns yet, so the states are recorded here in text): reproduction_state=reproduced-host-fixture (host-only surface), investigation_state=root-cause-found-with-evidence (case-insensitive struct member matching in Parse). RED on unmodified main: evidence/hrd115/RED-unmodified-main.txt sha256 7bfa096b08d5ca744acb61c6bfd0f4c3af8854be166add8ad3da3f77cdbd0992, signature: ID accepted with id=x and UnknownMembers=[ID]. Fix merged as PR 39; status left unchanged by this registry item (closure is a separate lifecycle step).
-
-**Acceptance:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
-
-**Closure criteria:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
-
-**Evidence:** Not yet available; no pass is claimed.
-
-**Forensic anchor:** User work-item request
-
-**Composes with:** None recorded
-
-**Attribution:** created by AI; assigned to Operator
-
-**Created / modified:** 2026-11-24T18:57:43Z / 2026-11-30T12:08:18Z
-
-**History:**
-
-- 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
-- 2026-11-30 — Updated by AI: Record 11.4.294 reproduction and investigation state with RED evidence; evidence: evidence/hrd115/RED-unmodified-main.txt
-
 ## [HRD-116] PR #13 (HRD-031 LCP server wiring) review follow-ups I1 to I4, A6/A7, proxy doc note, N3, trailer layout, sealed evidence re-run
 
 **Status:** Queued
@@ -3440,7 +3372,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** The Capacitor-generated instrumented test clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 asserts assertEquals("com.getcapacitor.app", appContext.getPackageName()). The app declares namespace and applicationId org.helixreader.app in clients/android/android/app/build.gradle (lines 13 and 16). On a device the test would therefore fail on the package name for a reason unrelated to app behaviour. Observed by reading both files on main at 1e5168a; the test has not been run on a device or emulator (UNKNOWN: whether the test is part of any current gate; UNKNOWN: whether the test source package directory com/getcapacitor/myapp should also move).
+**Description:** The Capacitor-generated instrumented test clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 asserts assertEquals("com.getcapacitor.app", appContext.getPackageName()). The app declares namespace and applicationId org.helixreader.app in clients/android/android/app/build.gradle (lines 13 and 16). On a device the test would therefore fail on the package name for a reason unrelated to app behaviour. Observed by reading both files on main at 1e5168a; the test has not been run on a device or emulator (UNKNOWN: whether the test is part of any current gate; UNKNOWN: whether the test source package directory com/getcapacitor/myapp should also move). The package-id assertion is already corrected by commit 77ceacc ('Fix stale package id in ExampleInstrumentedTest; add mutant stage and logcat-based display check', one line change to org.helixreader.app) on the branch task/HRD-040-android-device-matrix (github remote). Its pull request 36 is CLOSED and was not merged, so the fix is NOT on main: this item stays open until a pull request that lands it merges. Composes with HRD-040 (the device-matrix work that carries the fix). Attribution note (HRD-133 review M3): created_by is AI because this item records an agent observation or a follow-up of an independent review; the person who asked for the registration cannot be established from the registry (UNCONFIRMED), and the generic forensic anchor 'User work-item request' does not identify a source.
 
 **Affected scope:** clients/android/android/app/src/androidTest (ExampleInstrumentedTest.java), clients/android/android/app/build.gradle. Test isolation rule applies: any run is inside a rootless container, never on the host desktop.
 
@@ -3454,15 +3386,19 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-040
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T14:15:59Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: Link to the HRD-040 device-matrix work (HRD-133 F7); evidence: none recorded
+- 2026-11-30 — Updated by AI: F1: link HRD-124 to the HRD-040 branch fix 77ceacc (PR 36, closed unmerged); evidence: none recorded
+- 2026-11-30 — Updated by AI: M3: attribution resolved per item (agent observation or review follow-up), anchor limit recorded; evidence: none recorded
 
 ## [HRD-125] Go toolchain: one explicitly declared Go version, config plus consistency check across go.mod, Dockerfile and docs
 
@@ -3474,7 +3410,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** The Go version is stated in several places without a single declared source: core/go.mod and server/go.mod (go 1.27.3), server/Dockerfile (FROM golang:1.27.3-alpine), README.md, docs/user_guide.md and docs/developer_guide.md (1.27.3), docs/formats.md (go1.27.3 toolchain per go.mod), while EVIDENCE.md records a host with go1.26.8. Operator decision 2026-11-30: KEEP 1.27.3 (the host cache already runs 1.27.3; pinning 1.26.8 would break two HRD-070 tests in core/pkg/lcpfuzz that assert Go 1.27.x JSON error wording). Work: add one config file declaring the version (config/go_toolchain.txt) and a consistency check script plus a test with a paired mutant that fails when any of go.mod, Dockerfile or the docs disagree with it. A reference prototype exists in an agent cache directory outside the repository, built for 1.26.8 and therefore to be re-targeted to 1.27.3; it is not reviewed or merged and is not evidence. UNKNOWN: whether the check should be wired into scripts/gates/run_local_gates.sh.
+**Description:** The Go version is stated in several places without a single declared source: core/go.mod and server/go.mod (go 1.27.3), server/Dockerfile (FROM golang:1.27.3-alpine), README.md, docs/user_guide.md and docs/developer_guide.md (1.27.3), docs/formats.md (go1.27.3 toolchain per go.mod), while EVIDENCE.md records a host with go1.26.8. Operator decision 2026-11-30: KEEP 1.27.3 (the host cache already runs 1.27.3; pinning 1.26.8 would break two HRD-070 tests in core/pkg/lcpfuzz that assert Go 1.27.x JSON error wording). Work: add one config file declaring the version (config/go_toolchain.txt) and a consistency check script plus a test with a paired mutant that fails when any of go.mod, Dockerfile or the docs disagree with it. A reference prototype exists in an agent cache directory outside the repository, built for 1.26.8 and therefore to be re-targeted to 1.27.3; it is not reviewed or merged and is not evidence. UNKNOWN: whether the check should be wired into scripts/gates/run_local_gates.sh. The decision is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md.
 
 **Affected scope:** config/go_toolchain.txt (new), scripts/check_go_toolchain_pin.sh (new), tests for it, core/go.mod, server/go.mod, server/Dockerfile, README.md, docs/user_guide.md, docs/developer_guide.md, docs/formats.md, local gates.
 
@@ -3488,15 +3424,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-070
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T13:37:52Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F9: cite the decision record; F7: composes_with; evidence: docs/decisions/2026-11-30-go-toolchain-1.27.3.md
 
 ## [HRD-126] Release build and version tooling: version prefix reader, first dev id 0.1.0-dev-0.0.1, decimal-carry -dev- counter
 
@@ -3508,7 +3446,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Introduce the release build and version tool required by constitution sections 11.4.230(F) and 11.4.235(E.5): ONE version tool owns the id, with the version prefix reader (section 11.4.151), the first development id 0.1.0-dev-0.0.1 (UNKNOWN: exact prefix separator spelling, to be fixed by the item against 11.4.151), a decimal-carry increment on the owned -dev- counter (0.0.9 becomes 0.1.0, 0.9.9 becomes 1.0.0, never reset across a release, never skipped), refusal to bump an id that violates the positional-digit grammar, and a build entry point that stamps the id into every component (server, CLI, Android versionName and versionCode, container image labels). A prototype exists and is in review; it is not merged and is not evidence of anything here (UNCONFIRMED).
+**Description:** Introduce the release build and version tool required by constitution sections 11.4.230(F) and 11.4.235(E.5): ONE version tool owns the id, with the version prefix reader (section 11.4.151), the first development id 0.1.0-dev-0.0.1 (UNKNOWN: exact prefix separator spelling, to be fixed by the item against 11.4.151), a decimal-carry increment on the owned -dev- counter (0.0.9 becomes 0.1.0, 0.9.9 becomes 1.0.0, never reset across a release, never skipped), refusal to bump an id that violates the positional-digit grammar, and a build entry point that stamps the id into every component (server, CLI, Android versionName and versionCode, container image labels). A prototype exists and is in review; it is not merged and is not evidence of anything here (UNCONFIRMED). Composes with: HRD-129 (this item produces an input of the forge release publication) and the other two of HRD-126, HRD-127 and HRD-128 (one release toolchain).
 
 **Affected scope:** New version tool and build entry point under scripts/ or tools/ (path UNKNOWN until the prototype lands), server and CLI build stamping, clients/android build.gradle version fields, container build labels, tests.
 
@@ -3522,15 +3460,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-127, HRD-128, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T14:15:59Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with (release tooling items feed forge publication); evidence: none recorded
+- 2026-11-30 — Updated by AI: N2: explain the composes_with links where the item itself is read; evidence: none recorded
 
 ## [HRD-127] Release changelog generator: verdict first, verified, provisional, reopened and overdue listed separately
 
@@ -3542,7 +3483,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Generate the release changelog required by sections 11.4.290(G) and 11.4.293(F): the first line states the image no-worse verdict (NO-WORSE-PROVEN, REGRESSED or INCOMPARABLE-BASELINE-MISSING; UNKNOWN until the comparator exists), followed by separate lists of VERIFIED, PROVISIONAL (pending job, target, due, command), REOPENED and OVERDUE items taken from the registry, and the open hardening entries by id for provisional-eligible classes. Output is deterministic and derived from docs/workable_items.db, never hand-edited. A prototype is in review and is not merged (UNCONFIRMED).
+**Description:** Generate the release changelog required by sections 11.4.290(G) and 11.4.293(F): the first line states the image no-worse verdict (NO-WORSE-PROVEN, REGRESSED or INCOMPARABLE-BASELINE-MISSING; UNKNOWN until the comparator exists), followed by separate lists of VERIFIED, PROVISIONAL (pending job, target, due, command), REOPENED and OVERDUE items taken from the registry, and the open hardening entries by id for provisional-eligible classes. Output is deterministic and derived from docs/workable_items.db, never hand-edited. A prototype is in review and is not merged (UNCONFIRMED). Composes with: HRD-129 (this item produces an input of the forge release publication) and the other two of HRD-126, HRD-127 and HRD-128 (one release toolchain).
 
 **Affected scope:** New generator script and tests, read-only registry access, release notes output location (UNKNOWN until the prototype lands).
 
@@ -3556,15 +3497,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-126, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T14:16:00Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with; evidence: none recorded
+- 2026-11-30 — Updated by AI: N2: explain the composes_with links where the item itself is read; evidence: none recorded
 
 ## [HRD-128] install.sh curl installer for the Linux server and CLI with SHA256SUMS and minisign signature verification
 
@@ -3576,7 +3520,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Provide install.sh, fetched with curl, that installs the Linux server and CLI release: it downloads the release archive, SHA256SUMS and its minisign signature, verifies the signature against a public key stored in the repository, verifies the checksum, and refuses to install on any mismatch (fail closed, never a silent fallback). The private signing key is held by the operator and never enters the repository or any log. A prototype is in review and is not merged (UNCONFIRMED). UNKNOWN: the public key itself (generation is an operator action); UNKNOWN: install locations and service unit handling.
+**Description:** Provide install.sh, fetched with curl, that installs the Linux server and CLI release: it downloads the release archive, SHA256SUMS and its minisign signature, verifies the signature against a public key stored in the repository, verifies the checksum, and refuses to install on any mismatch (fail closed, never a silent fallback). The private signing key is held by the operator and never enters the repository or any log. A prototype is in review and is not merged (UNCONFIRMED). UNKNOWN: the public key itself (generation is an operator action); UNKNOWN: install locations and service unit handling. Composes with: HRD-129 (this item produces an input of the forge release publication) and the other two of HRD-126, HRD-127 and HRD-128 (one release toolchain).
 
 **Affected scope:** install.sh (new), public key file in the repository, release asset naming, docs for the curl install, tests in an isolated rootless container (no host install).
 
@@ -3590,15 +3534,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-126, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T14:16:00Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with; evidence: none recorded
+- 2026-11-30 — Updated by AI: N2: explain the composes_with links where the item itself is read; evidence: none recorded
 
 ## [HRD-129] Publish release installables to forges: GitHub and m3w first, then GitLab, Codeberg, GitFlic and GitVerse
 
@@ -3610,7 +3557,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Publish each release (tag, changelog, installables) to the forges in this order: GitHub and the m3w mirror first, then GitLab, Codeberg (Gitea), GitFlic and GitVerse. Installables: Linux server and CLI (curl install), DEB, RPM, Android APK and container images. macOS DMG, Windows EXE or MSI and iOS are recorded BLOCKED with a stated reason per platform (reason UNKNOWN until recorded with evidence). Where a forge needs SSH or token access the project does not have (as in the HRD-101 credential gap), that part is operator-blocked: the item must then be moved to Operator-blocked with Attempted details, a concrete unblock condition and an owner. Credentials come from the environment and are never printed or committed. Related: HRD-101, HRD-102.
+**Description:** Publish each release (tag, changelog, installables) to the forges in this order: GitHub and the m3w mirror first, then GitLab, Codeberg (Gitea), GitFlic and GitVerse. Installables: Linux server and CLI (curl install), DEB, RPM, Android APK and container images. macOS DMG, Windows EXE or MSI and iOS are recorded BLOCKED with a stated reason per platform (reason UNKNOWN until recorded with evidence). Where a forge needs SSH or token access the project does not have (as in the HRD-101 credential gap), that part is operator-blocked: the item must then be moved to Operator-blocked with Attempted details, a concrete unblock condition and an owner. Credentials come from the environment and are never printed or committed. Composes with (reasons): HRD-101 (the credential gap for SSH or token access cited above); HRD-126, HRD-127 and HRD-128 (version tool, changelog generator and curl installer produce what is published). HRD-102 was listed as Related without a stated reason; no dependency of forge publication on that submodule-pin bump was found, so it is NOT in composes_with (UNCONFIRMED: a dependency may exist and would be recorded here).
 
 **Affected scope:** Release process scripts and docs, forge remotes (upstreams/), release assets, per-forge publication records under evidence/.
 
@@ -3624,15 +3571,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-101, HRD-126, HRD-127, HRD-128
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:37:52Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: explain the unexplained Related: HRD-102 and record composes_with; evidence: none recorded
 
 ## [HRD-130] Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented
 
@@ -3660,13 +3609,14 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Composes with:** None recorded
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:37:50Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
 
 ## [HRD-131] HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path
 
@@ -3678,7 +3628,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Follow-ups from the HRD-115 work (merged as PR 39, LCP license Parse case-sensitive member names). (1) OPDS feedLink handling is case-insensitive in the way the license Parse used to be (UNCONFIRMED: exact function and path to be found at item start). (2) Optional: a Parse fast path of about 4x (UNCONFIRMED: figure to be re-read from evidence/hrd115/benchmark.txt). Both are optional improvements, not defects in the merged change.
+**Description:** Follow-ups from the HRD-115 work (merged as PR 39, LCP license Parse case-sensitive member names). (1) OPDS feedLink handling is case-insensitive in the way the license Parse used to be (UNCONFIRMED: exact function and path to be found at item start). (2) Optional: a Parse fast path of about 4x (UNCONFIRMED: figure to be re-read from evidence/hrd115/benchmark.txt). Both are optional improvements, not defects in the merged change. Attribution note (HRD-133 review M3): created_by is AI because this item records an agent observation or a follow-up of an independent review; the person who asked for the registration cannot be established from the registry (UNCONFIRMED), and the generic forensic anchor 'User work-item request' does not identify a source.
 
 **Affected scope:** core lcp license Parse and the OPDS feed link code in server (paths UNKNOWN until located), evidence/hrd115/benchmark.txt.
 
@@ -3692,15 +3642,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-115
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T14:15:59Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: link to the item it follows up; evidence: none recorded
+- 2026-11-30 — Updated by AI: M3: attribution resolved per item (agent observation or review follow-up), anchor limit recorded; evidence: none recorded
 
 ## [HRD-132] HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers
 
@@ -3712,26 +3665,207 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start).
+**Description:** Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start). Details recorded 2026-11-30 (HRD-133): the compose file deploy/docker-compose.yml passes HELIX_HTTP3 and the other service variables but neither HELIX_HSTS_MAX_AGE nor HELIX_TRUST_PROXY_TLS, both read by server/internal/config/config.go and documented in docs/security-headers.md, so HSTS behaviour behind a proxy cannot be configured through compose. docs/security-headers.md is linked from docs/user_guide.md and docs/developer_guide.md (HRD-056 merge) but a search of README.md for it returns no hit. The pre-handler 400 and 431 limit is documented in docs/security-headers.md ('Responses that bypass the handler chain'). N1, N2, the README link, the compose variables and the pre-handler responses are sub-parts of this one item; they were NOT split into separate items to avoid duplicates (section 11.4.214). Sub-part N4 (owner of a HRD-056 residual): HSTS over a real HTTP/3 (QUIC) response was never captured; the handler relies on Request.TLS set by the http3 server (UNCONFIRMED live, docs/security-headers.md). Sub-part N5: the Content-Security-Policy was not run against the web client in a browser (UNCONFIRMED; the CSP governs API responses read through fetch). Link reasons: HRD-056 is the item these follow up; HRD-021 owns the HelixQA banks (qa/helixqa/banks) that should assert the headers per route, as HRD-056's text cross-links both ways. Attribution note (HRD-133 review M3): created_by is AI because this item records an agent observation or a follow-up of an independent review; the person who asked for the registration cannot be established from the registry (UNCONFIRMED), and the generic forensic anchor 'User work-item request' does not identify a source.
 
 **Affected scope:** server/internal/httpapi security_headers tests, README.md, deploy/docker-compose.yml, docs/security-headers.md, listener or proxy layer for pre-handler responses.
 
 **Reproduction / current observation:** N1 and N2: read server/internal/httpapi/security_headers_test.go for the missing assertions. README: a search for a link to security-headers.md is UNCONFIRMED until run. Pre-handler 400 or 431: send an oversized header and read the response headers (UNKNOWN: not yet run).
 
-**Acceptance:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes.
+**Acceptance:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256.
 
-**Closure criteria:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes.
+**Closure criteria:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes. N4: a captured HTTP/3 response carrying Strict-Transport-Security, from the isolated container, with its sha256, or an honest SKIP with reason. N5: the web client loaded in the isolated browser with the CSP applied and no console violation, evidence with sha256.
 
 **Evidence:** Not yet available; no pass is claimed.
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-056, HRD-021
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T14:15:59Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: HRD-133: add details of the compose, README and pre-handler parts and link to HRD-056; evidence: none recorded
+- 2026-11-30 — Updated by AI: M1: give the HSTS-over-HTTP/3 and CSP-in-a-browser residuals of HRD-056 an owner; N2: explain the HRD-021 link; evidence: none recorded
+- 2026-11-30 — Updated by AI: M3: attribution resolved per item (agent observation or review follow-up), anchor limit recorded; evidence: none recorded
+
+## [HRD-133] Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record
+
+**Status:** In progress
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id="variant" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) are normalised to User, the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN. Round 2 (PR 43 review NO-GO, I1 and I2 and M1 to M6, N1 to N3): F2 was NOT applied in round 1 although history event 247 of HRD-115, this description and commit 882e990 said so; it is applied in round 2. The two independent verdict files are committed (evidence/reviews/HRD-115-bf75ef78.txt, HRD-056-29ebfd51.txt) and the HRD-133 ownership entries removed. Residuals of HRD-056 are owned by HRD-132 (N4, N5). Engine: add --created-by choices, composes_with validated and self-links refused, standing mutation entries. PR 42 follow-ups are HRD-135, HRD-136 and HRD-137. The reportlab library needed for the 187 pass result of verify_workable_items.py is taken from PYTHONPATH=~/.cache/helix-docs-deps (without it: 186 pass, 1 FAIL, mutation-pdf-values-unescaped, environmental).
+
+**Affected scope:** docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md
+
+**Reproduction / current observation:** F3 and F7 reproduction: python3 scripts/workable_items.py update HRD-124 --created-by User fails with unrecognized arguments before this change; a SELECT created_by FROM items shows nine rows with the free text. F5: python3 scripts/check_registry_references.py reports NOWHERE for config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh (31 NOWHERE before). RED run of the three new engine tests: evidence/registry-pr2/RED-engine-update-flags.txt.
+
+**Acceptance:** update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.
+
+**Closure criteria:** update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 41 (registry register items HRD-124 to HRD-132)
+
+**Composes with:** HRD-124, HRD-115, HRD-056, HRD-125, HRD-129, HRD-132, HRD-134, HRD-135, HRD-136, HRD-137, HRD-021
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T13:37:35Z / 2026-11-30T14:16:41Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: record the items this follow-up touches; evidence: none recorded
+- 2026-11-30 — Started by AI: Work in progress under PR 43; lifecycle regularised (review N1); evidence: evidence/registry-pr2
+- 2026-11-30 — Updated by AI: Record round 2 of the PR 43 review; evidence: none recorded
+
+## [HRD-134] Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294)
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Constitution section 11.4.294 makes reproduction_state and investigation_state fields of every defect item, with closed vocabularies, lifecycle gating (a fix commit needs a reproduction state and a root cause as fact; VERIFIED-DONE needs reproduced-live or reproduced-host-fixture on a host-only surface and root-cause-found-with-evidence), demotion when evidence no longer resolves, and quoting in derived documents. scripts/workable_items.py has neither column: the items table holds only reproduction as free text, so the states are currently written into that text (as done for HRD-115). Work: add the two columns with the closed sets, update flags and lifecycle gates, quote both states in the generated Issues and Fixed documents and the HelixTrack outbox, migrate existing rows to UNSET, with test-first coverage and paired mutants. The engine is the project's own code, so the change is an own-repository change.
+
+**Affected scope:** scripts/workable_items.py, tests/test_workable_items.py, scripts/verify_workable_items.py, generated Issues and Fixed documents, docs/tracking/helixtrack-outbox.json, docs/workable-items.md
+
+**Reproduction / current observation:** sqlite3 docs/workable_items.db .schema shows no reproduction_state or investigation_state column; grep -n reproduction_state scripts/workable_items.py returns nothing. Observed by reading both on main at 89b215e.
+
+**Acceptance:** Both columns exist with default UNSET and the closed vocabularies; update refuses values outside them and a state above the defaults without evidence; closing a Bug as fixed refuses without the states required by section 11.4.294(D); the generated documents and the outbox quote the parent item's states; existing rows migrate without changing the validated content hash semantics beyond the new fields; RED tests before and GREEN after under evidence/; validate and verify_workable_items.py pass.
+
+**Closure criteria:** Both columns exist with default UNSET and the closed vocabularies; update refuses values outside them and a state above the defaults without evidence; closing a Bug as fixed refuses without the states required by section 11.4.294(D); the generated documents and the outbox quote the parent item's states; existing rows migrate without changing the validated content hash semantics beyond the new fields; RED tests before and GREEN after under evidence/; validate and verify_workable_items.py pass.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 41 (finding F4)
+
+**Composes with:** HRD-115, HRD-133
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T13:37:36Z / 2026-11-30T13:38:12Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: F4 follows from the HRD-115 state record in text; evidence: none recorded
+
+## [HRD-135] HelixQA run publish accepts an empty banks directory: no run-level case-count floor in qa/isolation/helixqa_publish.py (0 cases publishes with exit 0); ISOLATION-RUNNER check is a substring proxy
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** High
+
+**Reopens:** 0
+
+**Description:** Follow-up m5 of the PR 42 review (HRD-021), finding_layer test-instrumentation, the only remaining route to a whole-suite vacuous green. (1) An empty banks directory loads 0 cases and exits 0; qa/isolation/helixqa_publish.py (or the runner qa/isolation/run_helixqa_container.sh) must refuse a report whose total case count is below the declared 32. (2) The ISOLATION-RUNNER check in tests/test_helixqa_banks.py checks that the strings qa/helixqa/banks and make_fixtures.py appear anywhere in the runner text, so a comment satisfies it (a proxy, section 11.4.201); it must parse the real -r \<src>:/work/banks bind and the --banks /work/banks argument and assert src equals the repository qa/helixqa/banks. The exact fate of the reviewer's N13 string at bindcheck is UNCONFIRMED. Composes with HRD-021.
+
+**Affected scope:** qa/isolation/helixqa_publish.py, qa/isolation/run_helixqa_container.sh, tests/test_helixqa_banks.py
+
+**Reproduction / current observation:** Run helixqa_publish.py on a report with 0 cases: it exits 0 (read from the code by the PR 42 reviewer; not executed here, UNCONFIRMED live). Put the strings qa/helixqa/banks and make_fixtures.py in a comment of a runner copy: the ISOLATION-RUNNER check passes.
+
+**Acceptance:** A run with fewer than 32 cases is refused with a non-zero exit and a message, and a test with a paired mutant removing the floor is RED; the ISOLATION-RUNNER check fails for a runner whose bind source differs and passes for the shipped runner; RED then GREEN evidence with sha256 under evidence/; validate passes.
+
+**Closure criteria:** A run with fewer than 32 cases is refused with a non-zero exit and a message, and a test with a paired mutant removing the floor is RED; the ISOLATION-RUNNER check fails for a runner whose bind source differs and passes for the shipped runner; RED then GREEN evidence with sha256 under evidence/; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (m5, highest-value follow-up)
+
+**Composes with:** HRD-021, HRD-136, HRD-137
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T14:16:38Z / 2026-11-30T14:16:39Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: link the PR 42 follow-ups to HRD-021 and to each other; evidence: none recorded
+
+## [HRD-136] HRD-021 PR 42 review follow-ups: oracle strength, loader parity, route escaping, header determinism, credential hygiene, builder side writes, gate wiring, docstring, README
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Grouped follow-ups of the PR 42 review (HRD-021) as sub-parts of one item (section 11.4.214, no duplicates). All finding_layer test-instrumentation except m9 (process-doc). m1 oracle strength not enforced: expect_status must satisfy type(v) is int and 100 <= v <= 599; expect_body_contains, if present, a non-empty str; no expect_body_contains or expect_body_not_contains on HEAD; FIXTURE-ORACLE must read the expect_body_contains of the 'file record' step, not the whole file text; add rule-named tests for the reviewer's N1 to N5 and N12. m2 loader parity: the offline validator says OK while the pinned loader refuses the bank (duplicate keys, bool expect_status, empty case id or name; TestCase.IsValid rules at schema.go lines 570 to 575 not mirrored): refuse duplicate YAML keys, use type(...) is int, require non-empty str id and name, add the four mutants as tests. m3 ROUTE table compiles router literals without re.escape so a dot matches any character (/opds/1x2 passes as /opds/1.2): escape literal segments. m4 refuse request header keys that collide case-insensitively (section 11.4.50 hazard). m6 credential hygiene gaps: apply an allowlist or the CRED rules and a name denylist (api_key, token, key, password, secret) to query parameters; require percentage to be int or float instead of exempting it. m7 builder side writes undetected: run make_fixtures.py with the target under a fresh temp root and assert the root holds only the target with exactly the four pinned files. m8 the validator tests/test_helixqa_banks.py is not run by scripts/gates/run_local_gates.sh (a guard nobody runs, section 11.4.226(6)); the gate self-test pins the gate count, so both change together. m9 (process-doc) the docstring states three rules more strongly than checked (consume these paths is a substring check; the epub pin may appear anywhere; integer expect_status accepts 0 and true): fix with m1, m2 and m5 or reword. n1 qa/helixqa has no README or guide linked from the main README (sections 11.4.18 and 11.4.212). Source: the PR 42 round-2 review. Composes with HRD-021 and HRD-135.
+
+**Affected scope:** tests/test_helixqa_banks.py, qa/helixqa/fixtures/make_fixtures.py, qa/helixqa/banks, scripts/gates/run_local_gates.sh and its self-test, README.md and a qa/helixqa README
+
+**Reproduction / current observation:** Read tests/test_helixqa_banks.py against the pinned HelixQA loader: the reviewer's mutants N1 to N7, N9, N10, N11, N12, N14 to N16 pass the validator (read from the review; not re-run here, UNCONFIRMED).
+
+**Acceptance:** Each sub-part has a RED test that fails before and passes after with a paired mutant, evidence under evidence/ with sha256; the validator runs in run_local_gates.sh with the self-test updated; qa/helixqa has a README linked from the main README; validate passes.
+
+**Closure criteria:** Each sub-part has a RED test that fails before and passes after with a paired mutant, evidence under evidence/ with sha256; the validator runs in run_local_gates.sh with the self-test updated; qa/helixqa has a README linked from the main README; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (m1 to m4, m6 to m9, n1)
+
+**Composes with:** HRD-021, HRD-135, HRD-137
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T14:16:40Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: link the PR 42 follow-ups; evidence: none recorded
+
+## [HRD-137] HelixQA banks never run live: run them through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** PR 42 (HRD-021) merged the banks helix-auth, helix-catalog, helix-health-meta, helix-kosync and helix-opds validated offline only; the live result stays UNCONFIRMED. Owed: a live run of every bank through qa/isolation/run_helixqa_container.sh in the rootless isolated container against the real server (section 11.4.289, no stubs), with per-case evidence and sha256. The web bank helix-web.yaml (HLX-WEB-001 and HLX-WEB-002, SKIP while the Playwright executor is pending, see the gap register GAP-002) was held back from PR 42 and is delivered with the helixqa_web work. Composes with HRD-021 and HRD-135.
+
+**Affected scope:** qa/isolation/run_helixqa_container.sh, qa/helixqa/banks, tests/helixqa_web, evidence/
+
+**Reproduction / current observation:** No live run of these banks exists in the repository: UNCONFIRMED until searched at item start.
+
+**Acceptance:** All banks run in the isolated container against the real server with a result file listing every case, at least 32 cases, no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256; helix-web.yaml lands with the web run; validate passes.
+
+**Closure criteria:** All banks run in the isolated container against the real server with a result file listing every case, at least 32 cases, no SKIP except a reasoned one, a RED run on a broken server build, evidence with sha256; helix-web.yaml lands with the web run; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 42 (HRD-021 HelixQA banks), round 2 minor findings (owed live run and held-back bank)
+
+**Composes with:** HRD-021, HRD-135, HRD-136
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T14:16:39Z / 2026-11-30T14:16:40Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: link the PR 42 follow-ups; evidence: none recorded

@@ -1,0 +1,42 @@
+EFE
+======================================================================
+ERROR: test_update_created_by_uses_the_closed_vocabulary (tests.test_workable_items.WorkableItemsTest.test_update_created_by_uses_the_closed_vocabulary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 765, in test_update_created_by_uses_the_closed_vocabulary
+    self.upd(atm, created_by="User")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 761, in upd
+    return wi.update_item(self.db, ns(**base))
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 1176, in update_item
+    raise ValueError("update requires at least one field")
+ValueError: update requires at least one field
+
+======================================================================
+ERROR: test_update_composes_with_requires_existing_item_ids (tests.test_workable_items.WorkableItemsTest.test_update_composes_with_requires_existing_item_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 781, in test_update_composes_with_requires_existing_item_ids
+    self.upd(a, composes_with=f"{b}, {a}")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 761, in upd
+    return wi.update_item(self.db, ns(**base))
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 1176, in update_item
+    raise ValueError("update requires at least one field")
+ValueError: update requires at least one field
+
+======================================================================
+FAIL: test_validate_flags_created_by_outside_the_vocabulary (tests.test_workable_items.WorkableItemsTest.test_validate_flags_created_by_outside_the_vocabulary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 777, in test_validate_flags_created_by_outside_the_vocabulary
+    self.assertTrue(self.errors_containing("created_by is not in the vocabulary"), wi.validate(self.db))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : []
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.346s
+
+FAILED (failures=1, errors=2)
