@@ -1,0 +1,607 @@
+test_empty_reviewer_list_refused (tests.test_pr_deliver.ConfigTests.test_empty_reviewer_list_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1bqt_s_6/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1bqt_s_6/work/config/delivery.conf' mode='r' encoding='UTF-8'>
+  s = open(p).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1bqt_s_6/work/config/delivery.conf' mode='w' encoding='UTF-8'>
+  open(p, "w").write(edit(s))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mode_direct_has_no_effect (tests.test_pr_deliver.ConfigTests.test_mode_direct_has_no_effect) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u1ruz7d1/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u1ruz7d1/work/config/delivery.conf' mode='r' encoding='UTF-8'>
+  s = open(p).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u1ruz7d1/work/config/delivery.conf' mode='w' encoding='UTF-8'>
+  open(p, "w").write(edit(s))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_plan_is_read_only_and_prints_table (tests.test_pr_deliver.ConfigTests.test_plan_is_read_only_and_prints_table) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_cuj8gewd/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_plan_reports_unreachable_mirror (tests.test_pr_deliver.ConfigTests.test_plan_reports_unreachable_mirror) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_7fps26fu/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_key_refused (tests.test_pr_deliver.ConfigTests.test_unknown_key_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ymvw903n/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ymvw903n/work/config/delivery.conf' mode='r' encoding='UTF-8'>
+  s = open(p).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ymvw903n/work/config/delivery.conf' mode='w' encoding='UTF-8'>
+  open(p, "w").write(edit(s))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_value_outside_closed_set_refused (tests.test_pr_deliver.ConfigTests.test_value_outside_closed_set_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4mj4yp8m/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4mj4yp8m/work/config/delivery.conf' mode='r' encoding='UTF-8'>
+  s = open(p).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4mj4yp8m/work/config/delivery.conf' mode='w' encoding='UTF-8'>
+  open(p, "w").write(edit(s))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_hash_mismatch_at_merge_refused (tests.test_pr_deliver.MergeTests.test_evidence_hash_mismatch_at_merge_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2p064yin/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:536: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_2p064yin/work/evidence/e.log'>
+  open(p, "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2p064yin/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2p064yin/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2p064yin/work/evidence/reviews/go-7d90fc0f.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_go_for_older_head_refused (tests.test_pr_deliver.MergeTests.test_go_for_older_head_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/work/evidence/reviews/go-509b8ef7.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jv0x8_cq/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_go_verdict_file_tampered_refused (tests.test_pr_deliver.MergeTests.test_go_verdict_file_tampered_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_kbn8anra/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_kbn8anra/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_kbn8anra/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_kbn8anra/work/evidence/reviews/go-56cbe60e.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_kbn8anra/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_happy_path_merge_commit_form_mirror_retire (tests.test_pr_deliver.MergeTests.test_happy_path_merge_commit_form_mirror_retire) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_etokcut0/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_etokcut0/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_etokcut0/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_etokcut0/work/evidence/reviews/go-bc04e791.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_etokcut0/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_human_merge_gate_never_merges (tests.test_pr_deliver.MergeTests.test_human_merge_gate_never_merges) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hx34f1ex/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hx34f1ex/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hx34f1ex/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hx34f1ex/work/evidence/reviews/go-3089a71b.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_merge_dry_run_does_not_merge (tests.test_pr_deliver.MergeTests.test_merge_dry_run_does_not_merge) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4elsjyrv/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4elsjyrv/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4elsjyrv/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4elsjyrv/work/evidence/reviews/go-0a2061b4.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4elsjyrv/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_go_refused (tests.test_pr_deliver.MergeTests.test_missing_go_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uu8sa7uq/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uu8sa7uq/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uu8sa7uq/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uu8sa7uq/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_self_review_refused (tests.test_pr_deliver.MergeTests.test_missing_self_review_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_m802vmef/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_m802vmef/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_m802vmef/work/evidence/reviews/go-0a0bb47f.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_m802vmef/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_platform_squash_detected_branch_kept (tests.test_pr_deliver.MergeTests.test_platform_squash_detected_branch_kept) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__qwtt5md/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__qwtt5md/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__qwtt5md/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__qwtt5md/work/evidence/reviews/go-079655dd.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_reviewer_report_required_under_author_only_policy (tests.test_pr_deliver.MergeTests.test_reviewer_report_required_under_author_only_policy) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/work/evidence/reviews/go-5fea218b.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:561: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_uf4_3za7/gh_state.json' mode='w' encoding='UTF-8'>
+  json.dump(st, open(self.env["FAKE_GH_STATE"], "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_self_review_with_open_findings_refused (tests.test_pr_deliver.MergeTests.test_self_review_with_open_findings_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rsgr6nin/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rsgr6nin/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rsgr6nin/work/evidence/reviews/go-e5d18c89.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rsgr6nin/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rsgr6nin/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_stale_base_refused (tests.test_pr_deliver.MergeTests.test_stale_base_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/work/evidence/reviews/go-166ca651.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:526: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/other/new.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(other, "new.txt"), "w").write("n\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_b1obtkxe/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_diverged_mirror_not_overwritten (tests.test_pr_deliver.MirrorTests.test_diverged_mirror_not_overwritten) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hf76nfxm/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hf76nfxm/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hf76nfxm/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hf76nfxm/work/evidence/reviews/go-aab9d8bf.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:619: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_hf76nfxm/m/d.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(other, "d.txt"), "w").write("d\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mirror_dry_run_pushes_nothing (tests.test_pr_deliver.MirrorTests.test_mirror_dry_run_pushes_nothing) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_g7xf0pks/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_g7xf0pks/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_g7xf0pks/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_g7xf0pks/work/evidence/reviews/go-7a2c5825.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mirror_unreachable_reported (tests.test_pr_deliver.MirrorTests.test_mirror_unreachable_reported) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1rg55rya/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1rg55rya/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1rg55rya/sr.txt' mode='w' encoding='UTF-8'>
+  open(bf, "w").write("Read the whole diff of the head; checked every changed file, evidence resolved, gates run. " * 2)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_1rg55rya/work/evidence/reviews/go-3c0b3942.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_annotated_trailer_refused (tests.test_pr_deliver.OpenTests.test_annotated_trailer_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4zqpb7ua/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4zqpb7ua/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_branch_reuse_refuses_second_start (tests.test_pr_deliver.OpenTests.test_branch_reuse_refuses_second_start) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_wnft2z90/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_wnft2z90/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_diverged_remote_branch_is_not_overwritten (tests.test_pr_deliver.OpenTests.test_diverged_remote_branch_is_not_overwritten) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_bm_bkojb/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_bm_bkojb/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_dry_run_runs_no_mutating_command (tests.test_pr_deliver.OpenTests.test_dry_run_runs_no_mutating_command) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_357qx67o/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_357qx67o/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_absent_in_head_tree_refused_for_latest (tests.test_pr_deliver.OpenTests.test_evidence_absent_in_head_tree_refused_for_latest) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_xskzekdb/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_xskzekdb/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_xskzekdb/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_absolute_path_inconclusive (tests.test_pr_deliver.OpenTests.test_evidence_absolute_path_inconclusive) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ei_b41b2/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ei_b41b2/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_dotdot_in_earlier_commit_refused_when_later_is_valid (tests.test_pr_deliver.OpenTests.test_evidence_dotdot_in_earlier_commit_refused_when_later_is_valid) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u9ym9b2m/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u9ym9b2m/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_u9ym9b2m/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_u9ym9b2m/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_earlier_citation_of_file_absent_in_its_commit_refused (tests.test_pr_deliver.OpenTests.test_evidence_earlier_citation_of_file_absent_in_its_commit_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_98zfb4i0/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_98zfb4i0/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_98zfb4i0/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_98zfb4i0/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_forged_earlier_citation_refused (tests.test_pr_deliver.OpenTests.test_evidence_forged_earlier_citation_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_yu0cc4mw/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_yu0cc4mw/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_yu0cc4mw/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_yu0cc4mw/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_yu0cc4mw/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_hash_mismatch_refused (tests.test_pr_deliver.OpenTests.test_evidence_hash_mismatch_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_6076g2_x/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:322: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_6076g2_x/work/evidence/e.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "evidence", "e.log"), "w").write("proof\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_6076g2_x/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_latest_citation_mismatch_refused_even_if_earlier_matches (tests.test_pr_deliver.OpenTests.test_evidence_latest_citation_mismatch_refused_even_if_earlier_matches) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ui7lf2r5/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_ui7lf2r5/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ui7lf2r5/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_ui7lf2r5/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_ui7lf2r5/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_matching_hash_accepted (tests.test_pr_deliver.OpenTests.test_evidence_matching_hash_accepted) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__ktec7lc/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:339: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t__ktec7lc/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__ktec7lc/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_outside_dir_refused_even_when_superseded (tests.test_pr_deliver.OpenTests.test_evidence_outside_dir_refused_even_when_superseded) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_7p5qplzu/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_7p5qplzu/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_7p5qplzu/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_same_commit_duplicate_path_both_checked (tests.test_pr_deliver.OpenTests.test_evidence_same_commit_duplicate_path_both_checked) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_x2qtm14f/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_x2qtm14f/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_x2qtm14f/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_same_commit_second_citation_checked_against_head_not_own_tree (tests.test_pr_deliver.OpenTests.test_evidence_same_commit_second_citation_checked_against_head_not_own_tree) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_986wxjv4/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_986wxjv4/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_986wxjv4/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_986wxjv4/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_986wxjv4/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_single_citation_mismatch_refused (tests.test_pr_deliver.OpenTests.test_evidence_single_citation_mismatch_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_alrwy9x0/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_alrwy9x0/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_alrwy9x0/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_superseded_earlier_citation_accepted (tests.test_pr_deliver.OpenTests.test_evidence_superseded_earlier_citation_accepted) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_8ctvzfr9/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_8ctvzfr9/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_8ctvzfr9/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:345: ResourceWarning: unclosed file <_io.BufferedWriter name='/home/milosvasic/.cache/claude-tmp/prflow_t_8ctvzfr9/work/evidence/e.log'>
+  open(os.path.join(self.work, "evidence", "e.log"), "wb").write(data)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_8ctvzfr9/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_foreign_commit_refuses_start (tests.test_pr_deliver.OpenTests.test_foreign_commit_refuses_start) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_03x8jlg0/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_03x8jlg0/work/x.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_trailer_refused_nothing_pushed (tests.test_pr_deliver.OpenTests.test_missing_trailer_refused_nothing_pushed) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__ce10lm4/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__ce10lm4/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_non_ascii_commit_message_is_decoded_and_trailer_read (tests.test_pr_deliver.OpenTests.test_non_ascii_commit_message_is_decoded_and_trailer_read) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_71yij3mw/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_71yij3mw/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_one_commit_without_trailer_among_good_ones_refused (tests.test_pr_deliver.OpenTests.test_one_commit_without_trailer_among_good_ones_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_r4huiydg/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_r4huiydg/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_r4huiydg/work/b.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_open_is_idempotent (tests.test_pr_deliver.OpenTests.test_open_is_idempotent) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__cbvjw8n/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__cbvjw8n/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__cbvjw8n/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_open_pushes_readback_and_pr_targets_base (tests.test_pr_deliver.OpenTests.test_open_pushes_readback_and_pr_targets_base) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4t4lzh5x/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4t4lzh5x/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_4t4lzh5x/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_open_refuses_when_base_moved_before_open (tests.test_pr_deliver.OpenTests.test_open_refuses_when_base_moved_before_open) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jb1a156a/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jb1a156a/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_second_reviewer_requested_when_listed (tests.test_pr_deliver.OpenTests.test_second_reviewer_requested_when_listed) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rz3shwho/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rz3shwho/work/config/delivery.conf' mode='r' encoding='UTF-8'>
+  s = open(p).read().replace("pr_reviewers=milos85vasic", "pr_reviewers=milos85vasic,second-acct")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rz3shwho/work/config/delivery.conf' mode='w' encoding='UTF-8'>
+  open(p, "w").write(s)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rz3shwho/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rz3shwho/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_two_ids_need_reason (tests.test_pr_deliver.OpenTests.test_two_ids_need_reason) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gmu_64zc/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gmu_64zc/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_go_comment_posted_with_head_and_hash (tests.test_pr_deliver.ReviewRecordTests.test_go_comment_posted_with_head_and_hash) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gni3p0ve/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gni3p0ve/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gni3p0ve/work/evidence/reviews/go-9f927425.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_gni3p0ve/gh_state.json' mode='r' encoding='UTF-8'>
+  return json.load(open(self.env["FAKE_GH_STATE"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_head_mismatch_refused (tests.test_pr_deliver.ReviewRecordTests.test_head_mismatch_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rzw2q4mz/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rzw2q4mz/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_rzw2q4mz/work/evidence/reviews/go-11111111.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_producer_equals_verifier_refused (tests.test_pr_deliver.ReviewRecordTests.test_producer_equals_verifier_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jrtd984a/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jrtd984a/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_jrtd984a/work/evidence/reviews/go-f9da88e1.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_verdict_must_name_head_and_say_go (tests.test_pr_deliver.ReviewRecordTests.test_verdict_must_name_head_and_say_go) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__mb45fyj/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__mb45fyj/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:155: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t__mb45fyj/work/evidence/reviews/go-d5361c21.txt' mode='w' encoding='UTF-8'>
+  open(p, "w").write("%s\nHEAD: %s\nreviewed all files\n" % ("VERDICT: GO" if good else "VERDICT: NO-GO", head))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_verdict_outside_evidence_dir_refused (tests.test_pr_deliver.ReviewRecordTests.test_verdict_outside_evidence_dir_refused) ... /home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2hdn9s7y/work/README.md' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, "README.md"), "w").write("base\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:135: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2hdn9s7y/work/a.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.work, name), "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_pr_deliver.py:475: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/milosvasic/.cache/claude-tmp/prflow_t_2hdn9s7y/v.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(self.t, "v.txt"), "w").write("VERDICT: GO\nHEAD: %s\n" % head)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_guard_refuses_forbidden_flags (tests.test_pr_deliver.SourceScanTests.test_guard_refuses_forbidden_flags) ... ok
+test_merge_step_pins_head_and_merge_form (tests.test_pr_deliver.SourceScanTests.test_merge_step_pins_head_and_merge_form) ... ok
+test_publish_steps_hold_no_merge_close_force_delete (tests.test_pr_deliver.SourceScanTests.test_publish_steps_hold_no_merge_close_force_delete) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 94.029s
+
+OK
+rc=0
