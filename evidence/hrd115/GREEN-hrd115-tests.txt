@@ -1,4 +1,6 @@
---- PASS: TestHRD115ParseUsesNoCaseVariantMember (0.01s)
+--- PASS: TestHRD115DumpDereferencesPointers (0.00s)
+--- PASS: TestHRD115ParseUsesNoCaseVariantMember (0.02s)
+--- PASS: TestHRD115RightsVariantsNotUsed (0.00s)
 --- PASS: TestHRD115RequiredMembersNotSatisfiedByVariant (0.01s)
 --- PASS: TestHRD115IssueProbe (0.00s)
 --- PASS: TestHRD115BothCasesExactWins (0.00s)
@@ -6,6 +8,11 @@
 --- PASS: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)
 --- PASS: TestHRD115StatusRequiredNotSatisfiedByVariant (0.00s)
 --- PASS: TestHRD115ProblemDocumentCaseSensitive (0.00s)
+--- PASS: TestHRD115FoldPremise (0.00s)
+--- PASS: TestHRD115UnicodeAndMixedCaseVariants (0.01s)
+--- PASS: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)
+--- PASS: TestHRD115LargeIntegerSurvivesRename (0.00s)
+--- PASS: TestHRD115ProblemTrailingDataStillRejected (0.00s)
 --- PASS: TestHRD115ExactMembersTable (0.00s)
 PASS
-ok  	github.com/helixreader/helix/core/pkg/lcp	0.027s
+ok  	github.com/helixreader/helix/core/pkg/lcp	0.060s

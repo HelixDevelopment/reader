@@ -115,11 +115,66 @@ func sentinels(v any, out *[]string) {
 	}
 }
 
+// deepDump renders v with every pointer dereferenced (HRD-115 review F2: %+v
+// prints *int and *time.Time as addresses, so sentinel values behind pointers
+// could never be found).
+func deepDump(v reflect.Value) string {
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if v.IsNil() {
+			return "nil"
+		}
+		return deepDump(v.Elem())
+	case reflect.Struct:
+		if v.Type().String() == "time.Time" {
+			return fmt.Sprint(v.Interface())
+		}
+		var b strings.Builder
+		b.WriteString("{")
+		for i := 0; i < v.NumField(); i++ {
+			if !v.Type().Field(i).IsExported() {
+				continue
+			}
+			fmt.Fprintf(&b, "%s:%s ", v.Type().Field(i).Name, deepDump(v.Field(i)))
+		}
+		b.WriteString("}")
+		return b.String()
+	case reflect.Slice, reflect.Array:
+		if v.Kind() == reflect.Slice && v.Type().Elem().Kind() == reflect.Uint8 {
+			return fmt.Sprintf("%q", v.Bytes())
+		}
+		var b strings.Builder
+		b.WriteString("[")
+		for i := 0; i < v.Len(); i++ {
+			b.WriteString(deepDump(v.Index(i)) + " ")
+		}
+		b.WriteString("]")
+		return b.String()
+	case reflect.Map:
+		var parts []string
+		for _, k := range v.MapKeys() {
+			parts = append(parts, fmt.Sprintf("%v=%s", k, deepDump(v.MapIndex(k))))
+		}
+		sort.Strings(parts)
+		return "map[" + strings.Join(parts, " ") + "]"
+	}
+	return fmt.Sprint(v.Interface())
+}
+
 func dump(l *License) string {
 	c := *l
 	c.Raw = nil
 	c.UnknownMembers = nil
-	return fmt.Sprintf("%+v", c)
+	return deepDump(reflect.ValueOf(c))
+}
+
+// Self-check of the dumper: a value behind a pointer must be visible.
+func TestHRD115DumpDereferencesPointers(t *testing.T) {
+	n := 7771
+	d := dump(&License{Rights: Rights{Print: &n}})
+	if !strings.Contains(d, "7771") || strings.Contains(d, "0x") {
+		t.Fatalf("dump does not dereference pointers: %s", d)
+	}
 }
 
 // TestHRD115ParseUsesNoCaseVariantMember renames EVERY member at EVERY depth of
@@ -172,6 +227,26 @@ func TestHRD115ParseUsesNoCaseVariantMember(t *testing.T) {
 	}
 	if n < 30 {
 		t.Fatalf("enumerated only %d member paths; the walker is broken", n)
+	}
+}
+
+// Rights print/copy are *int: assert the values directly (review F2 / mutant R9).
+func TestHRD115RightsVariantsNotUsed(t *testing.T) {
+	base := sentinelBaseLicense(t)
+	l, err := Parse(mustJSON(t, base))
+	if err != nil || l.Rights.Print == nil || *l.Rights.Print != 7771 || l.Rights.Copy == nil || *l.Rights.Copy != 7772 {
+		t.Fatalf("base rights not parsed: %+v %v", l, err)
+	}
+	for _, name := range []string{"print", "copy"} {
+		for _, v := range []string{strings.ToUpper(name), strings.ToUpper(name[:1]) + name[1:]} {
+			l, err := Parse(mustJSON(t, rename(base, []string{"rights", name}, v)))
+			if err != nil {
+				continue
+			}
+			if name == "print" && l.Rights.Print != nil || name == "copy" && l.Rights.Copy != nil {
+				t.Errorf("rights/%s as %q was used: %+v", name, v, l.Rights)
+			}
+		}
 	}
 }
 
@@ -260,7 +335,7 @@ func TestHRD115StatusDocumentUsesNoCaseVariantMember(t *testing.T) {
 		if last == "status" {
 			s = []string{"active"}
 		}
-		got := fmt.Sprintf("%+v", *d)
+		got := deepDump(reflect.ValueOf(*d))
 		for _, x := range s {
 			if strings.Contains(got, x) {
 				t.Errorf("status member %q renamed but its value %q was used: %s", name, x, got)
@@ -302,53 +377,6 @@ func mustJSON(t testing.TB, v any) []byte {
 	return b
 }
 
-type hrd115Inner struct {
-	Deep string `json:"deep_name"`
-}
-type hrd115Outer struct {
-	hrd115Inner
-	Plain string `json:"plain"`
-	Skip  string `json:"-"`
-	Untag string
-	List  []hrd115Inner  `json:"list"`
-	Free  map[string]any `json:"free"`
-}
-
-// exactMembers unit table: embedded (promoted) fields, untagged names, json:"-",
-// slices of structs, free-form maps (member names are data there), non-objects.
-func TestHRD115ExactMembersTable(t *testing.T) {
-	cases := []struct{ in, want string }{
-		{`{"DEEP_NAME":"v","deep_name":"w"}`, `{"deep_name":"w","\u0000DEEP_NAME":"v"}`},
-		{`{"DEEP_NAME":"v"}`, `{"\u0000DEEP_NAME":"v"}`},
-		{`{"PLAIN":1,"Untag":2,"UNTAG":3,"skip":4}`, `{"Untag":2,"\u0000PLAIN":1,"\u0000UNTAG":3,"skip":4}`},
-		{`{"list":[{"Deep_Name":1},{"deep_name":2}]}`, `{"list":[{"\u0000Deep_Name":1},{"deep_name":2}]}`},
-		{`{"free":{"ABC":1,"abc":2}}`, ``}, // unchanged: bytes returned as received
-		{`{"exact":1}`, ``},
-		{`[1,2]`, ``}, {`"x"`, ``}, {`{"a":`, ``}, {`{"plain":"x"} {}`, ``},
-	}
-	for _, c := range cases {
-		got := string(exactMembers([]byte(c.in), reflect.TypeOf(hrd115Outer{})))
-		// the marker byte is an implementation detail: any control byte prefix is equivalent
-		got = regexp.MustCompile(`\\u000[0-9a-f]`).ReplaceAllString(got, `\u0000`)
-		want := c.want
-		if want == "" {
-			want = c.in
-		}
-		if want != c.want && want == c.in {
-			// unchanged expected
-		} else {
-			var a, b any
-			if json.Unmarshal([]byte(got), &a) != nil || json.Unmarshal([]byte(want), &b) != nil || !reflect.DeepEqual(a, b) {
-				t.Errorf("exactMembers(%s) = %s, want %s", c.in, got, want)
-			}
-			continue
-		}
-		if got != want {
-			t.Errorf("exactMembers(%s) = %s, want it unchanged", c.in, got)
-		}
-	}
-}
-
 // BenchmarkHRD115Parse measures Parse and ParseStatusDocument, the cost the
 // exact-members pre-pass adds to every license and status document.
 func BenchmarkHRD115Parse(b *testing.B) {
@@ -370,4 +398,118 @@ func BenchmarkHRD115Parse(b *testing.B) {
 			}
 		}
 	})
+}
+
+// foldVariants returns spellings of name that differ from it only by case in
+// the Unicode sense encoding/json folds: all-upper, title, alternating, and,
+// where the name contains k or s, the Kelvin sign (U+212A) / long s (U+017F),
+// which fold to k and s but have no ASCII upper-case letter (review F1).
+func foldVariants(name string) (ascii, unicodeOnly []string) {
+	ascii = []string{strings.ToUpper(name), strings.ToUpper(name[:1]) + name[1:]}
+	alt := []rune(name)
+	for i := range alt {
+		if i%2 == 1 && alt[i] >= 'a' && alt[i] <= 'z' {
+			alt[i] -= 32
+		}
+	}
+	ascii = append(ascii, string(alt))
+	if strings.Contains(name, "k") {
+		unicodeOnly = append(unicodeOnly, strings.Replace(name, "k", "K", 1))
+	}
+	if strings.Contains(name, "s") {
+		unicodeOnly = append(unicodeOnly, strings.Replace(name, "s", "ſ", 1))
+	}
+	return
+}
+
+// The premise: encoding/json really folds these, so without the fix the
+// variants below would be accepted.
+func TestHRD115FoldPremise(t *testing.T) {
+	var v struct {
+		Signature string `json:"signature"`
+		KeyCheck  string `json:"key_check"`
+		ID        string `json:"id"`
+	}
+	if err := json.Unmarshal([]byte(`{"ſignature":"a","Key_check":"b","ıd":"c"}`), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.Signature != "a" || v.KeyCheck != "b" {
+		t.Fatalf("premise broken: json no longer folds long s / Kelvin: %+v", v)
+	}
+	if v.ID != "" {
+		t.Fatalf("control: dotless i must not fold to i, got %+v", v)
+	}
+}
+
+func TestHRD115UnicodeAndMixedCaseVariants(t *testing.T) {
+	base := sentinelBaseLicense(t)
+	required := []string{"id", "provider", "issued", "encryption", "links", "signature",
+		"encryption/profile", "encryption/content_key", "encryption/content_key/encrypted_value", "encryption/content_key/algorithm",
+		"encryption/user_key", "encryption/user_key/algorithm", "encryption/user_key/key_check", "encryption/user_key/text_hint",
+		"links/0/href", "signature/algorithm", "signature/certificate", "signature/value"}
+	uni := 0
+	for _, p := range required {
+		path := strings.Split(p, "/")
+		a, u := foldVariants(path[len(path)-1])
+		uni += len(u)
+		for _, variant := range append(a, u...) {
+			_, err := Parse(mustJSON(t, rename(base, path, variant)))
+			if !errors.Is(err, ErrIncomplete) {
+				t.Errorf("%s as %+q: want ErrIncomplete, got %v", p, variant, err)
+			}
+		}
+	}
+	if uni < 6 {
+		t.Fatalf("only %d unicode variants exercised", uni)
+	}
+	// control: U+0131 is not a fold of i; the member is simply unknown.
+	_, err := Parse(mustJSON(t, rename(base, []string{"id"}, "ıd")))
+	if !errors.Is(err, ErrIncomplete) {
+		t.Errorf("dotless-i control: want ErrIncomplete, got %v", err)
+	}
+}
+
+func TestHRD115UnicodeVariantNotUsedInStatusAndRights(t *testing.T) {
+	// status: "links" -> long s, "status" -> long s; both required.
+	for _, p := range []string{"links", "status", "updated/status", "links/0/rel"} {
+		path := strings.Split(p, "/")
+		_, u := foldVariants(path[len(path)-1])
+		for _, variant := range u {
+			_, err := ParseStatusDocument(mustJSON(t, rename(sentinelStatus(), path, variant)))
+			if !errors.Is(err, ErrStatusDocument) {
+				t.Errorf("status %s as %+q: want ErrStatusDocument, got %v", p, variant, err)
+			}
+		}
+	}
+}
+
+// Large integers must survive the rewrite untouched (review F4).
+func TestHRD115LargeIntegerSurvivesRename(t *testing.T) {
+	var l Link
+	if err := json.Unmarshal([]byte(`{"href":"h","HREF":"x","length":9007199254740993}`), &l); err != nil {
+		t.Fatal(err)
+	}
+	if l.Length != 9007199254740993 || l.Href != "h" {
+		t.Fatalf("length/href after rename: %+v", l)
+	}
+	base := sentinelBaseLicense(t)
+	b := mustJSON(t, base)
+	b = []byte(strings.Replace(string(b), `"length":7773`, `"length":9007199254740993`, 1))
+	b = []byte(strings.Replace(string(b), `"hash"`, `"HASH"`, 1)) // forces a rename
+	lic, err := Parse(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lic.Links[0].Length != 9007199254740993 {
+		t.Fatalf("length corrupted by the rewrite: %d", lic.Links[0].Length)
+	}
+}
+
+// Trailing data after a document with a variant member must stay an error in
+// the problem-document path (review F5 / mutant R10).
+func TestHRD115ProblemTrailingDataStillRejected(t *testing.T) {
+	p := newLSDProblem(400, []byte(`{"TYPE":"x","type":"t","title":"ti"} garbage`))
+	if p.IsProblemDocument() {
+		t.Fatalf("trailing data accepted: %+v", p)
+	}
 }

@@ -1,10 +1,38 @@
-M1 no recursion into nested members => KILLED
-M2 never rename variants => KILLED
-M3 Link.UnmarshalJSON reads raw bytes => KILLED
-M4 rights not exact => KILLED
-M5 text_hint presence from raw generic => KILLED
-M6 problem document not exact => KILLED
-M7 status document not exact => KILLED
-M8 license top level not exact => KILLED
-M9 embedded fields dropped => KILLED
-C1 CONTROL variant prefix byte changed (equivalent) => SURVIVED
+R1 ASCII-only fold (strings.ToLower equality; drops long-s/Kelvin orbit) => KILLED ['--- FAIL: TestHRD115UnicodeAndMixedCaseVariants (0.01s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+R2 byte-wise ASCII fold only => KILLED ['--- FAIL: TestHRD115UnicodeAndMixedCaseVariants (0.02s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+R3 no recursion into JSON arrays => KILLED ['--- FAIL: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD115StatusRequiredNotSatisfiedByVariant (0.00s)', '--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+R4 tag options not stripped (whole tag is the name) => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.01s)', '--- FAIL: TestHRD115RightsVariantsNotUsed (0.00s)', '--- FAIL: TestHRD115LinkUnmarshalCaseSensitive (0.00s)']
+R5 json:"-" not skipped => SURVIVED []
+R6 pointer types not dereferenced in fixValue => KILLED ['--- FAIL: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD115StatusRequiredNotSatisfiedByVariant (0.00s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+R7 always re-marshal (even when nothing renamed) => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+R8 UnknownMembers read from exact view => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.01s)', '--- FAIL: TestHRD115BothCasesExactWins (0.00s)']
+R9 rights pass uses a type without print/copy => KILLED ['--- FAIL: TestHRD115RightsVariantsNotUsed (0.00s)']
+R10 trailing-data check removed (trailing bytes dropped on re-marshal) => KILLED ['--- FAIL: TestHRD115ProblemTrailingDataStillRejected (0.00s)']
+R11 UseNumber removed (float64 round-trip of numbers) => KILLED ['--- FAIL: TestHRD115LargeIntegerSurvivesRename (0.00s)']
+R12 embedded pointer-struct deref removed => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+R13 exact member recursion skipped for pointer-typed fields => KILLED ['--- FAIL: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD115StatusRequiredNotSatisfiedByVariant (0.00s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+R14 Link only: fix status links not walked (wireStatusLink type swapped to map) => SURVIVED []
+R15 events element type not walked => KILLED ['--- FAIL: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)']
+R16 problem document typed to only type/title => KILLED ['--- FAIL: TestHRD115ProblemDocumentCaseSensitive (0.00s)']
+R17 unicode-only: rename only when key has an ASCII upper letter => KILLED ['--- FAIL: TestHRD115UnicodeAndMixedCaseVariants (0.02s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+N1 variant key not deleted (both kept) => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.02s)', '--- FAIL: TestHRD115RightsVariantsNotUsed (0.00s)', '--- FAIL: TestHRD115RequiredMembersNotSatisfiedByVariant (0.01s)']
+N2 no marker prefix (rename is a no-op) => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.02s)', '--- FAIL: TestHRD115RightsVariantsNotUsed (0.00s)', '--- FAIL: TestHRD115RequiredMembersNotSatisfiedByVariant (0.01s)']
+N3 exact member also run through variant loop => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD115RightsVariantsNotUsed (0.00s)', '--- FAIL: TestHRD115BothCasesExactWins (0.00s)']
+N4 decode error returns nil => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+N5 unexported fields not skipped => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+N6 untagged field name not defaulted => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+N7 array walk short-circuits after first change => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)']
+N8 struct walk short-circuits after first change => SURVIVED []
+N9 tagged embedded struct flattened => SURVIVED []
+N10 non-struct guard removed (free map walked as struct) => KILLED ['--- FAIL: TestHRD115ParseUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD070LinkLength (0.00s)']
+N11 slice type guard removed => KILLED ['--- FAIL: TestHRD115ExactMembersTable (0.00s)', '--- FAIL: TestHRD070LinkLength (0.00s)']
+N12 status top-level not exact => KILLED ['--- FAIL: TestHRD115StatusDocumentUsesNoCaseVariantMember (0.00s)', '--- FAIL: TestHRD115StatusRequiredNotSatisfiedByVariant (0.00s)', '--- FAIL: TestHRD115UnicodeVariantNotUsedInStatusAndRights (0.00s)']
+C1 CONTROL marker byte changed (equivalent) => SURVIVED []
+# N8, N9 re-run after adding table rows (both KILLED by TestHRD115ExactMembersTable).
+N8 struct walk short-circuits after first change => KILLED (TestHRD115ExactMembersTable)
+N9 tagged embedded struct flattened => KILLED (TestHRD115ExactMembersTable)
+# EQUIVALENT / CONTROL (survive by design):
+# R5: tag "-" not skipped only adds a field named "-"; no member can differ from it case-insensitively and gain a rename; no production type has a "-" tag. Equivalent.
+# R14: the mutant only appends an unused `XLinks int json:"-"` field to wireStatus: no behaviour change (invalid mutant, equivalent). Not a finding.
+# C1: marker byte \x00 -> \x01 is an implementation detail: equivalent control.
+# X18 (hrd070-r6): equivalent again since HRD-115 (encryption absent -> ErrIncomplete before hint decode).

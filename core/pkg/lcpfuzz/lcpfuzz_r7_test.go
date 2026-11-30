@@ -14,6 +14,9 @@ import (
 // encoding/json matched it case-insensitively and Parse reported ErrLicenseSyntax
 // from the raw lookup (the pinned behaviour of mutant X18); that was the symptom
 // of the production defect HRD-115, now fixed.
+// Mutant X18 (hint decode error ignored) is therefore EQUIVALENT again: encryption is
+// absent, so Parse returns ErrIncomplete before the hint decode (see hrd070-r6 equiv.tsv;
+// the older rulemap entry KILL:X18 via this test is no longer current).
 // Oracle: LCP section 7.2 and RFC 8259 (names are case-sensitive; unknown members
 // are ignored), applied by hand; not produced by the code under test.
 func TestHRD070ParseCaseVariantEncryptionMember(t *testing.T) {

@@ -1,11 +1,16 @@
-# RED on unmodified main (9c536ae) + new test file only. cmd: cd core && go test -p 4 -count=1 -run HRD115 ./pkg/lcp/ -json (summarised)
-# go version: go version go1.27.3 linux/amd64
-FAIL TestHRD115ParseUsesNoCaseVariantMember
-FAIL TestHRD115RequiredMembersNotSatisfiedByVariant
-FAIL TestHRD115IssueProbe
+# RED on unmodified main 9c536ae + ONLY core/pkg/lcp/case_members_test.go (sha256 10ad1002d4060c1291709b732a9593c7be0969bf973983828aa2a67a99f37949).
+# case_members_unit_test.go (the exactMembers table test, references exactMembers, does not compile on main) is deliberately excluded.
+# cmd: cd core && go test -p 4 -count=1 -run HRD115 ./pkg/lcp/ -json ; go version go1.27.3 linux/amd64
 FAIL TestHRD115BothCasesExactWins
+FAIL TestHRD115IssueProbe
+FAIL TestHRD115LargeIntegerSurvivesRename
 FAIL TestHRD115LinkUnmarshalCaseSensitive
+FAIL TestHRD115ParseUsesNoCaseVariantMember
+FAIL TestHRD115ProblemDocumentCaseSensitive
+FAIL TestHRD115RequiredMembersNotSatisfiedByVariant
+FAIL TestHRD115RightsVariantsNotUsed
 FAIL TestHRD115StatusDocumentUsesNoCaseVariantMember
 FAIL TestHRD115StatusRequiredNotSatisfiedByVariant
-FAIL TestHRD115ProblemDocumentCaseSensitive
-subtests+tests fail 40 pass 5
+FAIL TestHRD115UnicodeAndMixedCaseVariants
+FAIL TestHRD115UnicodeVariantNotUsedInStatusAndRights
+subtests+tests fail 44 pass 8
