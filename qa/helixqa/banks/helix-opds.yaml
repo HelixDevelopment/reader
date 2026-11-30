@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: OPDS 1.2 (Atom), OPDS 2.0 (JSON) and OPDS-PSE page streams.
+# Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk = hq-reader:hq-password
+# The http runner sends Accept: application/json by default; the feeds do not content-negotiate.
+version: "1.0"
+name: "Helix Reader OPDS and OPDS-PSE"
+description: "Navigation and acquisition feeds, entries, OpenSearch description and page-stream bytes"
+metadata: {app: "helix-server"}
+test_cases:
+  - id: HLX-OPDS-001
+    name: "OPDS 1.2 navigation feed declares the catalog, search link and three subsections"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "feed identity", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<id>/opds/1.2</id>', expected: "id"}
+      - {name: "title", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<title>Helix Catalog</title>', expected: "title"}
+      - {name: "pse namespace declared", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'xmlns:pse="http://vaemendis.net/opds-pse/ns"', expected: "pse ns"}
+      - {name: "search link", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<link rel="search" href="/opds/1.2/opensearch.xml" type="application/opensearchdescription+xml">', expected: "search link"}
+      - {name: "all publications subsection", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<link rel="subsection" href="/opds/1.2/publications" type="application/atom+xml;profile=opds-catalog;kind=acquisition">', expected: "subsection"}
+      - {name: "newest sort relation", action: "http: GET /opds/1.2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'rel="http://opds-spec.org/sort/new" href="/opds/1.2/publications?sort=new"', expected: "sort new"}
+    expected_result: "navigation exact"
+  - id: HLX-OPDS-002
+    name: "OPDS 1.2 acquisition feed for the comic carries acquisition and PSE stream links with count 3"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "entry identity", action: "http: GET /opds/1.2/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<id>urn:helix:edition:edition-3e9ca79384826e50cdb28606</id>', expected: "urn id"}
+      - {name: "acquisition link", action: "http: GET /opds/1.2/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<link rel="http://opds-spec.org/acquisition" href="/v1/files/file-3bb1892a70908d386e43a53b/content" type="application/vnd.comicbook+zip" title="hq-comic (cbz)">', expected: "acquisition link"}
+      - {name: "PSE stream link with template, type and count", action: "http: GET /opds/1.2/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'rel="http://vaemendis.net/opds-pse/stream" href="/opds-pse/stream/file-3bb1892a70908d386e43a53b/{pageNumber}" type="image/png"', expected: "pse link"}
+      - {name: "PSE page count", action: "http: GET /opds/1.2/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'ns:count="3"', expected: "count 3"}
+      - {name: "OpenSearch totals", action: "http: GET /opds/1.2/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<totalResults xmlns="http://a9.com/-/spec/opensearch/1.1/">1</totalResults>', expected: "total 1"}
+    expected_result: "acquisition feed exact"
+  - id: HLX-OPDS-003
+    name: "mixed-type and non-pageable archives are never promised a page stream"
+    category: edge_case
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "mixed png+jpg cbz is listed", action: "http: GET /opds/1.2/publications?q=hq-mixed", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<id>urn:helix:edition:edition-c38a9228557c3ac721b846fb</id>', expected: "listed"}
+      - {name: "mixed cbz has no stream link", action: "http: GET /opds/1.2/publications?q=hq-mixed", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_not_contains: "opds-pse/stream", expected: "no stream link"}
+      - {name: "epub has no stream link", action: "http: GET /opds/1.2/publications?q=hq-novel", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_not_contains: "opds-pse/stream", expected: "no stream link"}
+    expected_result: "no false promises"
+  - id: HLX-OPDS-004
+    name: "OPDS 1.2 standalone entry and OPDS 2.0 publication describe the same edition"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "1.2 entry root element", action: "http: GET /opds/1.2/editions/edition-3e9ca79384826e50cdb28606", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<entry xmlns="http://www.w3.org/2005/Atom"', expected: "entry"}
+      - {name: "1.2 entry carries the stream link", action: "http: GET /opds/1.2/editions/edition-3e9ca79384826e50cdb28606", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'ns:count="3"', expected: "count 3"}
+      - {name: "2.0 publication metadata", action: "http: GET /opds/2.0/editions/edition-3e9ca79384826e50cdb28606", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"identifier": "urn:helix:edition:edition-3e9ca79384826e50cdb28606"', expected: "identifier"}
+      - {name: "2.0 publication self link type", action: "http: GET /opds/2.0/editions/edition-3e9ca79384826e50cdb28606", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"type": "application/opds-publication+json"', expected: "type"}
+      - {name: "2.0 acquisition link", action: "http: GET /opds/2.0/editions/edition-3e9ca79384826e50cdb28606", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"href": "/v1/files/file-3bb1892a70908d386e43a53b/content"', expected: "acquisition href"}
+      - {name: "1.2 unknown edition", action: "http: GET /opds/1.2/editions/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"edition not found"', expected: "404"}
+      - {name: "2.0 unknown edition", action: "http: GET /opds/2.0/editions/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"edition not found"', expected: "404"}
+    expected_result: "entries exact"
+  - id: HLX-OPDS-005
+    name: "OPDS 2.0 navigation and publications feeds follow the Readium/OPDS 2 shape"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "context", action: "http: GET /opds/2.0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"@context": "https://readium.org/webpub-manifest/context.jsonld"', expected: "context"}
+      - {name: "templated search link", action: "http: GET /opds/2.0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"href": "/opds/2.0/publications?q={searchTerms}"', expected: "search template"}
+      - {name: "needs-review navigation", action: "http: GET /opds/2.0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"href": "/opds/2.0/publications?state=needs_review"', expected: "state nav"}
+      - {name: "publications numberOfItems for a one-title search", action: "http: GET /opds/2.0/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"numberOfItems": 1', expected: "1 item"}
+      - {name: "publication title", action: "http: GET /opds/2.0/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"title": "hq-comic"', expected: "title"}
+      - {name: "other titles excluded", action: "http: GET /opds/2.0/publications?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_not_contains: "hq-novel", expected: "filtered"}
+    expected_result: "OPDS2 exact"
+  - id: HLX-OPDS-006
+    name: "OpenSearch description points at the externally configured base URL"
+    category: functional
+    priority: medium
+    platforms: [api]
+    steps:
+      - {name: "description", action: "http: GET /opds/1.2/opensearch.xml", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: 'template="http://127.0.0.1:28090/opds/1.2/publications?q={searchTerms}&amp;author={atom:author}"', expected: "template uses HELIX_EXTERNAL_URL"}
+      - {name: "short name", action: "http: GET /opds/1.2/opensearch.xml", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '<ShortName>Helix</ShortName>', expected: "short name"}
+    expected_result: "opensearch exact"
+  - id: HLX-PSE-001
+    name: "OPDS-PSE streams each comic page as its exact bytes"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "page 0", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: "page-one", expected: "page-one bytes"}
+      - {name: "page 1", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/1", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: "page-two", expected: "page-two bytes"}
+      - {name: "page 2", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: "page-three", expected: "page-three bytes"}
+      - {name: "page 0 is not page 1", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_not_contains: "page-two", expected: "pages are distinct"}
+    expected_result: "page bytes exact"
+  - id: HLX-PSE-002
+    name: "OPDS-PSE refuses out-of-range, non-integer, unknown and non-pageable requests with exact errors"
+    category: edge_case
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "page beyond the last", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/3", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"page 3 out of range 0..2"', expected: "404 range message"}
+      - {name: "non-integer page", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/x", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 400, expect_body_contains: '"error":"page number must be an integer"', expected: "400"}
+      - {name: "unknown file", action: "http: GET /opds-pse/stream/nofile/0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"file not found"', expected: "404"}
+      - {name: "epub has no page stream", action: "http: GET /opds-pse/stream/file-0c7538518cc9d10ab6552d95/0", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"file has no page stream"', expected: "404"}
+    expected_result: "errors exact"
