@@ -37,7 +37,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 | HRD-053 | Task | Medium | Queued | 0 | Submodule pins not on main: doc_processor diverged; llm_orchestrator/llm_provider/vision_engine pins ahead of main; containers 25 commits behind |
 | HRD-054 | Task | Medium | Queued | 0 | helixqa was built in a scratch tree outside the repo; several deps are depth-1 scratch clones not submodules |
 | HRD-055 | Task | Medium | In progress | 0 | gofmt drift in core (hdm/hdm.go, hlc/hlc.go, pkg/crypto/crypto.go, pkg/source/source.go, source_test.go) |
-| HRD-056 | Task | Medium | Queued | 0 | Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server |
 | HRD-057 | Task | Medium | Queued | 0 | Postgres paths unrun for LCP/GC refs |
 | HRD-058 | Task | Medium | Queued | 0 | ID column still named atm_id in SQLite registry and exports |
 | HRD-059 | Task | Medium | Queued | 0 | Documentation drift: stale 'not implemented' / 'not yet' claims |
@@ -96,7 +95,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 | HRD-112 | Task | Medium | Queued | 0 | Register review follow-ups of PRs 5, 10 to 15, 17, 20, 26 to 28 and correct the minor errors of the PR 29 review (second registry follow-up) |
 | HRD-113 | Task | Low | Queued | 0 | PR #11 (HRD-050 gate) review follow-ups: ls -A failure, TMPDIR in repo, test gaps t1 to t3, newline paths, fixtures, live run |
 | HRD-114 | Task | Medium | Queued | 0 | PR #12 (HRD-070 fuzz targets) review follow-ups F1 to F5, I1, M1 to M5, N-A |
-| HRD-115 | Bug | Medium | Queued | 0 | LCP license Parse accepts case-variant member names (ID accepted as id, listed as unknown member too) |
 | HRD-116 | Task | Medium | Queued | 0 | PR #13 (HRD-031 LCP server wiring) review follow-ups I1 to I4, A6/A7, proxy doc note, N3, trailer layout, sealed evidence re-run |
 | HRD-117 | Task | Low | Queued | 0 | PR #14 (HRD-036 remote HTTP Range and revalidation) review follow-ups N2 to N6, N10 to N20 |
 | HRD-118 | Task | Low | Queued | 0 | Skips in httpapi and catalog tests carry no closed 11.4.69 reason code (26 skips) |
@@ -114,3 +112,5 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 | HRD-130 | Task | High | Queued | 0 | Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented |
 | HRD-131 | Task | Low | Queued | 0 | HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path |
 | HRD-132 | Task | Low | Queued | 0 | HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers |
+| HRD-133 | Task | Medium | Queued | 0 | Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record |
+| HRD-134 | Task | Medium | Queued | 0 | Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294) |

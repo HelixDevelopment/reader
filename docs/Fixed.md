@@ -858,3 +858,77 @@ Generated from `docs/workable_items.db`; do not edit directly.
 
 - 2026-11-20 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-20 — Fixed by AI: one field source feeds Markdown, HTML and PDF; identifier sets now agree across formats and the history drop is a rejected mutant; evidence: scripts/workable_items.py(long_form_fields, history_lines); tests/test_workable_items.py(test_derived_documents_carry_history_and_lifecycle_details); scripts/verify_workable_items.py(html-history-gate mutation case); evidence/workable-items/results-2026-11-20T2036-before-pdf-history-fix.json; evidence/campaign-2026-11-20/containers/distribution.log
+
+## [HRD-056] Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
+
+**Status:** Completed (→ Fixed.md)
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server. Filed 2026-11-23 from the read-only gap audit (GAP-021, Quality, severity Medium); no work started. EVIDENCE: grep count = 1 (commands_part2.txt) ROOT CAUSE (UNCONFIRMED unless stated): Server does not set security headers for HTML/JSON/OPDS responses (UNCONFIRMED per route). PROPOSED FIX: Add header middleware + table-driven header oracle in httpapi tests and HelixQA bank asserting headers per route. REQUIRED TEST TYPES (11.4.169 / 11.4.27 members): Security (11.4.169(8)); Unit (11.4.169(1)); HelixQA (11.4.169(6)). Cross-links (11.4.214, both ways): HRD-021. Source: docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server. Audit evidence: evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Owner suggestion: server.
+
+**Affected scope:** Quality gap GAP-021: Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
+
+**Reproduction / current observation:** See docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server; audit evidence evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Register evidence: grep count = 1 (commands_part2.txt)
+
+**Acceptance:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
+
+**Closure criteria:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
+
+**Evidence:** evidence/hrd056/result.json; evidence/hrd056/r2/mutants_final.txt; evidence/hrd056/r2/go_test_headers_race3.log; evidence/hrd056/r2/red_headers.txt
+
+**Forensic anchor:** GAP-021 docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server
+
+**Composes with:** None recorded
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-23T21:22:40Z / 2026-11-30T13:38:13Z
+
+**History:**
+
+- 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Started by AI: Work was done on the merged PR 40 branch; lifecycle regularised after the merge (HRD-133 F6); evidence: evidence/hrd056/red_headers.txt
+- 2026-11-30 — Completed by AI: Merged as PR 40 (merge commit 1e5168a607d0f865fb14fd42a136bd23144be372, reviewed head 29ebfd51a02302b86e34fd57f745adfdcdf16b6a). RED probe (CSP, HSTS and Cache-Control absent) then GREEN on HTTP and TLS, source mutants killed (evidence/hrd056/). Independent GO for that head is posted on the PR as HELIX-GO sha256=56f3899d651ae60c5bfd38216ac68acbae8bc4e72bfa04de8d79de17a873a582; the verdict file evidence/reviews/HRD-056-29ebfd51.txt is not in the repository (UNCONFIRMED here). Known residuals are tracked, not closed: HRD-132 (tests N1 and N2, README link, compose variables, pre-handler 400 and 431 responses carry no headers); HSTS over a real HTTP/3 response and the CSP in a browser are UNCONFIRMED (docs/security-headers.md).; evidence: evidence/hrd056/result.json; evidence/hrd056/r2/mutants_final.txt; evidence/hrd056/r2/go_test_headers_race3.log; evidence/hrd056/r2/red_headers.txt
+
+## [HRD-115] LCP license Parse accepts case-variant member names (ID accepted as id, listed as unknown member too)
+
+**Status:** Fixed (→ Fixed.md)
+
+**Type:** Bug
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Production bug found by the review of PR 12 (pr12-review-b1ecbb9.txt line 35, N1; carried as F5 in pr12-review-5aedf44.txt line 47): Parse accepts case-variant member names through Go case-insensitive struct matching. Probe: a document with "ID":"x" instead of "id" is ACCEPTED with id="x" AND UnknownMembers=[ID], which is self-contradictory (the same member is used and listed unknown). LCP and JSON member names are case-sensitive; required-member checks can be satisfied by wrongly cased members. It is also the root of finding B1 of that review. Not fixed in PR 12 (test-only). UNCONFIRMED whether other required members behave the same. Related: HRD-031, HRD-070, HRD-114.
+
+**Affected scope:** core lcp license Parse (path UNKNOWN: read the PR 12 and PR 13 diffs), core/pkg/lcpfuzz tests.
+
+**Reproduction / current observation:** Parse a license JSON with the member written ID instead of id and read id and UnknownMembers (the probe is in the PR 12 review b1ecbb9, zz_probe2_test.go). Section 11.4.294 state record (the registry engine has no reproduction_state or investigation_state columns yet, so the states are recorded here in text): reproduction_state=reproduced-host-fixture (host-only surface), investigation_state=root-cause-found-with-evidence (case-insensitive struct member matching in Parse). RED on unmodified main: evidence/hrd115/RED-unmodified-main.txt sha256 7bfa096b08d5ca744acb61c6bfd0f4c3af8854be166add8ad3da3f77cdbd0992, signature: ID accepted with id=x and UnknownMembers=[ID]. Fix merged as PR 39; status left unchanged by this registry item (closure is a separate lifecycle step).
+
+**Acceptance:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
+
+**Closure criteria:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
+
+**Evidence:** evidence/hrd115/GREEN-hrd115-tests.txt; evidence/hrd115/GREEN-core-race.txt; evidence/hrd115/mutation.txt; evidence/hrd115/RED-unmodified-main.txt
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** HRD-131, HRD-114, HRD-031, HRD-070
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-24T18:57:43Z / 2026-11-30T13:38:12Z
+
+**History:**
+
+- 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: Record 11.4.294 reproduction and investigation state with RED evidence; evidence: evidence/hrd115/RED-unmodified-main.txt
+- 2026-11-30 — Updated by AI: F2: correct the signature text to the evidence log and cite the root-cause evidence; F7: composes_with from the Related list of the description; evidence: evidence/hrd115/RED-unmodified-main.txt
+- 2026-11-30 — Started by AI: Work was done on the merged PR 39 branch; lifecycle regularised after the merge (HRD-133 F6); evidence: evidence/hrd115/RED-unmodified-main.txt
+- 2026-11-30 — Fixed by AI: Merged as PR 39 (merge commit 6fda4d25af5f8746f71dd20a953ca21ca6ab68d6, reviewed head bf75ef7858d78392840e3b4eda0b63fbd176a33f). RED on unmodified main (44 subtests and tests fail) then GREEN: core and server tests, race, 40 s fuzz, local gates, mutation (evidence/hrd115/). Independent GO for that head is posted on the PR as HELIX-GO sha256=7d6fb6ae54f824dd0e7cd45000722ab11b7a81da31415eac65e1bc2844d20f72; the verdict file evidence/reviews/HRD-115-bf75ef78.txt is not in the repository (UNCONFIRMED here). Host-only surface; no live-target claim. Follow-ups: HRD-131.; evidence: evidence/hrd115/GREEN-hrd115-tests.txt; evidence/hrd115/GREEN-core-race.txt; evidence/hrd115/mutation.txt; evidence/hrd115/RED-unmodified-main.txt

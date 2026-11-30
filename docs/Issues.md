@@ -1096,40 +1096,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 - 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-23 — Started by AI: Work in progress with independent review; uncommitted, not merged; evidence: evidence/campaign-2026-11-23/gap-fix/hrd055_red.txt; evidence/campaign-2026-11-23/gap-fix/hrd055_green.txt
 
-## [HRD-056] Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
-
-**Status:** Queued
-
-**Type:** Task
-
-**Severity:** Medium
-
-**Reopens:** 0
-
-**Description:** Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server. Filed 2026-11-23 from the read-only gap audit (GAP-021, Quality, severity Medium); no work started. EVIDENCE: grep count = 1 (commands_part2.txt) ROOT CAUSE (UNCONFIRMED unless stated): Server does not set security headers for HTML/JSON/OPDS responses (UNCONFIRMED per route). PROPOSED FIX: Add header middleware + table-driven header oracle in httpapi tests and HelixQA bank asserting headers per route. REQUIRED TEST TYPES (11.4.169 / 11.4.27 members): Security (11.4.169(8)); Unit (11.4.169(1)); HelixQA (11.4.169(6)). Cross-links (11.4.214, both ways): HRD-021. Source: docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server. Audit evidence: evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Owner suggestion: server.
-
-**Affected scope:** Quality gap GAP-021: Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server
-
-**Reproduction / current observation:** See docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server; audit evidence evidence/campaign-2026-11-23/gap-audit/commands.txt, evidence/campaign-2026-11-23/gap-audit/commands_part2.txt, evidence/campaign-2026-11-23/gap-audit/commands_raw.txt, evidence/campaign-2026-11-23/gap-audit/proven_checks.txt, evidence/campaign-2026-11-23/gap-audit/gates_run.txt. Register evidence: grep count = 1 (commands_part2.txt)
-
-**Acceptance:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
-
-**Closure criteria:** Every route family has asserted headers; mutant removing middleware is RED. Evidence must be deterministic machine output (result JSON plus sha256 manifest under evidence/), with a RED baseline on the broken artifact where a defect or gate is involved (11.4.115). COMPLETION CONDITION: independent review GO (11.4.142) AND evidence class recorded at closure (11.4.226).
-
-**Evidence:** Not yet available; no pass is claimed.
-
-**Forensic anchor:** GAP-021 docs/gap-register-2026-11-23.md#gap-021---header-oracles-missing-csp-x-content-type-options-hsts-cache-control----only-1-non-test-occurrence-in-server
-
-**Composes with:** None recorded
-
-**Attribution:** created by AI; assigned to Operator
-
-**Created / modified:** 2026-11-23T21:22:40Z / 2026-11-23T21:22:40Z
-
-**History:**
-
-- 2026-11-23 — Opened by AI: new-work-item; evidence: none recorded
-
 ## [HRD-057] Postgres paths unrun for LCP/GC refs
 
 **Status:** Queued
@@ -3122,41 +3088,6 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 - 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
 
-## [HRD-115] LCP license Parse accepts case-variant member names (ID accepted as id, listed as unknown member too)
-
-**Status:** Queued
-
-**Type:** Bug
-
-**Severity:** Medium
-
-**Reopens:** 0
-
-**Description:** Production bug found by the review of PR 12 (pr12-review-b1ecbb9.txt line 35, N1; carried as F5 in pr12-review-5aedf44.txt line 47): Parse accepts case-variant member names through Go case-insensitive struct matching. Probe: a document with "ID":"x" instead of "id" is ACCEPTED with id="x" AND UnknownMembers=[ID], which is self-contradictory (the same member is used and listed unknown). LCP and JSON member names are case-sensitive; required-member checks can be satisfied by wrongly cased members. It is also the root of finding B1 of that review. Not fixed in PR 12 (test-only). UNCONFIRMED whether other required members behave the same. Related: HRD-031, HRD-070, HRD-114.
-
-**Affected scope:** core lcp license Parse (path UNKNOWN: read the PR 12 and PR 13 diffs), core/pkg/lcpfuzz tests.
-
-**Reproduction / current observation:** Parse a license JSON with the member written ID instead of id and read id and UnknownMembers (the probe is in the PR 12 review b1ecbb9, zz_probe2_test.go). Section 11.4.294 state record (the registry engine has no reproduction_state or investigation_state columns yet, so the states are recorded here in text): reproduction_state=reproduced-host-fixture (host-only surface), investigation_state=root-cause-found-with-evidence (case-insensitive struct member matching in Parse). RED on unmodified main: evidence/hrd115/RED-unmodified-main.txt sha256 7bfa096b08d5ca744acb61c6bfd0f4c3af8854be166add8ad3da3f77cdbd0992, signature: ID accepted with id=x and UnknownMembers=[ID]. Fix merged as PR 39; status left unchanged by this registry item (closure is a separate lifecycle step).
-
-**Acceptance:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
-
-**Closure criteria:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
-
-**Evidence:** Not yet available; no pass is claimed.
-
-**Forensic anchor:** User work-item request
-
-**Composes with:** None recorded
-
-**Attribution:** created by AI; assigned to Operator
-
-**Created / modified:** 2026-11-24T18:57:43Z / 2026-11-30T12:08:18Z
-
-**History:**
-
-- 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
-- 2026-11-30 — Updated by AI: Record 11.4.294 reproduction and investigation state with RED evidence; evidence: evidence/hrd115/RED-unmodified-main.txt
-
 ## [HRD-116] PR #13 (HRD-031 LCP server wiring) review follow-ups I1 to I4, A6/A7, proxy doc note, N3, trailer layout, sealed evidence re-run
 
 **Status:** Queued
@@ -3440,7 +3371,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** The Capacitor-generated instrumented test clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 asserts assertEquals("com.getcapacitor.app", appContext.getPackageName()). The app declares namespace and applicationId org.helixreader.app in clients/android/android/app/build.gradle (lines 13 and 16). On a device the test would therefore fail on the package name for a reason unrelated to app behaviour. Observed by reading both files on main at 1e5168a; the test has not been run on a device or emulator (UNKNOWN: whether the test is part of any current gate; UNKNOWN: whether the test source package directory com/getcapacitor/myapp should also move).
+**Description:** The Capacitor-generated instrumented test clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 asserts assertEquals("com.getcapacitor.app", appContext.getPackageName()). The app declares namespace and applicationId org.helixreader.app in clients/android/android/app/build.gradle (lines 13 and 16). On a device the test would therefore fail on the package name for a reason unrelated to app behaviour. Observed by reading both files on main at 1e5168a; the test has not been run on a device or emulator (UNKNOWN: whether the test is part of any current gate; UNKNOWN: whether the test source package directory com/getcapacitor/myapp should also move). The package-id assertion is already corrected by commit 77ceacc ('Fix stale package id in ExampleInstrumentedTest; add mutant stage and logcat-based display check', one line change to org.helixreader.app) on the branch task/HRD-040-android-device-matrix (github remote). Its pull request 36 is CLOSED and was not merged, so the fix is NOT on main: this item stays open until a pull request that lands it merges. Composes with HRD-040 (the device-matrix work that carries the fix).
 
 **Affected scope:** clients/android/android/app/src/androidTest (ExampleInstrumentedTest.java), clients/android/android/app/build.gradle. Test isolation rule applies: any run is inside a rootless container, never on the host desktop.
 
@@ -3454,15 +3385,18 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-040
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T13:37:51Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: Link to the HRD-040 device-matrix work (HRD-133 F7); evidence: none recorded
+- 2026-11-30 — Updated by AI: F1: link HRD-124 to the HRD-040 branch fix 77ceacc (PR 36, closed unmerged); evidence: none recorded
 
 ## [HRD-125] Go toolchain: one explicitly declared Go version, config plus consistency check across go.mod, Dockerfile and docs
 
@@ -3474,7 +3408,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** The Go version is stated in several places without a single declared source: core/go.mod and server/go.mod (go 1.27.3), server/Dockerfile (FROM golang:1.27.3-alpine), README.md, docs/user_guide.md and docs/developer_guide.md (1.27.3), docs/formats.md (go1.27.3 toolchain per go.mod), while EVIDENCE.md records a host with go1.26.8. Operator decision 2026-11-30: KEEP 1.27.3 (the host cache already runs 1.27.3; pinning 1.26.8 would break two HRD-070 tests in core/pkg/lcpfuzz that assert Go 1.27.x JSON error wording). Work: add one config file declaring the version (config/go_toolchain.txt) and a consistency check script plus a test with a paired mutant that fails when any of go.mod, Dockerfile or the docs disagree with it. A reference prototype exists in an agent cache directory outside the repository, built for 1.26.8 and therefore to be re-targeted to 1.27.3; it is not reviewed or merged and is not evidence. UNKNOWN: whether the check should be wired into scripts/gates/run_local_gates.sh.
+**Description:** The Go version is stated in several places without a single declared source: core/go.mod and server/go.mod (go 1.27.3), server/Dockerfile (FROM golang:1.27.3-alpine), README.md, docs/user_guide.md and docs/developer_guide.md (1.27.3), docs/formats.md (go1.27.3 toolchain per go.mod), while EVIDENCE.md records a host with go1.26.8. Operator decision 2026-11-30: KEEP 1.27.3 (the host cache already runs 1.27.3; pinning 1.26.8 would break two HRD-070 tests in core/pkg/lcpfuzz that assert Go 1.27.x JSON error wording). Work: add one config file declaring the version (config/go_toolchain.txt) and a consistency check script plus a test with a paired mutant that fails when any of go.mod, Dockerfile or the docs disagree with it. A reference prototype exists in an agent cache directory outside the repository, built for 1.26.8 and therefore to be re-targeted to 1.27.3; it is not reviewed or merged and is not evidence. UNKNOWN: whether the check should be wired into scripts/gates/run_local_gates.sh. The decision is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md.
 
 **Affected scope:** config/go_toolchain.txt (new), scripts/check_go_toolchain_pin.sh (new), tests for it, core/go.mod, server/go.mod, server/Dockerfile, README.md, docs/user_guide.md, docs/developer_guide.md, docs/formats.md, local gates.
 
@@ -3488,15 +3422,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-070
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T13:37:52Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F9: cite the decision record; F7: composes_with; evidence: docs/decisions/2026-11-30-go-toolchain-1.27.3.md
 
 ## [HRD-126] Release build and version tooling: version prefix reader, first dev id 0.1.0-dev-0.0.1, decimal-carry -dev- counter
 
@@ -3522,15 +3458,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-127, HRD-128, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T13:38:11Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with (release tooling items feed forge publication); evidence: none recorded
 
 ## [HRD-127] Release changelog generator: verdict first, verified, provisional, reopened and overdue listed separately
 
@@ -3556,15 +3494,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-126, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:38:11Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with; evidence: none recorded
 
 ## [HRD-128] install.sh curl installer for the Linux server and CLI with SHA256SUMS and minisign signature verification
 
@@ -3590,15 +3530,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-126, HRD-129
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:38:11Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: composes_with; evidence: none recorded
 
 ## [HRD-129] Publish release installables to forges: GitHub and m3w first, then GitLab, Codeberg, GitFlic and GitVerse
 
@@ -3610,7 +3552,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Publish each release (tag, changelog, installables) to the forges in this order: GitHub and the m3w mirror first, then GitLab, Codeberg (Gitea), GitFlic and GitVerse. Installables: Linux server and CLI (curl install), DEB, RPM, Android APK and container images. macOS DMG, Windows EXE or MSI and iOS are recorded BLOCKED with a stated reason per platform (reason UNKNOWN until recorded with evidence). Where a forge needs SSH or token access the project does not have (as in the HRD-101 credential gap), that part is operator-blocked: the item must then be moved to Operator-blocked with Attempted details, a concrete unblock condition and an owner. Credentials come from the environment and are never printed or committed. Related: HRD-101, HRD-102.
+**Description:** Publish each release (tag, changelog, installables) to the forges in this order: GitHub and the m3w mirror first, then GitLab, Codeberg (Gitea), GitFlic and GitVerse. Installables: Linux server and CLI (curl install), DEB, RPM, Android APK and container images. macOS DMG, Windows EXE or MSI and iOS are recorded BLOCKED with a stated reason per platform (reason UNKNOWN until recorded with evidence). Where a forge needs SSH or token access the project does not have (as in the HRD-101 credential gap), that part is operator-blocked: the item must then be moved to Operator-blocked with Attempted details, a concrete unblock condition and an owner. Credentials come from the environment and are never printed or committed. Composes with (reasons): HRD-101 (the credential gap for SSH or token access cited above); HRD-126, HRD-127 and HRD-128 (version tool, changelog generator and curl installer produce what is published). HRD-102 was listed as Related without a stated reason; no dependency of forge publication on that submodule-pin bump was found, so it is NOT in composes_with (UNCONFIRMED: a dependency may exist and would be recorded here).
 
 **Affected scope:** Release process scripts and docs, forge remotes (upstreams/), release assets, per-forge publication records under evidence/.
 
@@ -3624,15 +3566,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-101, HRD-126, HRD-127, HRD-128
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:37:52Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: explain the unexplained Related: HRD-102 and record composes_with; evidence: none recorded
 
 ## [HRD-130] Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented
 
@@ -3660,13 +3604,14 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Composes with:** None recorded
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T13:37:50Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
 
 ## [HRD-131] HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path
 
@@ -3692,15 +3637,17 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-115
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T13:37:51Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: F7: link to the item it follows up; evidence: none recorded
 
 ## [HRD-132] HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers
 
@@ -3712,7 +3659,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Reopens:** 0
 
-**Description:** Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start).
+**Description:** Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start). Details recorded 2026-11-30 (HRD-133): the compose file deploy/docker-compose.yml passes HELIX_HTTP3 and the other service variables but neither HELIX_HSTS_MAX_AGE nor HELIX_TRUST_PROXY_TLS, both read by server/internal/config/config.go and documented in docs/security-headers.md, so HSTS behaviour behind a proxy cannot be configured through compose. docs/security-headers.md is linked from docs/user_guide.md and docs/developer_guide.md (HRD-056 merge) but a search of README.md for it returns no hit. The pre-handler 400 and 431 limit is documented in docs/security-headers.md ('Responses that bypass the handler chain'). N1, N2, the README link, the compose variables and the pre-handler responses are sub-parts of this one item; they were NOT split into separate items to avoid duplicates (section 11.4.214).
 
 **Affected scope:** server/internal/httpapi security_headers tests, README.md, deploy/docker-compose.yml, docs/security-headers.md, listener or proxy layer for pre-handler responses.
 
@@ -3726,12 +3673,84 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 
 **Forensic anchor:** User work-item request
 
-**Composes with:** None recorded
+**Composes with:** HRD-056, HRD-021
 
-**Attribution:** created by User work-item request; assigned to Operator
+**Attribution:** created by User; assigned to Operator
 
-**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T13:38:10Z
 
 **History:**
 
 - 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: created_by normalised to the closed vocabulary; the free text 'User work-item request' stays in the forensic anchor (HRD-133 F3); evidence: evidence/registry-pr2/RED-engine-update-flags.txt
+- 2026-11-30 — Updated by AI: HRD-133: add details of the compose, README and pre-handler parts and link to HRD-056; evidence: none recorded
+
+## [HRD-133] Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Follow-ups F1 to F9 from the review of PR 41. F1: HRD-124 is linked to the HRD-040 branch fix 77ceacc (branch task/HRD-040-android-device-matrix, PR 36, which is CLOSED and not merged, so the fix is not on main). F2: HRD-115 signature text corrected to the form in the evidence log (id="variant" unknown=[ID]) with the RED evidence and its sha256. F3: created_by gets a closed vocabulary (AI or User) enforced by the validator and by a new update --created-by option; the nine items filed with the free text 'User work-item request' (HRD-124 to HRD-132) are normalised to User, the free text stays in the forensic anchor. F5: docs/tracking/pending_ownership.json gains an entry for the HRD-125 planned files config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh so they are no longer NOWHERE. F6: HRD-115 and HRD-056 are merged (PRs 39 and 40) and are moved through the lifecycle (start, close) with evidence. F7: composes_with was empty everywhere; a new update --composes-with option records links between existing items and the unexplained 'Related: HRD-102' of HRD-129 is explained. F9: the 2026-11-30 decision to keep Go 1.27.3 is recorded in docs/decisions/2026-11-30-go-toolchain-1.27.3.md. F4 (engine columns) is HRD-134. The HRD-056 follow-ups N1, N2, README link, compose environment and pre-handler 400 and 431 headers are already registered as HRD-132 (not duplicated, section 11.4.214); that item gains details and a composes_with link. F8 is not defined in the task statement given to the author: UNKNOWN.
+
+**Affected scope:** docs/workable_items.db and generated docs, scripts/workable_items.py and tests/test_workable_items.py (update options, validator rule), docs/tracking/pending_ownership.json, docs/decisions/2026-11-30-go-toolchain-1.27.3.md
+
+**Reproduction / current observation:** F3 and F7 reproduction: python3 scripts/workable_items.py update HRD-124 --created-by User fails with unrecognized arguments before this change; a SELECT created_by FROM items shows nine rows with the free text. F5: python3 scripts/check_registry_references.py reports NOWHERE for config/go_toolchain.txt and scripts/check_go_toolchain_pin.sh (31 NOWHERE before). RED run of the three new engine tests: evidence/registry-pr2/RED-engine-update-flags.txt.
+
+**Acceptance:** update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.
+
+**Closure criteria:** update --created-by and --composes-with exist and are covered by tests that were RED before (evidence/registry-pr2/RED-engine-update-flags.txt) and GREEN after; the validator rejects a created_by outside AI or User; no registry row carries the free text; check_registry_references reports NOWHERE 29; HRD-115 and HRD-056 are Fixed or Completed with evidence and a history trail; the decision record exists; validate, diff, verify_workable_items.py and tests.test_workable_items pass; derived documents regenerated by export only.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 41 (registry register items HRD-124 to HRD-132)
+
+**Composes with:** HRD-124, HRD-115, HRD-056, HRD-125, HRD-129, HRD-132, HRD-134
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T13:37:35Z / 2026-11-30T13:38:11Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: record the items this follow-up touches; evidence: none recorded
+
+## [HRD-134] Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294)
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Constitution section 11.4.294 makes reproduction_state and investigation_state fields of every defect item, with closed vocabularies, lifecycle gating (a fix commit needs a reproduction state and a root cause as fact; VERIFIED-DONE needs reproduced-live or reproduced-host-fixture on a host-only surface and root-cause-found-with-evidence), demotion when evidence no longer resolves, and quoting in derived documents. scripts/workable_items.py has neither column: the items table holds only reproduction as free text, so the states are currently written into that text (as done for HRD-115). Work: add the two columns with the closed sets, update flags and lifecycle gates, quote both states in the generated Issues and Fixed documents and the HelixTrack outbox, migrate existing rows to UNSET, with test-first coverage and paired mutants. The engine is the project's own code, so the change is an own-repository change.
+
+**Affected scope:** scripts/workable_items.py, tests/test_workable_items.py, scripts/verify_workable_items.py, generated Issues and Fixed documents, docs/tracking/helixtrack-outbox.json, docs/workable-items.md
+
+**Reproduction / current observation:** sqlite3 docs/workable_items.db .schema shows no reproduction_state or investigation_state column; grep -n reproduction_state scripts/workable_items.py returns nothing. Observed by reading both on main at 89b215e.
+
+**Acceptance:** Both columns exist with default UNSET and the closed vocabularies; update refuses values outside them and a state above the defaults without evidence; closing a Bug as fixed refuses without the states required by section 11.4.294(D); the generated documents and the outbox quote the parent item's states; existing rows migrate without changing the validated content hash semantics beyond the new fields; RED tests before and GREEN after under evidence/; validate and verify_workable_items.py pass.
+
+**Closure criteria:** Both columns exist with default UNSET and the closed vocabularies; update refuses values outside them and a state above the defaults without evidence; closing a Bug as fixed refuses without the states required by section 11.4.294(D); the generated documents and the outbox quote the parent item's states; existing rows migrate without changing the validated content hash semantics beyond the new fields; RED tests before and GREEN after under evidence/; validate and verify_workable_items.py pass.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** Review of PR 41 (finding F4)
+
+**Composes with:** HRD-115, HRD-133
+
+**Attribution:** created by AI; assigned to Operator
+
+**Created / modified:** 2026-11-30T13:37:36Z / 2026-11-30T13:38:12Z
+
+**History:**
+
+- 2026-11-30 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: F4 follows from the HRD-115 state record in text; evidence: none recorded

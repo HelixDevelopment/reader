@@ -754,6 +754,42 @@ class WorkableItemsTest(unittest.TestCase):
             step()
             self.assertEqual(wi.validate(self.db), [], f"step {n}")
 
+    def upd(self, atm, **kw):
+        base = dict(atm_id=atm, title=None, description=None, scope=None, reproduction=None, acceptance=None,
+                    severity=None, actor="AI", reason="r", evidence="")
+        base.update(kw)
+        return wi.update_item(self.db, ns(**base))
+
+    def test_update_created_by_uses_the_closed_vocabulary(self):
+        atm = self.add()
+        self.upd(atm, created_by="User")
+        self.assertEqual(wi.require_item(self.db, atm)["created_by"], "User")
+        for bad in ("User work-item request", "Reviewer", ""):
+            with self.assertRaises(ValueError, msg=bad):
+                self.upd(atm, created_by=bad)
+        self.assertEqual(wi.require_item(self.db, atm)["created_by"], "User")
+        self.assertEqual(wi.validate(self.db), [])
+
+    def test_validate_flags_created_by_outside_the_vocabulary(self):
+        atm = self.add()
+        self.db.execute("UPDATE items SET created_by=? WHERE atm_id=?", ("User work-item request", atm))
+        self.refresh_hash()
+        self.assertTrue(self.errors_containing("created_by is not in the vocabulary"), wi.validate(self.db))
+
+    def test_update_composes_with_requires_existing_item_ids(self):
+        a, b = self.add(), self.add()
+        self.upd(a, composes_with=f"{b}, {a}")
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, a])
+        for bad in (f"{KEY}-999", "core/formats", f"{b},{b}"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.upd(a, composes_with=bad)
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, a])
+        self.upd(a, composes_with="")
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [])
+        self.assertEqual(wi.validate(self.db), [])
+        wi.export(self.db, self.docs, include_pdf=False)
+        self.assertEqual(wi.diff(self.db, self.docs), [])
+
     def test_transition_sets_last_modified_and_stores_all_evidence(self):
         self.use_evidence_root()
         (self.root / "evidence" / "second.txt").write_text("more\n")

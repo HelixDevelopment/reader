@@ -37,6 +37,8 @@ CLOSED = {
 TERMINAL = set(CLOSED.values()) | {"Obsolete (→ Fixed.md)"}
 STATUSES = ACTIVE | TERMINAL
 TYPES = {"Bug", "Feature", "Task"}
+# Who filed an item: the actor vocabulary of item_history. Free-text provenance belongs in the forensic anchor.
+CREATED_BY_VOCABULARY = {"AI", "User"}
 SEVERITIES = {"Critical", "High", "Medium", "Low"}
 # Legal non-closing status transitions (constitution 11.4.15 status machine). Closing,
 # reopening and operator-blocking keep their own commands because each carries its own
@@ -378,6 +380,8 @@ def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
         for column in ("created_by", "assigned_to"):
             if ASSIGN_RE.search(item[column] or ""):
                 errors.append(f"{atm}: {column} carries the attribution boundary label")
+        if item["created_by"] not in CREATED_BY_VOCABULARY:
+            errors.append(f"{atm}: created_by is not in the vocabulary {sorted(CREATED_BY_VOCABULARY)}")
         if not item["title"].strip():
             errors.append(f"{atm}: missing title")
         if item["type"] not in TYPES:
@@ -1172,6 +1176,20 @@ def update_item(db: sqlite3.Connection, args: argparse.Namespace) -> None:
             changes[column] = value
             if column == "acceptance":
                 changes["closure_criteria"] = value
+    created_by = getattr(args, "created_by", None)
+    if created_by is not None:
+        if created_by not in CREATED_BY_VOCABULARY:
+            raise ValueError(f"created_by must be one of {sorted(CREATED_BY_VOCABULARY)} (free-text provenance belongs in the forensic anchor)")
+        changes["created_by"] = created_by
+    composes = getattr(args, "composes_with", None)
+    if composes is not None:
+        ids = [part.strip() for part in composes.split(",") if part.strip()]
+        if len(set(ids)) != len(ids):
+            raise ValueError("composes_with lists an item id twice")
+        for ident in ids:
+            if not re.fullmatch(rf"{re.escape(PROJECT_KEY)}-\d+", ident):
+                raise ValueError(f"composes_with: {ident!r} is not an item id")
+        changes["composes_with"] = json.dumps(ids)
     if not changes:
         raise ValueError("update requires at least one field")
     refuse_control_chars(actor=args.actor, reason=args.reason, evidence=args.evidence)
@@ -1183,6 +1201,8 @@ def update_item(db: sqlite3.Connection, args: argparse.Namespace) -> None:
         base = write_baseline(db)
         require_item(db, args.atm_id)
         db.execute("UPDATE items SET " + ",".join(f"{key}=?" for key in changes) + " WHERE atm_id=?", [*changes.values(), args.atm_id])
+        for ident in json.loads(changes.get("composes_with", "[]")):
+            require_item(db, ident)  # an unknown id raises and the transaction rolls back
         history(db, args.atm_id, "Updated", args.actor, args.reason, evidence)
         update_meta(db, "update")
         commit_write(db, base)
@@ -1240,6 +1260,8 @@ def main() -> int:
     update_parser.add_argument("--reproduction")
     update_parser.add_argument("--acceptance")
     update_parser.add_argument("--severity", choices=sorted(SEVERITIES))
+    update_parser.add_argument("--created-by", choices=sorted(CREATED_BY_VOCABULARY))
+    update_parser.add_argument("--composes-with", help="Comma-separated existing item ids; an empty string clears the list")
     update_parser.add_argument("--actor", choices=("AI", "User"), default="AI")
     update_parser.add_argument("--reason", default="registry-detail-update")
     update_parser.add_argument("--evidence", default="", help="Artifact path recorded on the history event for this update")
