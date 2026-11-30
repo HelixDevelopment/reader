@@ -5,7 +5,6 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"log/slog"
-	"net"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -25,19 +24,6 @@ func RequestID() gin.HandlerFunc {
 		}
 		c.Set("request_id", id)
 		c.Header("X-Request-ID", id)
-		c.Next()
-	}
-}
-func SecurityHeaders(http3 bool, address string) gin.HandlerFunc {
-	_, port, _ := net.SplitHostPort(address)
-	return func(c *gin.Context) {
-		c.Header("X-Content-Type-Options", "nosniff")
-		c.Header("Referrer-Policy", "no-referrer")
-		c.Header("X-Frame-Options", "DENY")
-		c.Header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-		if http3 && port != "" {
-			c.Header("Alt-Svc", `h3=":`+port+`"; ma=86400`)
-		}
 		c.Next()
 	}
 }

@@ -84,9 +84,17 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	return out
 }
 
-func (s *Server) Router() *gin.Engine {
+func (s *Server) Router() *gin.Engine { return s.buildRouter(nil) }
+
+// buildRouter assembles the routes. A non-nil afterSecurity handler runs directly after SecurityHeaders; only the
+// header oracle's mutation tests pass one, to damage the headers and prove the oracle notices.
+func (s *Server) buildRouter(afterSecurity gin.HandlerFunc) *gin.Engine {
 	r := gin.New()
-	r.Use(gin.Recovery(), RequestID(), s.accessLog(), SecurityHeaders(s.Config.TLSCertFile != "" && s.Config.HTTP3, s.Config.Address), Compression(s.Config.BrotliLevel))
+	r.Use(gin.Recovery(), RequestID(), s.accessLog(), SecurityHeaders(SecurityOptions{HTTP3: s.Config.TLSCertFile != "" && s.Config.HTTP3, Address: s.Config.Address, HSTSMaxAge: s.Config.HSTSMaxAge, TrustProxyTLS: s.Config.TrustProxyTLS}))
+	if afterSecurity != nil {
+		r.Use(afterSecurity)
+	}
+	r.Use(Compression(s.Config.BrotliLevel))
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok", "time": time.Now().UTC()}) })
 	r.GET("/readyz", func(c *gin.Context) {
 		if s.Catalog == nil {
@@ -276,7 +284,7 @@ func (s *Server) cover(c *gin.Context) {
 		Error(c, http.StatusBadGateway, "cover retrieval failed")
 		return
 	}
-	c.Header("Cache-Control", "public, max-age=86400")
+	c.Header("Cache-Control", "private, max-age=86400") // authenticated: never shared-cacheable
 	c.Header("Content-Type", cached.MIME)
 	c.File(cached.Path)
 }

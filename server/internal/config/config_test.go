@@ -10,7 +10,7 @@ var configKeys = []string{
 	"HELIX_OPDS_USERNAME", "HELIX_OPDS_PASSWORD", "HELIX_EXTERNAL_URL",
 	"HELIX_POSTGRES_DSN", "HELIX_COVER_CACHE", "HELIX_REDIS_URL",
 	"HELIX_KOSYNC_REGISTRATION", "HELIX_AI_MEMORY", "HELIX_EMBEDDING_DIMENSIONS",
-	"HELIX_HTTP3", "HELIX_ACCESS_LOG", "HELIX_BROTLI_LEVEL", "HELIX_ALLOW_INSECURE_ADMIN",
+	"HELIX_HTTP3", "HELIX_HSTS_MAX_AGE", "HELIX_TRUST_PROXY_TLS", "HELIX_ACCESS_LOG", "HELIX_BROTLI_LEVEL", "HELIX_ALLOW_INSECURE_ADMIN",
 	"HELIX_CATALOG_POOL_MAX_OPEN_CONNS", "HELIX_CATALOG_POOL_MAX_IDLE_CONNS",
 	"HELIX_CATALOG_POOL_LIFETIME_SECONDS",
 	"HELIX_AI_MEMORY_POOL_MAX_OPEN_CONNS", "HELIX_AI_MEMORY_POOL_MAX_IDLE_CONNS",
@@ -133,5 +133,32 @@ func TestAccessLogFlag(t *testing.T) {
 	t.Setenv("HELIX_ACCESS_LOG", "")
 	if c, _ = FromEnv(); c.AccessLog {
 		t.Fatal("access log must default off")
+	}
+}
+
+// HRD-056: HSTS defaults on (one year, applied only over TLS by the handler), is switchable, and the proxy trust is off by default.
+func TestHSTSAndProxyTrustEnvironment(t *testing.T) {
+	cleanEnvironment(t)
+	c, err := FromEnv()
+	if err != nil || c.HSTSMaxAge != 31536000 || c.TrustProxyTLS {
+		t.Fatalf("defaults: %+v err=%v", c, err)
+	}
+	for _, bad := range []string{"-1", "x", "63072001", "1.5"} {
+		cleanEnvironment(t)
+		t.Setenv("HELIX_HSTS_MAX_AGE", bad)
+		if _, err := FromEnv(); err == nil {
+			t.Errorf("HELIX_HSTS_MAX_AGE=%q accepted", bad)
+		}
+	}
+	cleanEnvironment(t)
+	t.Setenv("HELIX_HSTS_MAX_AGE", "0")
+	t.Setenv("HELIX_TRUST_PROXY_TLS", "true")
+	if c, err = FromEnv(); err != nil || c.HSTSMaxAge != 0 || !c.TrustProxyTLS {
+		t.Fatalf("explicit: %+v err=%v", c, err)
+	}
+	cleanEnvironment(t)
+	t.Setenv("HELIX_TRUST_PROXY_TLS", "maybe")
+	if _, err := FromEnv(); err == nil {
+		t.Error("HELIX_TRUST_PROXY_TLS=maybe accepted")
 	}
 }

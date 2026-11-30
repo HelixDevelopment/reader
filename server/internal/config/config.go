@@ -27,9 +27,14 @@ type Config struct {
 	ShutdownTimeout     time.Duration
 	BrotliLevel         int
 	HTTP3               bool
-	AccessLog           bool
-	CatalogPool         Pool
-	AIMemoryPool        Pool
+	// HSTSMaxAge is the Strict-Transport-Security max-age in seconds; 0 disables the header. It is only ever sent on
+	// responses that arrived over TLS (or, with TrustProxyTLS, behind a proxy that says so).
+	HSTSMaxAge int
+	// TrustProxyTLS makes the server believe X-Forwarded-Proto: https. Off by default: a client can forge the header.
+	TrustProxyTLS bool
+	AccessLog     bool
+	CatalogPool   Pool
+	AIMemoryPool  Pool
 }
 
 // Pool bounds one PostgreSQL connection pool. Limits are coordinated with
@@ -46,7 +51,7 @@ func FromEnv() (Config, error) {
 		Address: env("HELIX_ADDRESS", "127.0.0.1:8080"), TLSCertFile: os.Getenv("HELIX_TLS_CERT"), TLSKeyFile: os.Getenv("HELIX_TLS_KEY"),
 		AdminToken: os.Getenv("HELIX_ADMIN_TOKEN"), OPDSUsername: os.Getenv("HELIX_OPDS_USERNAME"), OPDSPassword: os.Getenv("HELIX_OPDS_PASSWORD"),
 		ExternalURL: strings.TrimRight(os.Getenv("HELIX_EXTERNAL_URL"), "/"), CatalogDSN: os.Getenv("HELIX_POSTGRES_DSN"), CoverCacheDir: env("HELIX_COVER_CACHE", "./data/covers"), RedisURL: os.Getenv("HELIX_REDIS_URL"),
-		BrotliLevel: 4, ShutdownTimeout: 15 * time.Second, HTTP3: true, EmbeddingDimensions: 1536,
+		BrotliLevel: 4, HSTSMaxAge: 31536000, ShutdownTimeout: 15 * time.Second, HTTP3: true, EmbeddingDimensions: 1536,
 		CatalogPool:  Pool{MaxOpenConns: 20, MaxIdleConns: 5, ConnMaxLifetime: 30 * time.Minute},
 		AIMemoryPool: Pool{MaxOpenConns: 10, MaxIdleConns: 3, ConnMaxLifetime: 30 * time.Minute},
 	}
@@ -81,6 +86,20 @@ func FromEnv() (Config, error) {
 			return c, fmt.Errorf("HELIX_BROTLI_LEVEL must be between 0 and 11")
 		}
 		c.BrotliLevel = n
+	}
+	if v := os.Getenv("HELIX_HSTS_MAX_AGE"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 || n > 63072000 {
+			return c, fmt.Errorf("HELIX_HSTS_MAX_AGE must be between 0 and 63072000 seconds (0 disables HSTS)")
+		}
+		c.HSTSMaxAge = n
+	}
+	if v := os.Getenv("HELIX_TRUST_PROXY_TLS"); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return c, fmt.Errorf("HELIX_TRUST_PROXY_TLS must be boolean")
+		}
+		c.TrustProxyTLS = b
 	}
 	c.AccessLog, _ = strconv.ParseBool(os.Getenv("HELIX_ACCESS_LOG"))
 	allowInsecure, _ := strconv.ParseBool(os.Getenv("HELIX_ALLOW_INSECURE_ADMIN"))

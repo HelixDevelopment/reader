@@ -45,6 +45,8 @@ different setting.
 | `HELIX_EMBEDDING_DIMENSIONS` | `1536` | Vector column width; accepted range `1`–`2000`. A store migrated at a different width is rejected at startup rather than silently reused. |
 | `HELIX_HTTP3` | `true` | Disables the QUIC listener when false. A non-boolean value is rejected. HTTP/3 still requires a TLS certificate. |
 | `HELIX_BROTLI_LEVEL` | `4` | Brotli level `0`–`11` for compressible responses. Out-of-range or non-integer is rejected. |
+| `HELIX_HSTS_MAX_AGE` | `31536000` | `Strict-Transport-Security: max-age=N` in seconds, sent only on responses that arrived over TLS (native TLS or HTTP/3, or behind a trusted proxy). `0` disables it; above `63072000` or non-integer is rejected. No `includeSubDomains`, no `preload`. |
+| `HELIX_TRUST_PROXY_TLS` | `false` | Believe `X-Forwarded-Proto: https` (first value only) so a TLS-terminating reverse proxy you operate gets HSTS. Leave off unless that proxy overwrites the header: a client can forge it. A non-boolean value is rejected. |
 | `HELIX_CATALOG_POOL_MAX_OPEN_CONNS` | `20` | Catalog pool ceiling. Must be ≥ 1. |
 | `HELIX_CATALOG_POOL_MAX_IDLE_CONNS` | `5` | Must be ≥ 0 and ≤ the open limit. |
 | `HELIX_CATALOG_POOL_LIFETIME_SECONDS` | `1800` | Connection reuse deadline; must be ≥ 1. |

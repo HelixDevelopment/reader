@@ -1,0 +1,496 @@
+mode	request	status	header	value
+http	GET /healthz	200	content-security-policy	-
+http	GET /healthz	200	x-content-type-options	nosniff
+http	GET /healthz	200	strict-transport-security	-
+http	GET /healthz	200	cache-control	-
+http	GET /healthz	200	x-frame-options	DENY
+http	GET /healthz	200	referrer-policy	no-referrer
+http	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /healthz	200	alt-svc	-
+http	GET /healthz	200	vary	Accept-Encoding
+http	GET /readyz	200	content-security-policy	-
+http	GET /readyz	200	x-content-type-options	nosniff
+http	GET /readyz	200	strict-transport-security	-
+http	GET /readyz	200	cache-control	-
+http	GET /readyz	200	x-frame-options	DENY
+http	GET /readyz	200	referrer-policy	no-referrer
+http	GET /readyz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /readyz	200	alt-svc	-
+http	GET /readyz	200	vary	Accept-Encoding
+http	GET /v1/formats	200	content-security-policy	-
+http	GET /v1/formats	200	x-content-type-options	nosniff
+http	GET /v1/formats	200	strict-transport-security	-
+http	GET /v1/formats	200	cache-control	-
+http	GET /v1/formats	200	x-frame-options	DENY
+http	GET /v1/formats	200	referrer-policy	no-referrer
+http	GET /v1/formats	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/formats	200	alt-svc	-
+http	GET /v1/formats	200	vary	Accept-Encoding
+http	GET /v1/protocols	200	content-security-policy	-
+http	GET /v1/protocols	200	x-content-type-options	nosniff
+http	GET /v1/protocols	200	strict-transport-security	-
+http	GET /v1/protocols	200	cache-control	-
+http	GET /v1/protocols	200	x-frame-options	DENY
+http	GET /v1/protocols	200	referrer-policy	no-referrer
+http	GET /v1/protocols	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/protocols	200	alt-svc	-
+http	GET /v1/protocols	200	vary	Accept-Encoding
+http	GET /v1/works	200	content-security-policy	-
+http	GET /v1/works	200	x-content-type-options	nosniff
+http	GET /v1/works	200	strict-transport-security	-
+http	GET /v1/works	200	cache-control	-
+http	GET /v1/works	200	x-frame-options	DENY
+http	GET /v1/works	200	referrer-policy	no-referrer
+http	GET /v1/works	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works	200	alt-svc	-
+http	GET /v1/works	200	vary	Accept-Encoding
+http	GET /v1/works/nope	404	content-security-policy	-
+http	GET /v1/works/nope	404	x-content-type-options	nosniff
+http	GET /v1/works/nope	404	strict-transport-security	-
+http	GET /v1/works/nope	404	cache-control	-
+http	GET /v1/works/nope	404	x-frame-options	DENY
+http	GET /v1/works/nope	404	referrer-policy	no-referrer
+http	GET /v1/works/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works/nope	404	alt-svc	-
+http	GET /v1/works/nope	404	vary	Accept-Encoding
+http	GET /v1/editions/nope	404	content-security-policy	-
+http	GET /v1/editions/nope	404	x-content-type-options	nosniff
+http	GET /v1/editions/nope	404	strict-transport-security	-
+http	GET /v1/editions/nope	404	cache-control	-
+http	GET /v1/editions/nope	404	x-frame-options	DENY
+http	GET /v1/editions/nope	404	referrer-policy	no-referrer
+http	GET /v1/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/editions/nope	404	alt-svc	-
+http	GET /v1/editions/nope	404	vary	Accept-Encoding
+http	GET /v1/covers/nope	404	content-security-policy	-
+http	GET /v1/covers/nope	404	x-content-type-options	nosniff
+http	GET /v1/covers/nope	404	strict-transport-security	-
+http	GET /v1/covers/nope	404	cache-control	-
+http	GET /v1/covers/nope	404	x-frame-options	DENY
+http	GET /v1/covers/nope	404	referrer-policy	no-referrer
+http	GET /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/covers/nope	404	alt-svc	-
+http	GET /v1/covers/nope	404	vary	Accept-Encoding
+http	HEAD /v1/covers/nope	404	content-security-policy	-
+http	HEAD /v1/covers/nope	404	x-content-type-options	nosniff
+http	HEAD /v1/covers/nope	404	strict-transport-security	-
+http	HEAD /v1/covers/nope	404	cache-control	-
+http	HEAD /v1/covers/nope	404	x-frame-options	DENY
+http	HEAD /v1/covers/nope	404	referrer-policy	no-referrer
+http	HEAD /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	HEAD /v1/covers/nope	404	alt-svc	-
+http	HEAD /v1/covers/nope	404	vary	Accept-Encoding
+http	GET /v1/files/nope/content	404	content-security-policy	-
+http	GET /v1/files/nope/content	404	x-content-type-options	nosniff
+http	GET /v1/files/nope/content	404	strict-transport-security	-
+http	GET /v1/files/nope/content	404	cache-control	-
+http	GET /v1/files/nope/content	404	x-frame-options	DENY
+http	GET /v1/files/nope/content	404	referrer-policy	no-referrer
+http	GET /v1/files/nope/content	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/nope/content	404	alt-svc	-
+http	GET /v1/files/nope/content	404	vary	Accept-Encoding
+http	GET /v1/files/nope/license	404	content-security-policy	-
+http	GET /v1/files/nope/license	404	x-content-type-options	nosniff
+http	GET /v1/files/nope/license	404	strict-transport-security	-
+http	GET /v1/files/nope/license	404	cache-control	-
+http	GET /v1/files/nope/license	404	x-frame-options	DENY
+http	GET /v1/files/nope/license	404	referrer-policy	no-referrer
+http	GET /v1/files/nope/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/nope/license	404	alt-svc	-
+http	GET /v1/files/nope/license	404	vary	Accept-Encoding
+http	GET /opds/1.2	200	content-security-policy	-
+http	GET /opds/1.2	200	x-content-type-options	nosniff
+http	GET /opds/1.2	200	strict-transport-security	-
+http	GET /opds/1.2	200	cache-control	-
+http	GET /opds/1.2	200	x-frame-options	DENY
+http	GET /opds/1.2	200	referrer-policy	no-referrer
+http	GET /opds/1.2	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2	200	alt-svc	-
+http	GET /opds/1.2	200	vary	Accept-Encoding
+http	GET /opds/1.2/opensearch.xml	200	content-security-policy	-
+http	GET /opds/1.2/opensearch.xml	200	x-content-type-options	nosniff
+http	GET /opds/1.2/opensearch.xml	200	strict-transport-security	-
+http	GET /opds/1.2/opensearch.xml	200	cache-control	-
+http	GET /opds/1.2/opensearch.xml	200	x-frame-options	DENY
+http	GET /opds/1.2/opensearch.xml	200	referrer-policy	no-referrer
+http	GET /opds/1.2/opensearch.xml	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/opensearch.xml	200	alt-svc	-
+http	GET /opds/1.2/opensearch.xml	200	vary	Accept-Encoding
+http	GET /opds/1.2/publications	200	content-security-policy	-
+http	GET /opds/1.2/publications	200	x-content-type-options	nosniff
+http	GET /opds/1.2/publications	200	strict-transport-security	-
+http	GET /opds/1.2/publications	200	cache-control	-
+http	GET /opds/1.2/publications	200	x-frame-options	DENY
+http	GET /opds/1.2/publications	200	referrer-policy	no-referrer
+http	GET /opds/1.2/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/publications	200	alt-svc	-
+http	GET /opds/1.2/publications	200	vary	Accept-Encoding
+http	GET /opds/2.0	200	content-security-policy	-
+http	GET /opds/2.0	200	x-content-type-options	nosniff
+http	GET /opds/2.0	200	strict-transport-security	-
+http	GET /opds/2.0	200	cache-control	-
+http	GET /opds/2.0	200	x-frame-options	DENY
+http	GET /opds/2.0	200	referrer-policy	no-referrer
+http	GET /opds/2.0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/2.0	200	alt-svc	-
+http	GET /opds/2.0	200	vary	Accept-Encoding
+http	GET /opds/2.0/publications	200	content-security-policy	-
+http	GET /opds/2.0/publications	200	x-content-type-options	nosniff
+http	GET /opds/2.0/publications	200	strict-transport-security	-
+http	GET /opds/2.0/publications	200	cache-control	-
+http	GET /opds/2.0/publications	200	x-frame-options	DENY
+http	GET /opds/2.0/publications	200	referrer-policy	no-referrer
+http	GET /opds/2.0/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/2.0/publications	200	alt-svc	-
+http	GET /opds/2.0/publications	200	vary	Accept-Encoding
+http	GET /opds/1.2/editions/nope	404	content-security-policy	-
+http	GET /opds/1.2/editions/nope	404	x-content-type-options	nosniff
+http	GET /opds/1.2/editions/nope	404	strict-transport-security	-
+http	GET /opds/1.2/editions/nope	404	cache-control	-
+http	GET /opds/1.2/editions/nope	404	x-frame-options	DENY
+http	GET /opds/1.2/editions/nope	404	referrer-policy	no-referrer
+http	GET /opds/1.2/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/editions/nope	404	alt-svc	-
+http	GET /opds/1.2/editions/nope	404	vary	Accept-Encoding
+http	GET /opds-pse/stream/nope/0	404	content-security-policy	-
+http	GET /opds-pse/stream/nope/0	404	x-content-type-options	nosniff
+http	GET /opds-pse/stream/nope/0	404	strict-transport-security	-
+http	GET /opds-pse/stream/nope/0	404	cache-control	-
+http	GET /opds-pse/stream/nope/0	404	x-frame-options	DENY
+http	GET /opds-pse/stream/nope/0	404	referrer-policy	no-referrer
+http	GET /opds-pse/stream/nope/0	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds-pse/stream/nope/0	404	alt-svc	-
+http	GET /opds-pse/stream/nope/0	404	vary	Accept-Encoding
+http	GET /users/auth	503	content-security-policy	-
+http	GET /users/auth	503	x-content-type-options	nosniff
+http	GET /users/auth	503	strict-transport-security	-
+http	GET /users/auth	503	cache-control	-
+http	GET /users/auth	503	x-frame-options	DENY
+http	GET /users/auth	503	referrer-policy	no-referrer
+http	GET /users/auth	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /users/auth	503	alt-svc	-
+http	GET /users/auth	503	vary	Accept-Encoding
+http	POST /users/create	503	content-security-policy	-
+http	POST /users/create	503	x-content-type-options	nosniff
+http	POST /users/create	503	strict-transport-security	-
+http	POST /users/create	503	cache-control	-
+http	POST /users/create	503	x-frame-options	DENY
+http	POST /users/create	503	referrer-policy	no-referrer
+http	POST /users/create	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	POST /users/create	503	alt-svc	-
+http	POST /users/create	503	vary	Accept-Encoding
+http	GET /syncs/progress/doc	503	content-security-policy	-
+http	GET /syncs/progress/doc	503	x-content-type-options	nosniff
+http	GET /syncs/progress/doc	503	strict-transport-security	-
+http	GET /syncs/progress/doc	503	cache-control	-
+http	GET /syncs/progress/doc	503	x-frame-options	DENY
+http	GET /syncs/progress/doc	503	referrer-policy	no-referrer
+http	GET /syncs/progress/doc	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /syncs/progress/doc	503	alt-svc	-
+http	GET /syncs/progress/doc	503	vary	Accept-Encoding
+http	GET /v1/scans	200	content-security-policy	-
+http	GET /v1/scans	200	x-content-type-options	nosniff
+http	GET /v1/scans	200	strict-transport-security	-
+http	GET /v1/scans	200	cache-control	-
+http	GET /v1/scans	200	x-frame-options	DENY
+http	GET /v1/scans	200	referrer-policy	no-referrer
+http	GET /v1/scans	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/scans	200	alt-svc	-
+http	GET /v1/scans	200	vary	Accept-Encoding
+http	GET /v1/sync/progress/u/b	503	content-security-policy	-
+http	GET /v1/sync/progress/u/b	503	x-content-type-options	nosniff
+http	GET /v1/sync/progress/u/b	503	strict-transport-security	-
+http	GET /v1/sync/progress/u/b	503	cache-control	-
+http	GET /v1/sync/progress/u/b	503	x-frame-options	DENY
+http	GET /v1/sync/progress/u/b	503	referrer-policy	no-referrer
+http	GET /v1/sync/progress/u/b	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/sync/progress/u/b	503	alt-svc	-
+http	GET /v1/sync/progress/u/b	503	vary	Accept-Encoding
+http	GET /v1/works?noauth=1	401	content-security-policy	-
+http	GET /v1/works?noauth=1	401	x-content-type-options	nosniff
+http	GET /v1/works?noauth=1	401	strict-transport-security	-
+http	GET /v1/works?noauth=1	401	cache-control	-
+http	GET /v1/works?noauth=1	401	x-frame-options	DENY
+http	GET /v1/works?noauth=1	401	referrer-policy	no-referrer
+http	GET /v1/works?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works?noauth=1	401	alt-svc	-
+http	GET /v1/works?noauth=1	401	vary	Accept-Encoding
+http	GET /v1/scans?noauth=1	401	content-security-policy	-
+http	GET /v1/scans?noauth=1	401	x-content-type-options	nosniff
+http	GET /v1/scans?noauth=1	401	strict-transport-security	-
+http	GET /v1/scans?noauth=1	401	cache-control	-
+http	GET /v1/scans?noauth=1	401	x-frame-options	DENY
+http	GET /v1/scans?noauth=1	401	referrer-policy	no-referrer
+http	GET /v1/scans?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/scans?noauth=1	401	alt-svc	-
+http	GET /v1/scans?noauth=1	401	vary	Accept-Encoding
+http	GET /no-such-route	404	content-security-policy	-
+http	GET /no-such-route	404	x-content-type-options	nosniff
+http	GET /no-such-route	404	strict-transport-security	-
+http	GET /no-such-route	404	cache-control	-
+http	GET /no-such-route	404	x-frame-options	DENY
+http	GET /no-such-route	404	referrer-policy	no-referrer
+http	GET /no-such-route	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /no-such-route	404	alt-svc	-
+http	GET /no-such-route	404	vary	Accept-Encoding
+http	POST /healthz	404	content-security-policy	-
+http	POST /healthz	404	x-content-type-options	nosniff
+http	POST /healthz	404	strict-transport-security	-
+http	POST /healthz	404	cache-control	-
+http	POST /healthz	404	x-frame-options	DENY
+http	POST /healthz	404	referrer-policy	no-referrer
+http	POST /healthz	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	POST /healthz	404	alt-svc	-
+http	POST /healthz	404	vary	Accept-Encoding
+http-xfp	GET /healthz	200	content-security-policy	-
+http-xfp	GET /healthz	200	x-content-type-options	nosniff
+http-xfp	GET /healthz	200	strict-transport-security	-
+http-xfp	GET /healthz	200	cache-control	-
+http-xfp	GET /healthz	200	x-frame-options	DENY
+http-xfp	GET /healthz	200	referrer-policy	no-referrer
+http-xfp	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http-xfp	GET /healthz	200	alt-svc	-
+http-xfp	GET /healthz	200	vary	Accept-Encoding
+tls	GET /healthz	200	content-security-policy	-
+tls	GET /healthz	200	x-content-type-options	nosniff
+tls	GET /healthz	200	strict-transport-security	-
+tls	GET /healthz	200	cache-control	-
+tls	GET /healthz	200	x-frame-options	DENY
+tls	GET /healthz	200	referrer-policy	no-referrer
+tls	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /healthz	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /healthz	200	vary	Accept-Encoding
+tls	GET /readyz	200	content-security-policy	-
+tls	GET /readyz	200	x-content-type-options	nosniff
+tls	GET /readyz	200	strict-transport-security	-
+tls	GET /readyz	200	cache-control	-
+tls	GET /readyz	200	x-frame-options	DENY
+tls	GET /readyz	200	referrer-policy	no-referrer
+tls	GET /readyz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /readyz	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /readyz	200	vary	Accept-Encoding
+tls	GET /v1/formats	200	content-security-policy	-
+tls	GET /v1/formats	200	x-content-type-options	nosniff
+tls	GET /v1/formats	200	strict-transport-security	-
+tls	GET /v1/formats	200	cache-control	-
+tls	GET /v1/formats	200	x-frame-options	DENY
+tls	GET /v1/formats	200	referrer-policy	no-referrer
+tls	GET /v1/formats	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/formats	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/formats	200	vary	Accept-Encoding
+tls	GET /v1/protocols	200	content-security-policy	-
+tls	GET /v1/protocols	200	x-content-type-options	nosniff
+tls	GET /v1/protocols	200	strict-transport-security	-
+tls	GET /v1/protocols	200	cache-control	-
+tls	GET /v1/protocols	200	x-frame-options	DENY
+tls	GET /v1/protocols	200	referrer-policy	no-referrer
+tls	GET /v1/protocols	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/protocols	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/protocols	200	vary	Accept-Encoding
+tls	GET /v1/works	200	content-security-policy	-
+tls	GET /v1/works	200	x-content-type-options	nosniff
+tls	GET /v1/works	200	strict-transport-security	-
+tls	GET /v1/works	200	cache-control	-
+tls	GET /v1/works	200	x-frame-options	DENY
+tls	GET /v1/works	200	referrer-policy	no-referrer
+tls	GET /v1/works	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works	200	vary	Accept-Encoding
+tls	GET /v1/works/nope	404	content-security-policy	-
+tls	GET /v1/works/nope	404	x-content-type-options	nosniff
+tls	GET /v1/works/nope	404	strict-transport-security	-
+tls	GET /v1/works/nope	404	cache-control	-
+tls	GET /v1/works/nope	404	x-frame-options	DENY
+tls	GET /v1/works/nope	404	referrer-policy	no-referrer
+tls	GET /v1/works/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works/nope	404	vary	Accept-Encoding
+tls	GET /v1/editions/nope	404	content-security-policy	-
+tls	GET /v1/editions/nope	404	x-content-type-options	nosniff
+tls	GET /v1/editions/nope	404	strict-transport-security	-
+tls	GET /v1/editions/nope	404	cache-control	-
+tls	GET /v1/editions/nope	404	x-frame-options	DENY
+tls	GET /v1/editions/nope	404	referrer-policy	no-referrer
+tls	GET /v1/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/editions/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/editions/nope	404	vary	Accept-Encoding
+tls	GET /v1/covers/nope	404	content-security-policy	-
+tls	GET /v1/covers/nope	404	x-content-type-options	nosniff
+tls	GET /v1/covers/nope	404	strict-transport-security	-
+tls	GET /v1/covers/nope	404	cache-control	-
+tls	GET /v1/covers/nope	404	x-frame-options	DENY
+tls	GET /v1/covers/nope	404	referrer-policy	no-referrer
+tls	GET /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/covers/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/covers/nope	404	vary	Accept-Encoding
+tls	HEAD /v1/covers/nope	404	content-security-policy	-
+tls	HEAD /v1/covers/nope	404	x-content-type-options	nosniff
+tls	HEAD /v1/covers/nope	404	strict-transport-security	-
+tls	HEAD /v1/covers/nope	404	cache-control	-
+tls	HEAD /v1/covers/nope	404	x-frame-options	DENY
+tls	HEAD /v1/covers/nope	404	referrer-policy	no-referrer
+tls	HEAD /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	HEAD /v1/covers/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	HEAD /v1/covers/nope	404	vary	Accept-Encoding
+tls	GET /v1/files/nope/content	404	content-security-policy	-
+tls	GET /v1/files/nope/content	404	x-content-type-options	nosniff
+tls	GET /v1/files/nope/content	404	strict-transport-security	-
+tls	GET /v1/files/nope/content	404	cache-control	-
+tls	GET /v1/files/nope/content	404	x-frame-options	DENY
+tls	GET /v1/files/nope/content	404	referrer-policy	no-referrer
+tls	GET /v1/files/nope/content	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/nope/content	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/nope/content	404	vary	Accept-Encoding
+tls	GET /v1/files/nope/license	404	content-security-policy	-
+tls	GET /v1/files/nope/license	404	x-content-type-options	nosniff
+tls	GET /v1/files/nope/license	404	strict-transport-security	-
+tls	GET /v1/files/nope/license	404	cache-control	-
+tls	GET /v1/files/nope/license	404	x-frame-options	DENY
+tls	GET /v1/files/nope/license	404	referrer-policy	no-referrer
+tls	GET /v1/files/nope/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/nope/license	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/nope/license	404	vary	Accept-Encoding
+tls	GET /opds/1.2	200	content-security-policy	-
+tls	GET /opds/1.2	200	x-content-type-options	nosniff
+tls	GET /opds/1.2	200	strict-transport-security	-
+tls	GET /opds/1.2	200	cache-control	-
+tls	GET /opds/1.2	200	x-frame-options	DENY
+tls	GET /opds/1.2	200	referrer-policy	no-referrer
+tls	GET /opds/1.2	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2	200	vary	Accept-Encoding
+tls	GET /opds/1.2/opensearch.xml	200	content-security-policy	-
+tls	GET /opds/1.2/opensearch.xml	200	x-content-type-options	nosniff
+tls	GET /opds/1.2/opensearch.xml	200	strict-transport-security	-
+tls	GET /opds/1.2/opensearch.xml	200	cache-control	-
+tls	GET /opds/1.2/opensearch.xml	200	x-frame-options	DENY
+tls	GET /opds/1.2/opensearch.xml	200	referrer-policy	no-referrer
+tls	GET /opds/1.2/opensearch.xml	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/opensearch.xml	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/opensearch.xml	200	vary	Accept-Encoding
+tls	GET /opds/1.2/publications	200	content-security-policy	-
+tls	GET /opds/1.2/publications	200	x-content-type-options	nosniff
+tls	GET /opds/1.2/publications	200	strict-transport-security	-
+tls	GET /opds/1.2/publications	200	cache-control	-
+tls	GET /opds/1.2/publications	200	x-frame-options	DENY
+tls	GET /opds/1.2/publications	200	referrer-policy	no-referrer
+tls	GET /opds/1.2/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/publications	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/publications	200	vary	Accept-Encoding
+tls	GET /opds/2.0	200	content-security-policy	-
+tls	GET /opds/2.0	200	x-content-type-options	nosniff
+tls	GET /opds/2.0	200	strict-transport-security	-
+tls	GET /opds/2.0	200	cache-control	-
+tls	GET /opds/2.0	200	x-frame-options	DENY
+tls	GET /opds/2.0	200	referrer-policy	no-referrer
+tls	GET /opds/2.0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/2.0	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/2.0	200	vary	Accept-Encoding
+tls	GET /opds/2.0/publications	200	content-security-policy	-
+tls	GET /opds/2.0/publications	200	x-content-type-options	nosniff
+tls	GET /opds/2.0/publications	200	strict-transport-security	-
+tls	GET /opds/2.0/publications	200	cache-control	-
+tls	GET /opds/2.0/publications	200	x-frame-options	DENY
+tls	GET /opds/2.0/publications	200	referrer-policy	no-referrer
+tls	GET /opds/2.0/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/2.0/publications	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/2.0/publications	200	vary	Accept-Encoding
+tls	GET /opds/1.2/editions/nope	404	content-security-policy	-
+tls	GET /opds/1.2/editions/nope	404	x-content-type-options	nosniff
+tls	GET /opds/1.2/editions/nope	404	strict-transport-security	-
+tls	GET /opds/1.2/editions/nope	404	cache-control	-
+tls	GET /opds/1.2/editions/nope	404	x-frame-options	DENY
+tls	GET /opds/1.2/editions/nope	404	referrer-policy	no-referrer
+tls	GET /opds/1.2/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/editions/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/editions/nope	404	vary	Accept-Encoding
+tls	GET /opds-pse/stream/nope/0	404	content-security-policy	-
+tls	GET /opds-pse/stream/nope/0	404	x-content-type-options	nosniff
+tls	GET /opds-pse/stream/nope/0	404	strict-transport-security	-
+tls	GET /opds-pse/stream/nope/0	404	cache-control	-
+tls	GET /opds-pse/stream/nope/0	404	x-frame-options	DENY
+tls	GET /opds-pse/stream/nope/0	404	referrer-policy	no-referrer
+tls	GET /opds-pse/stream/nope/0	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds-pse/stream/nope/0	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds-pse/stream/nope/0	404	vary	Accept-Encoding
+tls	GET /users/auth	503	content-security-policy	-
+tls	GET /users/auth	503	x-content-type-options	nosniff
+tls	GET /users/auth	503	strict-transport-security	-
+tls	GET /users/auth	503	cache-control	-
+tls	GET /users/auth	503	x-frame-options	DENY
+tls	GET /users/auth	503	referrer-policy	no-referrer
+tls	GET /users/auth	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /users/auth	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /users/auth	503	vary	Accept-Encoding
+tls	POST /users/create	503	content-security-policy	-
+tls	POST /users/create	503	x-content-type-options	nosniff
+tls	POST /users/create	503	strict-transport-security	-
+tls	POST /users/create	503	cache-control	-
+tls	POST /users/create	503	x-frame-options	DENY
+tls	POST /users/create	503	referrer-policy	no-referrer
+tls	POST /users/create	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	POST /users/create	503	alt-svc	h3=":18761"; ma=86400
+tls	POST /users/create	503	vary	Accept-Encoding
+tls	GET /syncs/progress/doc	503	content-security-policy	-
+tls	GET /syncs/progress/doc	503	x-content-type-options	nosniff
+tls	GET /syncs/progress/doc	503	strict-transport-security	-
+tls	GET /syncs/progress/doc	503	cache-control	-
+tls	GET /syncs/progress/doc	503	x-frame-options	DENY
+tls	GET /syncs/progress/doc	503	referrer-policy	no-referrer
+tls	GET /syncs/progress/doc	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /syncs/progress/doc	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /syncs/progress/doc	503	vary	Accept-Encoding
+tls	GET /v1/scans	200	content-security-policy	-
+tls	GET /v1/scans	200	x-content-type-options	nosniff
+tls	GET /v1/scans	200	strict-transport-security	-
+tls	GET /v1/scans	200	cache-control	-
+tls	GET /v1/scans	200	x-frame-options	DENY
+tls	GET /v1/scans	200	referrer-policy	no-referrer
+tls	GET /v1/scans	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/scans	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/scans	200	vary	Accept-Encoding
+tls	GET /v1/sync/progress/u/b	503	content-security-policy	-
+tls	GET /v1/sync/progress/u/b	503	x-content-type-options	nosniff
+tls	GET /v1/sync/progress/u/b	503	strict-transport-security	-
+tls	GET /v1/sync/progress/u/b	503	cache-control	-
+tls	GET /v1/sync/progress/u/b	503	x-frame-options	DENY
+tls	GET /v1/sync/progress/u/b	503	referrer-policy	no-referrer
+tls	GET /v1/sync/progress/u/b	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/sync/progress/u/b	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/sync/progress/u/b	503	vary	Accept-Encoding
+tls	GET /v1/works?noauth=1	401	content-security-policy	-
+tls	GET /v1/works?noauth=1	401	x-content-type-options	nosniff
+tls	GET /v1/works?noauth=1	401	strict-transport-security	-
+tls	GET /v1/works?noauth=1	401	cache-control	-
+tls	GET /v1/works?noauth=1	401	x-frame-options	DENY
+tls	GET /v1/works?noauth=1	401	referrer-policy	no-referrer
+tls	GET /v1/works?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works?noauth=1	401	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works?noauth=1	401	vary	Accept-Encoding
+tls	GET /v1/scans?noauth=1	401	content-security-policy	-
+tls	GET /v1/scans?noauth=1	401	x-content-type-options	nosniff
+tls	GET /v1/scans?noauth=1	401	strict-transport-security	-
+tls	GET /v1/scans?noauth=1	401	cache-control	-
+tls	GET /v1/scans?noauth=1	401	x-frame-options	DENY
+tls	GET /v1/scans?noauth=1	401	referrer-policy	no-referrer
+tls	GET /v1/scans?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/scans?noauth=1	401	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/scans?noauth=1	401	vary	Accept-Encoding
+tls	GET /no-such-route	404	content-security-policy	-
+tls	GET /no-such-route	404	x-content-type-options	nosniff
+tls	GET /no-such-route	404	strict-transport-security	-
+tls	GET /no-such-route	404	cache-control	-
+tls	GET /no-such-route	404	x-frame-options	DENY
+tls	GET /no-such-route	404	referrer-policy	no-referrer
+tls	GET /no-such-route	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /no-such-route	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /no-such-route	404	vary	Accept-Encoding
+tls	POST /healthz	404	content-security-policy	-
+tls	POST /healthz	404	x-content-type-options	nosniff
+tls	POST /healthz	404	strict-transport-security	-
+tls	POST /healthz	404	cache-control	-
+tls	POST /healthz	404	x-frame-options	DENY
+tls	POST /healthz	404	referrer-policy	no-referrer
+tls	POST /healthz	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	POST /healthz	404	alt-svc	h3=":18761"; ma=86400
+tls	POST /healthz	404	vary	Accept-Encoding

@@ -57,6 +57,8 @@ Important variables:
 | `HELIX_OPDS_USERNAME`, `HELIX_OPDS_PASSWORD` | Optional OPDS Basic authentication | Must be configured together |
 | `HELIX_TLS_CERT`, `HELIX_TLS_KEY` | Native TLS for HTTP/2 and optional HTTP/3 | Must be configured together |
 | `HELIX_HTTP3` | HTTP/3 when native TLS is configured | `true` |
+| `HELIX_HSTS_MAX_AGE` | HSTS lifetime in seconds over TLS (`0` = off) | `31536000` |
+| `HELIX_TRUST_PROXY_TLS` | Trust `X-Forwarded-Proto: https` from a reverse proxy you operate | `false` |
 | `HELIX_EXTERNAL_URL` | Absolute public base URL used in generated links | No trailing slash |
 | `HELIX_KOSYNC_REGISTRATION` | Allows KOReader account creation | `false`; disable again after provisioning accounts |
 | `HELIX_AI_MEMORY` | Enables pgvector-backed AI memory | Requires PostgreSQL |

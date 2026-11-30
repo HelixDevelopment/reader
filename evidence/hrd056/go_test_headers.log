@@ -1,0 +1,13 @@
+--- PASS: TestEveryRegisteredRouteIsClassified (0.06s)
+--- PASS: TestSecurityHeadersOnEveryRouteAndError (0.22s)
+--- PASS: TestHeadersKeepRevalidationAndRangesWorking (0.08s)
+--- PASS: TestHSTSOnlyWhereCorrect (0.22s)
+--- PASS: TestAltSvcStillAdvertisedWithHTTP3 (0.06s)
+--- PASS: TestRecoveredPanicAndUnclassifiedRouteFailClosed (0.05s)
+--- PASS: TestHeaderOracleKillsMutantsAndControlSurvives (2.45s)
+PASS
+ok  	github.com/helixreader/helix/server/internal/httpapi	3.140s
+--- PASS: TestEnvironmentValidation (0.00s)
+--- PASS: TestHSTSAndProxyTrustEnvironment (0.00s)
+PASS
+ok  	github.com/helixreader/helix/server/internal/config	0.006s
