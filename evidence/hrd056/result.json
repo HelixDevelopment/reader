@@ -1,0 +1,31 @@
+{
+ "item": "HRD-056",
+ "probe": "qa/headers/probe_headers.sh",
+ "requests_per_mode": {
+  "http": 27,
+  "tls": 27
+ },
+ "red": {
+  "content-security-policy": 0,
+  "strict-transport-security": 0,
+  "cache-control": 0,
+  "x-content-type-options": 55,
+  "x-frame-options": 55,
+  "referrer-policy": 55,
+  "permissions-policy": 55,
+  "alt-svc": 27
+ },
+ "green": {
+  "content-security-policy": 55,
+  "strict-transport-security": 27,
+  "cache-control": 55,
+  "x-content-type-options": 55,
+  "x-frame-options": 55,
+  "referrer-policy": 55,
+  "permissions-policy": 55,
+  "alt-svc": 27
+ },
+ "green_hsts_on_plain_http": 0,
+ "green_hsts_on_tls": 27,
+ "note": "rows are (mode,request); total rows per file = 9 headers x requests"
+}
