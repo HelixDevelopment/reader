@@ -1,0 +1,166 @@
+VERDICT: NO-GO
+HEAD: 3e94e1b40ddb7b108bb9e80896049b544df36f58
+
+Independent review, round 4 of at most 5 (§11.4.276, R_max 5), PR 45 (HRD-138), branch
+task/HRD-138-registry-pr43-followups, head 3e94e1b (one commit on 6e51d95; base main 52526ca, contained in the head).
+Reviewer: Opus 5.5 (claude-opus-5-5), §11.4.209 primary substrate. The dispatch path does not let me read or set the
+effort, so no effort level is claimed (§11.4.231(F.2)).
+Workspace: fresh clone ~/.cache/claude-tmp/rev-pr45d/repo at 3e94e1b (constitution submodule 7ac2926 from the local
+module store, read-only). Mutants ran in throw-away detached worktrees under rev-pr45d/mt-run1 and mt-run2, removed after
+each run; a gate-off worktree rev-pr45d/gateoff, removed. Scratch SQLite copies only (rev-pr45d/dbcmp, rev-pr45d/exp).
+The primary tree, the primary DB and the author's clone were not touched. Nothing was pushed or merged.
+Observed 2026-11-30T17:42Z: GitHub PR 45 head is still 6e51d95 (3e94e1b is not pushed); main is 52526ca.
+
+======================================================================
+SUMMARY
+======================================================================
+The engine is unchanged (scripts/workable_items.py byte-identical to 6e51d95, sha256 d8bd7f6e...). Its behaviour at
+this head is correct in all 62 of my probe scenarios and in every matrix cell. The round-3 surviving mutants N01, N03,
+N09, N11 are now standing mutants and are killed (verify_workable_items: 232/232 PASS). The matrix is not vacuous: with
+the gate disabled exactly the 260 refused cells fail and no accepted cell fails.
+
+One Important finding is open: I4. It is the same class as I1, I2 and I3 (fourth recurrence): a gate property is
+claimed complete, a member of the class is not tested, and reviewer mutants of that member pass the whole suite. The
+matrix is generated from a hand-written dimension list, and that list misses two things the code can tell apart:
+  (a) category overlap: link_offenders gives one link two keys at once when a duplicated id is ALSO unknown
+      (a missing id, or the empty id). Every duplicate cell uses an EXISTING item id (dup0/dupx/dups), so the
+      duplicate+unknown overlap never occurs. Mutants V01 and V02 survive.
+  (b) a shared offender that the target ALSO carries: claim 6 ("shared x {copy, trade}" impossible) is false; a
+      shared copy and a shared trade are both realisable. Mutant V08 (per-item tolerance replaced by the registry
+      maximum) survives.
+Two further impossibility claims are false (claims 1 and 10), and one is misleading (claim 2). Details below.
+
+Under §11.4.276(E)(2) this is a same-class recurrence with a non-minor member, so round 5 must again be structural,
+and round 5 is the last round of the budget: without a GO there, the item stops and goes to a recorded operator
+decision (§11.4.276(E)(3)).
+
+======================================================================
+FINDINGS
+======================================================================
+I4  Important | finding_layer: source-defect (§11.4.235(D): reviewer mutants of the proving guard survive, so the batch's
+    gate is not proven; §11.4.194(6)(d)) | class: "commit-gate property claimed, class member untested" (I1, I2, I3, I4)
+
+    Three of my eight new mutants survive the FULL unit file tests.test_workable_items (100 tests, OK, skipped=1 without
+    reportlab; the matrix test included), while each one flips a behaviour that is correct at the head:
+      V01 duplicate counted only for existing ids   link_offenders: `if copies > 1 and link in known_ids:`
+          head REFUSES, mutant ACCEPTS: [HRD-999] -> [HRD-999, HRD-999]; [999 x2] -> [999 x3];
+          [''] -> ['', '']; ['', ''] -> ['', '', '']                                         (4 probe flips)
+      V02 duplicate skips the empty id              link_offenders: `if copies > 1 and link:`
+          head REFUSES, mutant ACCEPTS: [''] -> ['', '']; ['', ''] -> ['', '', '']           (2 probe flips)
+      V08 own tolerance raised to the registry max  commit_write: before = {k: max(own, any item's count for k)}
+          head REFUSES, mutant ACCEPTS: A=[D,D], B=[D,D,D] (both dirty), import A -> [D,D,D]  (1 probe flip)
+    Head refusal messages (probe, head_probe.jsonl):
+      "HRD-001: composes_with gained duplicate 'HRD-999'"   and   "HRD-001: composes_with gained duplicate ''"
+      "HRD-001: composes_with gained duplicate 'HRD-004'"   (shared copy)
+    Why the matrix misses them (tests/test_workable_items.py 1105-1137):
+      - fresh/shared duplicate fixtures are dup0/dupx/dups = existing free items, so (duplicate, unknown-id) and
+        (duplicate, '') never occur. The self-link copy cell ([target] -> [target, target]) does cover the
+        self-link+duplicate overlap, so the overlap dimension is half covered.
+      - COMMIT_GATE_IMPOSSIBLE claim 7 ("copy x unknown: ... a second copy is a duplicate gain (category duplicate)")
+        is true as accounting, but the duplicate cell it defers to is never generated with an unknown id.
+      - claim 10 ("empty token x {duplicate, self-link}: the empty id is a member of unknown only") is FALSE for
+        duplicate: import-md parses "," as ['', ''] (scripts/workable_items.py:772), which carries (duplicate, '')
+        and (unknown, '') (probe "parse ','"). TRUE for self-link.
+      - claim 6 ("shared x {copy, trade}: the shared id is gained; a copy or a trade needs the target's own baseline
+        offender") is FALSE: the target can hold its own baseline offender AND share the key with another dirty item.
+        Probes "shared-copy" (refused at head) and "shared-trade" (A[997] B[998] A->[998], refused at head).
+    Required for GO (suggested structural form, not the only one): stop hand-listing dimensions. Generate the scope from
+    the offender KEY space: for a target and one companion, enumerate before/after composes lists over a small alphabet
+    {own id, existing id, second existing id, fresh unknown id, unknown id shared with the companion, ''} with
+    multiplicities 0..3, and compare commit_write's accept/refuse (and the gained keys in the message) with the
+    independent oracle already in the test file (oracle_offenders), bounded-exhaustively. Category overlaps and shared
+    copies/trades then exist by construction. Adopt V01, V02 and V08 as standing mutants; correct claims 6 and 10.
+
+m1  Minor | test-instrumentation | the matrix header and docs say composes_offenders covers "all items, every status
+    and location", but the cells vary only Task items in three states. Four insertion mutants that exempt one
+    status or type survive the full suite (each flips my sweep probes, which cover Bug/Feature/Task x Queued,
+    In progress, Ready for testing, In testing, Reopened, Operator-blocked, closed, Obsolete):
+      V04 exempt "In progress" (3 flips)   V05 exempt "Obsolete (→ Fixed.md)" (3)
+      V06 exempt "Fixed (→ Fixed.md)" (1)  V07 exempt type Feature (8)
+    The engine does not read status or type, so these are insertion mutants; a narrow invariance sweep over every
+    Type x Status (one refused gain + one accepted valid link each) kills all four. Can ride as a follow-up.
+
+m2  Minor | test-instrumentation | relation "link target created by the same write" is not a matrix dimension
+    (the new-item valid-link twin links to a pre-existing item). V03 (known ids frozen at the baseline: a link to an
+    item created by the same import is falsely refused, 3 probe flips) is KILLED, but only incidentally by
+    test_markdown_database_markdown_round_trip (ERROR), not by the matrix. Add the relation or a named test.
+
+m3  Minor | process-doc | two more COMMIT_GATE_IMPOSSIBLE claims are inaccurate (text repeated in
+    evidence/registry-pr3-r4/gate-scope-matrix.txt, the HRD-138 description and docs/workable-items.md):
+      claim 1 "new x {first, middle}: the write gives a new item the next id": true for add, false for import-md,
+        which keeps the Markdown's ids. A gap-filling import realises both positions; head refuses the gain and
+        accepts the twin (probes "new item sorting FIRST/MIDDLE (gap-filling import)").
+      claim 2 "new x closed-mismatched ... the gate's composes dimension cannot be isolated": the outcome cannot, but
+        the refusal carries the gate's own segment ("HRD-007: status/location mismatch; ...; HRD-007: composes_with
+        gained unknown 'HRD-999'"), so the M5 message assertion can observe it. Reword or add the cell.
+
+Impossibility claims, my verdict per entry (COMMIT_GATE_IMPOSSIBLE, 13 entries):
+   1 new x {first, middle}            FALSE (import-md, gap-filling import; m3)
+   2 new x closed-mismatched          MISLEADING (outcome not separable; gate segment observable; m3)
+   3 new x same                       TRUE
+   4 shared x self-link               TRUE
+   5 shared x sole                    TRUE (by definition)
+   6 shared x {copy, trade}           FALSE (I4)
+   7 copy x unknown                   TRUE as accounting; the deferred duplicate cell is never generated (I4)
+   8 trade x self-link                TRUE
+   9 {copy, trade} x {other, new}     TRUE (by definition)
+  10 empty token x {dup, self-link}   FALSE for duplicate, TRUE for self-link (I4)
+  11 add                              TRUE (add_item stores composes_with "[]", workable_items.py:976)
+  12 update                           TRUE (update_item refuses duplicate/self/malformed before the write and
+                                      require_item()s each id inside the transaction, 1243-1266)
+  13 shape                            TRUE (import parses with str.split, workable_items.py:772)
+
+Closed from round 3: I3's named mutants N01, N03, N09, N11 are standing and rejected (verify run below); the malformed
+'closed' fixture is replaced by a close_item closure with evidence and validate() == [] on the template; M5 (refusal
+must be the gate's own message naming target and gained key) holds in every refused cell.
+
+======================================================================
+CHECKS RUN (this session, at 3e94e1b, captured under ~/.cache/claude-tmp/rev-pr45d)
+======================================================================
+- Matrix derivation from code: same dimensions as the author except (a) category overlap and (b) shared-with-own,
+  above. Counts reproduced: 431 cells, 260 refused, 171 accepted twins, 108 scopes.
+- Non-vacuity: gate disabled (`if grown and False:`), matrix test: FAILED (failures=260); failed cells == the 260
+  refused-labelled cells; 0 accepted cells failed. out/gateoff.txt sha256 05e47fa5...
+- Unit, no reportlab: tests.test_workable_items + tests.test_helixqa_banks: Ran 128, OK (skipped=1), rc=0
+  (out/unit_noreportlab.txt sha256 4d95cb83...).
+- Unit, reportlab (PYTHONPATH=~/.cache/helix-docs-deps): tests.test_workable_items: Ran 100, OK, rc=0
+  (out/unit_reportlab.txt sha256 192870e9...).
+- tests.test_pr_deliver: Ran 55, OK, rc=0 (out/pr_deliver.txt sha256 95fc7e9b...).
+- scripts/verify_workable_items.py (reportlab on PYTHONPATH): 232 records, all PASS, rc=0 (out/verify.txt sha256
+  121dcaae...). It rewrote evidence/workable-items/results.json in my clone; restored with git checkout afterwards.
+- scripts/gates/run_local_gates.sh: 7/7 passed, rc=0, working tree clean after (out/gates.txt sha256 286443c3...).
+- validate (scratch copy of the head DB): PASS, 138 items, integrity_hash 425e5aa8...; diff: PASS, differences [].
+- Re-export (scratch): all 8 md/html files byte-identical to docs/; the 4 PDFs have identical pdftotext output;
+  outbox differs only in generated_at.
+- DB change parent->head: schema identical; items: only HRD-138 changed; item_history +1 row (295, HRD-138,
+  Updated), none removed; meta integrity_hash/item_hashes/last_sync_timestamp; item_hashes differ only for HRD-138.
+- evidence/registry-pr3-r4/SHA256SUMS: 15/15 OK. evidence/reviews/HRD-138-6e51d959.txt committed and byte-identical
+  to rev-pr45c/review.txt (sha256 cd204c47...).
+- Commit trailers: exactly one "Roadmap-Item: HRD-138", directly above "Co-Authored-By: Claude Sonnet 5.5".
+- PR body draft (registry-pr2/b4.md): every cited path resolves in the head tree with the cited sha256; Review record
+  is PENDING (correct before this verdict).
+- Reviewer probes: work/probe_r4.py (62 scenarios) against the head engine: 62/62 as expected.
+- Reviewer mutants V01-V08 + unmutated control, full unit file + probes, two independent runs:
+  run1 and run2 results byte-identical (mutants_r4_run1.jsonl == run2.jsonl, .txt == .txt, every per-mutant probe
+  file identical); each mutant ran in its own fresh detached worktree, all removed (worktree list: repo only).
+
+  mutant                                              suite            probe flips
+  control-unmutated                                   OK (100)         0
+  V01 duplicate counted only for existing ids         SURVIVES         4
+  V02 duplicate skips the empty id                    SURVIVES         2
+  V03 known ids frozen at the baseline                KILLED (round-trip test, not the matrix)  3
+  V04 In progress items exempt                        SURVIVES         3
+  V05 Obsolete items exempt                           SURVIVES         3
+  V06 closed Bugs exempt                              SURVIVES         1
+  V07 Feature items exempt                            SURVIVES         8
+  V08 own tolerance raised to registry max            SURVIVES         1
+
+Artefact hashes (sha256): work/probe_r4.py 5b554622...; work/mutants_r4.py 2bcd0fe9...; work/head_probe.jsonl
+778a29a0...; work/mutants_r4_run1.jsonl ac9b11ca...; work/mutants_r4_run2.jsonl ac9b11ca... (identical).
+
+NOT RUN / UNCONFIRMED:
+- The author's own 18-mutant harness (tools/gate_mutants.py) was not re-run; I relied on verify_workable_items (which
+  runs the standing mutants) and on my own mutants. UNCONFIRMED: the author's byte-identity of gate-mutants-run1/run2
+  beyond the SHA256SUMS check.
+- No live remote write, push, merge or PR edit. The external tracker leg was not exercised.
+- Effort level of this review: UNKNOWN (not readable on this path).

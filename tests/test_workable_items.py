@@ -68,8 +68,9 @@ def new_item_args(**overrides) -> argparse.Namespace:
 #              same (category, id) offender in the baseline)
 #   kind       refused: gain a new offender id, gain another copy, trade one offender id for another;
 #              accepted twins: improve, reorder, a valid link (and, for a new item, no links at all)
-# Every cell is generated from these lists; structurally impossible combinations are skipped with the reason
-# below and listed in COMMIT_GATE_IMPOSSIBLE.
+# Every cell is generated from these lists; the combinations this import matrix leaves out are listed in
+# COMMIT_GATE_IMPOSSIBLE, each marked impossible or NOT impossible with the test that covers it. This matrix varies
+# the item state over Task items only; every Type x Status is in the key space below (GATE_KEY_ALPHABET).
 GATE_POSITIONS = {  # position -> (target index, companion indexes); index 5 is always validly closed and free
     "sole": (2, ()), "sole-repaired": (2, (4,)), "first": (1, (3,)), "middle": (2, (0, 4)), "last": (3, (0, 1)),
 }
@@ -78,17 +79,29 @@ GATE_STATES = ("open", "closed-valid", "closed-mismatched")
 GATE_CATEGORIES = ("unknown", "duplicate", "self-link")
 GATE_REFUSED_KINDS = ("gain", "copy", "trade")
 COMMIT_GATE_IMPOSSIBLE = (
-    "new x {first, middle}: the write gives a new item the next id, which sorts after every existing item",
-    "new x closed-mismatched: the new item's own closure error is a new validator error, so the write is refused "
-    "by the closure rule whatever its links are (the gate's composes dimension cannot be isolated)",
-    "new x same: a new item has no baseline offenders",
-    "shared x self-link: a self-link's id is the item's own id, so no other item can carry the same offender",
-    "shared x sole: no other dirty item exists to carry the id",
-    "shared x {copy, trade}: the shared id is gained; a copy or a trade needs the target's own baseline offender",
-    "copy x unknown: an unknown id has one copy; a second copy is a duplicate gain (category duplicate)",
-    "trade x self-link: an item has one own id",
-    "{copy, trade} x {other, new}: the target has no baseline offender to copy or trade",
-    "empty token x {duplicate, self-link}: the empty id is a member of unknown only",
+    # Round 5 (review I4, m3): claims 1, 6 and 10 of round 4 were false and claim 2 was misleading. Each entry now
+    # says whether the combination is impossible, or only absent from THIS import matrix and where it is covered.
+    "new x {first, middle}: NOT impossible. This matrix's template has contiguous ids, so an item the import creates "
+    "here takes the next id and sorts last; import-md keeps the Markdown's ids, so an import that fills an allocation "
+    "gap creates an item that sorts first or in the middle. Covered by the key space (space N, layouts gap-first and "
+    "gap-middle) and by test_import_md_gap_fill_same_write_links_and_mismatched_created_item",
+    "new x closed-mismatched: not in this matrix. The created item's closure error is a new validator error, so the "
+    "write is refused whatever its links are and the outcome does not isolate the gate; the refusal still carries the "
+    "gate's own segment for the gained keys, which is observable. Covered by the key space (space S-N, exact message) "
+    "and by test_import_md_gap_fill_same_write_links_and_mismatched_created_item",
+    "new x same: impossible, a created item has no baseline offenders",
+    "shared x self-link: impossible, a self-link's id is the item's own id, so no other item has the same offender",
+    "shared x sole: impossible by definition, no other dirty item exists to carry the id",
+    "shared x {copy, trade}: NOT impossible. The target can hold its own baseline offender while another item carries "
+    "the same key (a shared copy: T [D, D], C [D, D, D], T writes [D, D, D]; a shared trade: T [997], C [998], T writes "
+    "[998]). Not in this matrix; covered by the key space (K1 copies, K2 trades, S-V tolerance)",
+    "copy x unknown: an unknown id has one unknown key; its second copy is a duplicate gain. The duplicate cells with "
+    "an unknown, empty or created id are in the key space (K1 classes missing, missing-shared, empty, created)",
+    "trade x self-link: impossible, an item has one own id",
+    "{copy, trade} x {other, new}: impossible by definition, the target has no baseline offender to copy or trade",
+    "empty token x duplicate: NOT impossible, import-md parses ',' as ['', ''], a duplicated empty id (duplicate '' "
+    "and unknown ''). Covered by the key space (K1 class empty). empty token x self-link: impossible, an item's own id "
+    "is never empty",
     "add: stores an empty composes_with, so it cannot gain an offender (it can only resolve a dangling link: "
     "test_writes_that_improve_a_dirty_composes_with_are_accepted)",
     "update: checks the edited list itself and rejects unknown, duplicate and self ids before the gate "
@@ -140,6 +153,199 @@ def oracle_offenders(atm: str, links: list[str], known: set[str]) -> dict[tuple[
         if link not in known:
             out[("unknown", link)] = 1
     return out
+
+
+# --- the commit gate's KEY SPACE (HRD-138, PR 45 review round 5, structural) --------------------------------------
+#
+# Rounds 1 to 4 enumerated hand-written dimension lists, and every round left out a member the code tells apart (the
+# findings I1, I2, I3, I4). This section stops listing dimensions by hand: the cells are generated from the SPACE OF
+# OFFENDER KEYS. An offender key is (category, id); the keys a composes_with list has are a function of how many times
+# each id occurs and of what the id is relative to the item and the registry. So the space is built over ids and
+# multiplicities, and category overlaps, shared copies and shared trades occur by construction.
+#   alphabet  the ids a list can hold, seen from the target item T (GATE_KEY_ALPHABET):
+#             own        T's own id
+#             existing   the id of an existing item E1 (E1's Type x Status is a dimension: S-link)
+#             existing2  the id of a second existing item E2
+#             missing    an id no item has, which the companion item C never carries
+#             missing-shared  an id no item has, which C may carry too
+#             empty      the empty id
+#             created    an id no item has in the baseline, created by the same write (m2)
+#   counts    every id 0..3 times (GATE_KEY_COUNTS) in T's baseline list and in T's written list, and in C's
+#   items     T existing (sorting before or after C) or created by the write: next id (sorts last) or an id that
+#             fills an allocation gap (sorts first or in the middle; import-md keeps the Markdown's ids, claim 1);
+#             every Type x Status of T, of C and of the link target E1 (m1), mismatched closures included
+# The gate decision of each cell is compared with an oracle built from the offender definition (oracle_offenders,
+# independent of the engine's link_offenders) and the per-item, per-key growth rule, and the refusal message must be
+# exactly the gate's message for exactly the gained keys. The cell runs the engine's own gate seam on a copy of the
+# registry: write_baseline, the write's row changes inside the same transaction, commit_write (what every writer
+# runs); the writer wiring of import-md is proven by the import matrix above and by the named import tests.
+# The full product of all dimensions is intractable (see GATE_KEY_SPACE_SIZE), so it is split into spaces that are
+# each EXHAUSTIVE over their own dimensions, plus one pairwise (2-wise) covering array over the full space:
+#   K1   one id, T and C both varying: 6 classes x tb x ta x cb x ca x 2 positions (missing: C carries nothing)
+#   K2   two distinct ids of the 7-id alphabet, T only: 21 pairs x tb x ta for each id; C carries missing-shared once
+#   N    T created by the write: 3 layouts (next, gap-first, gap-middle) x 6 classes x ta x cb x ca
+#   S-T  every Type x Status of T x 5 classes x tb x ta
+#   S-C  every Type x Status of C x 5 classes x cb x ca (T unchanged)
+#   S-V  every Type x Status of C x 4 shared classes x a gain of T up to C's count or beyond (V08's tolerance)
+#   S-L  every Type x Status of the link target E1 x tb x ta of the existing id
+#   S-N  every Type x Status of a created T x 5 classes x ta (a mismatched closure is also refused by the closure
+#        rule; the refusal still carries the gate's own segment for the gained keys: claim 2)
+#   K3   2-wise covering array over all 33 dimensions at once (all 7 ids x tb, ta; 6 C ids x cb, ca; the three
+#        Type x Status pairs; position), so that every pair of values of any two dimensions occurs in some cell
+GATE_KEY_ALPHABET = ("own", "existing", "existing2", "missing", "missing-shared", "empty", "created")
+GATE_KEY_COUNTS = (0, 1, 2, 3)
+GATE_KEY_TYPES = ("Bug", "Feature", "Task")
+GATE_KEY_STATUSES = ("Queued", "In progress", "Ready for testing", "In testing", "Reopened", "Operator-blocked",
+                     "Fixed (→ Fixed.md)", "Implemented (→ Fixed.md)", "Completed (→ Fixed.md)", "Obsolete (→ Fixed.md)")
+GATE_KEY_STATES = tuple((t, s) for t in GATE_KEY_TYPES for s in GATE_KEY_STATUSES)
+GATE_KEY_COMPANION = ("own", "existing", "existing2", "missing-shared", "empty", "created")  # ids C may carry
+GATE_KEY_LAYOUTS = {"next": (1, 2, 3, 4), "gap-first": (2, 3, 4, 5), "gap-middle": (1, 2, 4, 5)}
+GATE_KEY_DEFAULT = ("Task", "Queued")
+GATE_KEY_SPACE_SIZE = (4 ** 14) * (4 ** 12) * (len(GATE_KEY_STATES) ** 3) * 2  # K3's full product
+
+
+def gate_key_vector(**counts):
+    return tuple(counts.get(cls.replace("-", "_"), 0) for cls in GATE_KEY_ALPHABET)
+
+
+def gate_key_cell(space, tb=(0,) * 7, ta=(0,) * 7, cb=(0,) * 7, ca=(0,) * 7, layout="next", new=False,
+                  position="first", t=GATE_KEY_DEFAULT, c=GATE_KEY_DEFAULT, e=GATE_KEY_DEFAULT):
+    created = GATE_KEY_ALPHABET.index("created")
+    cell = dict(space=space, tb=tuple(tb), ta=tuple(ta), cb=tuple(cb), ca=tuple(ca), layout=layout, new=new,
+                position=position, t=t, c=c, e=e, create=any(v[created] for v in (tb, ta, cb, ca)))
+    digits = lambda v: "".join(map(str, v))
+    cell["label"] = (f"{space}|{layout}|{'new' if new else position}|T={t[0]}/{t[1][:9]}|C={c[0]}/{c[1][:9]}|"
+                     f"E1={e[0]}/{e[1][:9]}|tb={digits(tb)}|ta={digits(ta)}|cb={digits(cb)}|ca={digits(ca)}")
+    return cell
+
+
+def gate_key_one(cls, n):
+    return gate_key_vector(**{cls.replace("-", "_"): n})
+
+
+def gate_key_space_k1():
+    cells = []
+    for position in ("first", "last"):
+        for cls in ("own", "existing", "missing", "missing-shared", "empty", "created"):
+            ccounts = (0,) if cls == "missing" else GATE_KEY_COUNTS
+            for tb in GATE_KEY_COUNTS:
+                for cb in ccounts:
+                    for ta in GATE_KEY_COUNTS:
+                        for ca in ccounts:
+                            cells.append(gate_key_cell("K1", gate_key_one(cls, tb), gate_key_one(cls, ta),
+                                                       gate_key_one(cls, cb), gate_key_one(cls, ca), position=position))
+    return cells
+
+
+def gate_key_space_k2():
+    cells, shared = [], gate_key_one("missing-shared", 1)
+    for i, first in enumerate(GATE_KEY_ALPHABET):
+        for second in GATE_KEY_ALPHABET[i + 1:]:
+            for b1 in GATE_KEY_COUNTS:
+                for b2 in GATE_KEY_COUNTS:
+                    for a1 in GATE_KEY_COUNTS:
+                        for a2 in GATE_KEY_COUNTS:
+                            tb = tuple(x + y for x, y in zip(gate_key_one(first, b1), gate_key_one(second, b2)))
+                            ta = tuple(x + y for x, y in zip(gate_key_one(first, a1), gate_key_one(second, a2)))
+                            cells.append(gate_key_cell("K2", tb, ta, shared, shared))
+    return cells
+
+
+def gate_key_space_n():
+    cells = []
+    for layout in GATE_KEY_LAYOUTS:
+        for cls in ("own", "existing", "missing", "missing-shared", "empty", "created"):
+            ccounts = (0,) if cls == "missing" else GATE_KEY_COUNTS
+            for cb in ccounts:
+                for ta in GATE_KEY_COUNTS:
+                    for ca in ccounts:
+                        cells.append(gate_key_cell("N", ta=gate_key_one(cls, ta), cb=gate_key_one(cls, cb),
+                                                   ca=gate_key_one(cls, ca), layout=layout, new=True))
+    return cells
+
+
+def gate_key_space_s():
+    cells = []
+    for state in GATE_KEY_STATES:
+        for cls in ("own", "existing", "missing", "empty", "created"):
+            for tb in GATE_KEY_COUNTS:
+                for ta in GATE_KEY_COUNTS:
+                    cells.append(gate_key_cell("S-T", gate_key_one(cls, tb), gate_key_one(cls, ta), t=state))
+            for ta in GATE_KEY_COUNTS:
+                cells.append(gate_key_cell("S-N", ta=gate_key_one(cls, ta), new=True, t=state))
+        for cls in ("own", "existing", "missing-shared", "empty", "created"):
+            for cb in GATE_KEY_COUNTS:
+                for ca in GATE_KEY_COUNTS:
+                    cells.append(gate_key_cell("S-C", cb=gate_key_one(cls, cb), ca=gate_key_one(cls, ca), c=state))
+        for cls in ("existing", "missing-shared", "empty", "created"):
+            for tb in (0, 1, 2):
+                for cb in sorted({tb + 1, 3}):
+                    cells.append(gate_key_cell("S-V", gate_key_one(cls, tb), gate_key_one(cls, tb + 1),
+                                               gate_key_one(cls, cb), gate_key_one(cls, cb), c=state))
+        for tb in GATE_KEY_COUNTS:
+            for ta in GATE_KEY_COUNTS:
+                cells.append(gate_key_cell("S-L", gate_key_one("existing", tb), gate_key_one("existing", ta), e=state))
+    return cells
+
+
+def gate_key_pairwise(levels):
+    """Deterministic greedy 2-wise covering array: every pair of values of every two factors occurs in some row."""
+    n = len(levels)
+    uncovered = {(i, a, j, b) for i in range(n) for j in range(i + 1, n) for a in range(levels[i]) for b in range(levels[j])}
+    rows = []
+    while uncovered:
+        i, a, j, b = min(uncovered)
+        row = [None] * n
+        row[i], row[j] = a, b
+        for f in range(n):
+            if row[f] is not None:
+                continue
+            score = lambda v: sum(((g, row[g], f, v) if g < f else (f, v, g, row[g])) in uncovered
+                                  for g in range(n) if row[g] is not None)
+            row[f] = max(range(levels[f]), key=lambda v: (score(v), -v))
+        uncovered -= {(x, row[x], y, row[y]) for x in range(n) for y in range(x + 1, n)}
+        rows.append(tuple(row))
+    return rows
+
+
+def gate_key_space_k3():
+    levels = [4] * 14 + [4] * 12 + [len(GATE_KEY_TYPES), len(GATE_KEY_STATUSES)] * 3 + [2]
+    cells = []
+    for row in gate_key_pairwise(levels):
+        tb, ta = row[0:7], row[7:14]
+        cb = [0] * 7
+        ca = [0] * 7
+        for k, cls in enumerate(GATE_KEY_COMPANION):
+            cb[GATE_KEY_ALPHABET.index(cls)] = row[14 + k]
+            ca[GATE_KEY_ALPHABET.index(cls)] = row[20 + k]
+        state = lambda k: (GATE_KEY_TYPES[row[26 + 2 * k]], GATE_KEY_STATUSES[row[27 + 2 * k]])
+        cells.append(gate_key_cell("K3", tb, ta, tuple(cb), tuple(ca), position=("first", "last")[row[32]],
+                                   t=state(0), c=state(1), e=state(2)))
+    return cells, levels
+
+
+def gate_key_list(counts, ids, interleave):
+    """A composes_with list from per-id counts: grouped in the baseline, interleaved (round robin) in the write, so
+    that copies of an id are not adjacent when the list holds two or more ids."""
+    pairs = [(ids[cls], n) for cls, n in zip(GATE_KEY_ALPHABET, counts) if n]
+    if not interleave:
+        return [link for link, n in pairs for _ in range(n)]
+    return [link for r in range(max([n for _, n in pairs] or [0])) for link, n in pairs if n > r]
+
+
+def gate_key_expected(lists_before, lists_after, known_before, known_after, nongate):
+    """The refusal message the gate must give, or None: per item and per offender key, more copies after the write than
+    in the item's baseline is a gain (an item created by the write has an empty baseline); the gained keys are named
+    per item in id order; non-gate errors the write introduces come first."""
+    worse = []
+    for atm in sorted(lists_after):
+        before = oracle_offenders(atm, lists_before[atm], known_before) if atm in lists_before else {}
+        after = oracle_offenders(atm, lists_after[atm], known_after)
+        gained = sorted(f"{kind} {link!r}" for (kind, link), n in after.items() if n > before.get((kind, link), 0))
+        if gained:
+            worse.append(f"{atm}: composes_with gained " + ", ".join(gained))
+    introduced = list(nongate) + worse
+    return "refused; the change would leave the registry invalid: " + "; ".join(introduced[:5]) if introduced else None
 
 
 class WorkableItemsTest(unittest.TestCase):
@@ -1068,7 +1274,7 @@ class WorkableItemsTest(unittest.TestCase):
         self.db, self.docs = db, root / "docs"
         return list(ids)
 
-    def import_edits(self, edits, clones=None):
+    def import_edits(self, edits, clones=None, rewrite=None):
         """Export, rewrite the composes line of the named items (and append clones of an item under new ids, in the
         file that holds the source), import. An empty list is written as 'None recorded'."""
         wi.export(self.db, self.docs, include_pdf=False)
@@ -1091,7 +1297,7 @@ class WorkableItemsTest(unittest.TestCase):
                 section = section.replace(f"## [{source}]", f"## [{new_id}]", 1)
                 section = re.sub(r"\*\*Composes with:\*\* [^\n]*", lambda _m: composes(links), section, count=1)
                 body = body.rstrip("\n") + "\n\n" + section + "\n"
-            path.write_text(body)
+            path.write_text(rewrite(body) if rewrite else body)
         return wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="gate matrix")
 
     def run_gate_cell(self, cell):
@@ -1213,6 +1419,259 @@ class WorkableItemsTest(unittest.TestCase):
         for cell in cells:
             with self.subTest(cell=cell["label"]):
                 self.run_gate_cell(cell)
+
+    def test_import_md_gap_fill_same_write_links_and_mismatched_created_item(self):
+        """Writer wiring of three corrected round-4 claims, through import-md (round 5): import-md keeps the Markdown's
+        ids, so an import that fills an allocation gap creates an item that sorts first or in the middle (claim 1); a
+        link to an item the same import creates is a valid link, and its duplicate is a duplicate only (m2); a created
+        item with a mismatched closure is refused by the closure rule and the refusal still names the gate's gained
+        key (claim 2)."""
+        prefix = "refused; the change would leave the registry invalid: "
+        for hole in (0, 2):  # KEY-001: the created item sorts first; KEY-003: it sorts in the middle
+            ids = self.gate_registry(f"gap-{hole}")
+            gap, source = ids[hole], ids[3]
+            self.db.execute("DELETE FROM item_history WHERE atm_id=?", (gap,))
+            self.db.execute("DELETE FROM items WHERE atm_id=?", (gap,))
+            self.refresh_hash()
+            self.assertEqual(wi.validate(self.db), [f"{KEY} allocation contains gaps: missing {gap}"])
+            with self.assertRaises(ValueError) as caught:
+                self.import_edits({}, {gap: (source, [f"{KEY}-997"])})
+            self.assertEqual(str(caught.exception), prefix + f"{gap}: composes_with gained unknown '{KEY}-997'")
+            self.assertNotIn(gap, [i["atm_id"] for i in wi.items(self.db)])
+            self.import_edits({}, {gap: (source, [ids[4]])})
+            self.assertEqual([i["atm_id"] for i in wi.items(self.db)].index(gap), hole)
+            self.assertEqual(wi.require_item(self.db, gap)["composes_with"], [ids[4]])
+            self.assertEqual(wi.validate(self.db), [])
+        ids = self.gate_registry("same-write")
+        created = f"{KEY}-{len(ids) + 1:03d}"
+        self.import_edits({ids[0]: [created]}, {created: (ids[1], [])})
+        self.assertEqual(wi.require_item(self.db, ids[0])["composes_with"], [created])
+        self.assertEqual(wi.validate(self.db), [])
+        second = f"{KEY}-{len(ids) + 2:03d}"
+        with self.assertRaises(ValueError) as caught:
+            self.import_edits({ids[1]: [second, second]}, {second: (ids[2], [])})
+        self.assertEqual(str(caught.exception), prefix + f"{ids[1]}: composes_with gained duplicate '{second}'")
+        ids = self.gate_registry("mismatched-created")
+        created = f"{KEY}-{len(ids) + 1:03d}"
+        retype = lambda body: re.sub(rf"(## \[{created}\][\s\S]*?\*\*Type:\*\* )Task", r"\g<1>Bug", body)
+        with self.assertRaises(ValueError) as caught:
+            self.import_edits({}, {created: (ids[5], [f"{KEY}-997"])}, rewrite=retype)
+        self.assertEqual(str(caught.exception), prefix + f"{created}: closure vocabulary does not match type; "
+                         f"{created}: composes_with gained unknown '{KEY}-997'")
+        self.assertNotIn(created, [i["atm_id"] for i in wi.items(self.db)])
+
+    # --- the commit gate's key space (HRD-138, PR 45 review round 5; see GATE_KEY_ALPHABET) -----------------------
+
+    def gate_key_templates(self):
+        """One registry per layout (four open Tasks with ids GATE_KEY_LAYOUTS[layout]; the gap layouts allocate five
+        ids and drop one through a raw edit, so their baseline carries the allocation-gap error)."""
+        if getattr(self, "_gate_key_templates", None) is None:
+            self._gate_key_templates = {}
+            short = dict(title="Gate key", description="A short registry item description for gate cells.",
+                         scope="gate", reproduction="gate", acceptance="gate", anchor="gate")
+            for layout, numbers in GATE_KEY_LAYOUTS.items():
+                root = self.root / f"gate-key-{layout}"
+                (root / "docs").mkdir(parents=True)
+                db = wi.connect(root / "workable_items.db")
+                self.addCleanup(db.close)
+                self.db, self.docs = db, root / "docs"
+                for _ in range(max(numbers)):
+                    self.add(**short)
+                for hole in sorted(set(range(1, max(numbers) + 1)) - set(numbers)):
+                    db.execute("DELETE FROM item_history WHERE atm_id=?", (wi.item_id(hole),))
+                    db.execute("DELETE FROM items WHERE atm_id=?", (wi.item_id(hole),))
+                self.refresh_hash()
+                self.assertEqual(sorted(i["atm_id"] for i in wi.items(db)), [wi.item_id(n) for n in numbers])
+                self._gate_key_templates[layout] = db
+        return self._gate_key_templates
+
+    @staticmethod
+    def gate_key_copy(source):
+        copy = sqlite3.connect(":memory:", isolation_level=None)
+        copy.row_factory = sqlite3.Row
+        source.backup(copy)
+        copy.execute("PRAGMA foreign_keys=ON")
+        return copy
+
+    @staticmethod
+    def gate_key_roles(cell):
+        existing = GATE_KEY_LAYOUTS[cell["layout"]]
+        if cell["new"]:
+            t = {"next": 5, "gap-first": 1, "gap-middle": 3}[cell["layout"]]
+            e1, c, e2, x = existing[0], existing[1], existing[2], 6
+        else:
+            t, e1, c, e2 = (1, 2, 3, 4) if cell["position"] == "first" else (3, 2, 1, 4)
+            x = 5
+        return dict(T=wi.item_id(t), C=wi.item_id(c), E1=wi.item_id(e1), E2=wi.item_id(e2), X=wi.item_id(x))
+
+    @staticmethod
+    def gate_key_set_state(db, atm, state):
+        """Give an item a Type x Status with the records that status needs (closure evidence, reopen details and
+        history, operator-block details), so that the only baseline errors are the mismatched closures."""
+        kind, status = state
+        db.execute("UPDATE items SET type=?, status=?, current_location=?, evidence_path=?, reopens_count=? WHERE atm_id=?",
+                   (kind, status, "Issues" if status in wi.ACTIVE else "Fixed",
+                    "evidence/campaign-2026-11-20/core" if status in wi.TERMINAL else "", int(status == "Reopened"), atm))
+        if status == "Reopened":
+            db.execute("INSERT INTO reopen_details(atm_id,actor,on_date,reason,evidence_path) VALUES(?,?,?,?,?)",
+                       (atm, "AI", "2026-11-30", "test-failed", "evidence/campaign-2026-11-20/core"))
+            db.execute("INSERT INTO item_history(atm_id,event_type,actor,on_date,reason,evidence_path) VALUES(?,?,?,?,?,?)",
+                       (atm, "Reopened", "AI", "2026-11-30", "gate key fixture", "evidence/campaign-2026-11-20/core"))
+        if status == "Operator-blocked":
+            db.execute("INSERT INTO operator_block_details(atm_id,what,why_exhausted_alternatives,unblock_condition,who) VALUES(?,?,?,?,?)",
+                       (atm, "gate", "Attempted: gate key fixture", "gate", "Operator"))
+
+    @staticmethod
+    def gate_key_mismatched(state):
+        return state[1] in wi.TERMINAL and state[1] != "Obsolete (→ Fixed.md)" and state[1] != wi.CLOSED[state[0]]
+
+    def gate_key_ids(self, roles):
+        return {"own": roles["T"], "existing": roles["E1"], "existing2": roles["E2"], "missing": f"{KEY}-997",
+                "missing-shared": f"{KEY}-998", "empty": "", "created": roles["X"]}
+
+    def run_gate_key_cells(self, cells):
+        """Run every cell; return {space: [cells, refused, accepted]}. Cells sharing a baseline reuse it (built and
+        validated once; the generators emit them consecutively); each cell writes on its own copy. Every cell runs
+        even after a disagreement, and the test then fails with the number of disagreeing cells and the first ones,
+        so that a mutant's reach is countable."""
+        self._gate_key_cache = (None, None, None)
+        counts, disagree = {}, []
+        try:
+            for cell in cells:
+                try:
+                    expected = self.run_gate_key_cell(cell)
+                except AssertionError as error:
+                    disagree.append(f'{cell["label"]}: {str(error)[:300]}')
+                    continue
+                tally = counts.setdefault(cell["space"], [0, 0, 0])
+                tally[0] += 1
+                tally[1 if expected else 2] += 1
+        finally:
+            if self._gate_key_cache[1] is not None:
+                self._gate_key_cache[1].close()
+        self.assertEqual(disagree[:10], [], f"{len(disagree)} of {len(cells)} cells disagree with the oracle")
+        return counts
+
+    def gate_key_baseline(self, cell, roles, ids):
+        """The baseline registry of a cell (cached per baseline key), checked to realise its scope: the dirty set is
+        the oracle's, the other errors are exactly the mismatched closures and the gap layouts' allocation gap."""
+        key = (cell["layout"], cell["new"], cell["position"], cell["t"], cell["c"], cell["e"], cell["tb"], cell["cb"])
+        if self._gate_key_cache[0] == key:
+            return self._gate_key_cache[1], self._gate_key_cache[2]
+        if self._gate_key_cache[1] is not None:
+            self._gate_key_cache[1].close()
+        self._gate_key_cache = (None, None, None)
+        label = cell["label"]
+        db = self.gate_key_copy(self.gate_key_templates()[cell["layout"]])
+        if not cell["new"]:
+            self.gate_key_set_state(db, roles["T"], cell["t"])
+        self.gate_key_set_state(db, roles["C"], cell["c"])
+        self.gate_key_set_state(db, roles["E1"], cell["e"])
+        lists = {wi.item_id(n): [] for n in GATE_KEY_LAYOUTS[cell["layout"]]}
+        self.assertFalse(cell["new"] and any(cell["tb"]), (label, "a created item has no baseline list"))
+        if not cell["new"]:
+            lists[roles["T"]] = gate_key_list(cell["tb"], ids, False)
+        lists[roles["C"]] = gate_key_list(cell["cb"], ids, False)
+        for atm, links in lists.items():
+            db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(links), atm))
+        wi.update_meta(db, "gate-key-fixture")
+        known = set(lists)
+        errors = wi.validate(db)
+        dirty = sorted(atm for atm, links in lists.items() if oracle_offenders(atm, links, known))
+        self.assertEqual(sorted(e.split(":")[0] for e in errors if ": composes_with must list" in e), dirty, (label, errors))
+        other = {f"{atm}: closure vocabulary does not match type"
+                 for atm, state in ((roles["T"], cell["t"]), (roles["C"], cell["c"]), (roles["E1"], cell["e"]))
+                 if self.gate_key_mismatched(state) and not (atm == roles["T"] and cell["new"])}
+        if cell["layout"] != "next":
+            holes = sorted(set(range(1, 6)) - set(GATE_KEY_LAYOUTS[cell["layout"]]))
+            other.add(f"{KEY} allocation contains gaps: missing " + ", ".join(wi.item_id(n) for n in holes))
+        self.assertEqual({e for e in errors if ": composes_with must list" not in e}, other, label)
+        self._gate_key_cache = (key, db, (lists, known))
+        return db, (lists, known)
+
+    def run_gate_key_cell(self, cell):
+        """One cell: the write's row changes inside the writer's transaction, between the gate's two steps
+        (write_baseline, commit_write); the outcome must be exactly the oracle's, and the registry must hold the write
+        (accepted) or the baseline (refused). Returns the expected refusal message (None: accepted)."""
+        label = cell["label"]
+        roles = self.gate_key_roles(cell)
+        ids = self.gate_key_ids(roles)
+        before_db, (lists_before, known_before) = self.gate_key_baseline(cell, roles, ids)
+        created = ([roles["T"]] if cell["new"] else []) + ([roles["X"]] if cell["create"] else [])
+        lists_after = dict(lists_before)
+        lists_after.update({atm: [] for atm in created})
+        lists_after[roles["T"]] = gate_key_list(cell["ta"], ids, True)
+        lists_after[roles["C"]] = gate_key_list(cell["ca"], ids, True)
+        nongate = [f'{roles["T"]}: closure vocabulary does not match type'] if cell["new"] and self.gate_key_mismatched(cell["t"]) else []
+        expected = gate_key_expected(lists_before, lists_after, known_before, known_before | set(created), nongate)
+        db = self.gate_key_copy(before_db)
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            baseline = wi.write_baseline(db)
+            for atm in created:
+                row = dict(db.execute("SELECT * FROM items WHERE atm_id=?", (roles["E2"],)).fetchone())
+                row.update(atm_id=atm, composes_with="[]")
+                db.execute(f"INSERT INTO items({','.join(wi.ITEM_COLUMNS)}) VALUES({','.join('?' for _ in wi.ITEM_COLUMNS)})",
+                           [row[col] for col in wi.ITEM_COLUMNS])
+                self.gate_key_set_state(db, atm, cell["t"] if atm == roles["T"] else GATE_KEY_DEFAULT)
+            for atm in (roles["T"], roles["C"]):
+                db.execute("UPDATE items SET composes_with=? WHERE atm_id=?", (json.dumps(lists_after[atm]), atm))
+            try:
+                wi.commit_write(db, baseline)
+                outcome = None
+            except ValueError as error:
+                outcome = str(error)
+                db.execute("ROLLBACK")
+            self.assertEqual(outcome, expected, label)
+            stored = {i["atm_id"]: i["composes_with"] for i in wi.items(db)}
+            self.assertEqual(stored, lists_after if outcome is None else lists_before, (label, "committed or rolled back"))
+        finally:
+            db.close()
+        return expected
+
+    def test_commit_gate_key_space_states_are_generated_from_the_code(self):
+        """The Type and Status dimensions are the engine's own vocabularies, so a status added to the engine is a cell."""
+        self.assertEqual(set(GATE_KEY_TYPES), wi.TYPES)
+        self.assertEqual(set(GATE_KEY_STATUSES), wi.STATUSES)
+        self.assertEqual(len(GATE_KEY_STATES), 30)
+
+    def test_commit_gate_key_space_single_id(self):
+        """K1 (exhaustive): one id of each class, T and C both varying 0..3 copies before and after, T sorting before
+        and after C. Category overlaps (a duplicated unknown id, a duplicated empty id, a duplicated own id) and a
+        copy or trade of an offender C also carries occur by construction (I4: V01, V02, V08)."""
+        counts = self.run_gate_key_cells(gate_key_space_k1())
+        self.assertEqual(counts, {"K1": [2592, 1468, 1124]})
+
+    def test_commit_gate_key_space_id_pairs(self):
+        """K2 (exhaustive): every pair of distinct ids of the alphabet, 0..3 copies of each before and after."""
+        counts = self.run_gate_key_cells(gate_key_space_k2())
+        self.assertEqual(counts, {"K2": [5376, 3093, 2283]})
+
+    def test_commit_gate_key_space_created_items(self):
+        """N (exhaustive): T created by the write at the next id or filling an allocation gap (sorting first or in
+        the middle), with every class and C varying."""
+        counts = self.run_gate_key_cells(gate_key_space_n())
+        self.assertEqual(counts, {"N": [972, 744, 228]})
+
+    def test_commit_gate_key_space_type_and_status(self):
+        """S-T, S-N, S-C, S-V, S-L (exhaustive): every Type x Status of T (existing and created), of C (its own
+        changes and as the holder of a key T gains) and of the link target E1 (m1)."""
+        counts = self.run_gate_key_cells(gate_key_space_s())
+        self.assertEqual(counts, {"S-T": [2400, 840, 1560], "S-N": [600, 432, 168], "S-C": [2400, 810, 1590],
+                                  "S-V": [600, 480, 120], "S-L": [480, 150, 330]})
+
+    def test_commit_gate_key_space_pairwise_full_space(self):
+        """K3: the full product (GATE_KEY_SPACE_SIZE cells) is intractable; a 2-wise covering array over its 33
+        dimensions, checked to cover every pair of values, so that dimensions interact in one write."""
+        cells, levels = gate_key_space_k3()
+        n = len(levels)
+        need = {(i, a, j, b) for i in range(n) for j in range(i + 1, n) for a in range(levels[i]) for b in range(levels[j])}
+        rows = [list(r) for r in gate_key_pairwise(levels)]
+        have = {(i, r[i], j, r[j]) for r in rows for i in range(n) for j in range(i + 1, n)}
+        self.assertEqual(need - have, set())
+        self.assertEqual(len(cells), 137)
+        counts = self.run_gate_key_cells(cells)
+        self.assertEqual(counts, {"K3": [137, 78, 59]})
 
     def test_update_composes_with_checks_hold_on_a_dirty_baseline(self):
         # m2: with the same offender already in the baseline the validator's error string is unchanged, so
