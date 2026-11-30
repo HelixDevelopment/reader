@@ -84,13 +84,23 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	return out
 }
 
-func (s *Server) Router() *gin.Engine { return s.buildRouter(nil) }
+// Router returns the complete HTTP handler: the route engine wrapped in SecurityHandler, so responses gin writes
+// before its middleware runs (trailing-slash redirects) carry the security headers too.
+func (s *Server) Router() http.Handler { return s.buildRouter(nil) }
 
-// buildRouter assembles the routes. A non-nil afterSecurity handler runs directly after SecurityHeaders; only the
-// header oracle's mutation tests pass one, to damage the headers and prove the oracle notices.
-func (s *Server) buildRouter(afterSecurity gin.HandlerFunc) *gin.Engine {
+func (s *Server) securityOptions() SecurityOptions {
+	return SecurityOptions{HTTP3: s.Config.TLSCertFile != "" && s.Config.HTTP3, Address: s.Config.Address, HSTSMaxAge: s.Config.HSTSMaxAge, TrustProxyTLS: s.Config.TrustProxyTLS}
+}
+
+// buildRouter wraps buildEngine. A non-nil afterSecurity handler runs directly after SecurityHeaders; only the header
+// oracle's mutation tests pass one, to damage the headers and prove the oracle notices.
+func (s *Server) buildRouter(afterSecurity gin.HandlerFunc) http.Handler {
+	return SecurityHandler(s.securityOptions(), s.buildEngine(afterSecurity))
+}
+
+func (s *Server) buildEngine(afterSecurity gin.HandlerFunc) *gin.Engine {
 	r := gin.New()
-	r.Use(gin.Recovery(), RequestID(), s.accessLog(), SecurityHeaders(SecurityOptions{HTTP3: s.Config.TLSCertFile != "" && s.Config.HTTP3, Address: s.Config.Address, HSTSMaxAge: s.Config.HSTSMaxAge, TrustProxyTLS: s.Config.TrustProxyTLS}))
+	r.Use(gin.Recovery(), RequestID(), s.accessLog(), SecurityHeaders(s.securityOptions()))
 	if afterSecurity != nil {
 		r.Use(afterSecurity)
 	}
@@ -285,6 +295,7 @@ func (s *Server) cover(c *gin.Context) {
 		return
 	}
 	c.Header("Cache-Control", "private, max-age=86400") // authenticated: never shared-cacheable
+	c.Writer.Header().Add("Vary", "Authorization")      // the representation depends on the credential, as for page streams
 	c.Header("Content-Type", cached.MIME)
 	c.File(cached.Path)
 }

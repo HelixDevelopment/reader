@@ -143,11 +143,19 @@ func TestHSTSAndProxyTrustEnvironment(t *testing.T) {
 	if err != nil || c.HSTSMaxAge != 31536000 || c.TrustProxyTLS {
 		t.Fatalf("defaults: %+v err=%v", c, err)
 	}
-	for _, bad := range []string{"-1", "x", "63072001", "1.5"} {
+	for _, bad := range []string{"-1", "x", "63072001", "63072002", "1.5", "99999999999999999999"} {
 		cleanEnvironment(t)
 		t.Setenv("HELIX_HSTS_MAX_AGE", bad)
 		if _, err := FromEnv(); err == nil {
 			t.Errorf("HELIX_HSTS_MAX_AGE=%q accepted", bad)
+		}
+	}
+	// The documented range is inclusive at both ends: 0 (off) and 63072000 (two years) are valid, one more is not.
+	for in, want := range map[string]int{"0": 0, "1": 1, "63071999": 63071999, "63072000": 63072000} {
+		cleanEnvironment(t)
+		t.Setenv("HELIX_HSTS_MAX_AGE", in)
+		if c, err := FromEnv(); err != nil || c.HSTSMaxAge != want {
+			t.Errorf("HELIX_HSTS_MAX_AGE=%q: got %d, %v; want %d", in, c.HSTSMaxAge, err, want)
 		}
 	}
 	cleanEnvironment(t)

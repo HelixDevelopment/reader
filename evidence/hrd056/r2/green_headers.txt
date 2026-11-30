@@ -1,0 +1,838 @@
+mode	request	status	header	value
+http	GET /healthz	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /healthz	200	x-content-type-options	nosniff
+http	GET /healthz	200	strict-transport-security	-
+http	GET /healthz	200	cache-control	no-store
+http	GET /healthz	200	x-frame-options	DENY
+http	GET /healthz	200	referrer-policy	no-referrer
+http	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /healthz	200	alt-svc	-
+http	GET /healthz	200	vary	Accept-Encoding
+http	GET /readyz	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /readyz	200	x-content-type-options	nosniff
+http	GET /readyz	200	strict-transport-security	-
+http	GET /readyz	200	cache-control	no-store
+http	GET /readyz	200	x-frame-options	DENY
+http	GET /readyz	200	referrer-policy	no-referrer
+http	GET /readyz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /readyz	200	alt-svc	-
+http	GET /readyz	200	vary	Accept-Encoding
+http	GET /v1/formats	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/formats	200	x-content-type-options	nosniff
+http	GET /v1/formats	200	strict-transport-security	-
+http	GET /v1/formats	200	cache-control	public, max-age=300
+http	GET /v1/formats	200	x-frame-options	DENY
+http	GET /v1/formats	200	referrer-policy	no-referrer
+http	GET /v1/formats	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/formats	200	alt-svc	-
+http	GET /v1/formats	200	vary	Accept-Encoding
+http	GET /v1/protocols	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/protocols	200	x-content-type-options	nosniff
+http	GET /v1/protocols	200	strict-transport-security	-
+http	GET /v1/protocols	200	cache-control	public, max-age=300
+http	GET /v1/protocols	200	x-frame-options	DENY
+http	GET /v1/protocols	200	referrer-policy	no-referrer
+http	GET /v1/protocols	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/protocols	200	alt-svc	-
+http	GET /v1/protocols	200	vary	Accept-Encoding
+http	GET /v1/works	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/works	200	x-content-type-options	nosniff
+http	GET /v1/works	200	strict-transport-security	-
+http	GET /v1/works	200	cache-control	no-store
+http	GET /v1/works	200	x-frame-options	DENY
+http	GET /v1/works	200	referrer-policy	no-referrer
+http	GET /v1/works	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works	200	alt-svc	-
+http	GET /v1/works	200	vary	Accept-Encoding
+http	GET /v1/works/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/works/nope	404	x-content-type-options	nosniff
+http	GET /v1/works/nope	404	strict-transport-security	-
+http	GET /v1/works/nope	404	cache-control	no-store
+http	GET /v1/works/nope	404	x-frame-options	DENY
+http	GET /v1/works/nope	404	referrer-policy	no-referrer
+http	GET /v1/works/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works/nope	404	alt-svc	-
+http	GET /v1/works/nope	404	vary	Accept-Encoding
+http	GET /v1/editions/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/editions/nope	404	x-content-type-options	nosniff
+http	GET /v1/editions/nope	404	strict-transport-security	-
+http	GET /v1/editions/nope	404	cache-control	no-store
+http	GET /v1/editions/nope	404	x-frame-options	DENY
+http	GET /v1/editions/nope	404	referrer-policy	no-referrer
+http	GET /v1/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/editions/nope	404	alt-svc	-
+http	GET /v1/editions/nope	404	vary	Accept-Encoding
+http	GET /v1/covers/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/covers/nope	404	x-content-type-options	nosniff
+http	GET /v1/covers/nope	404	strict-transport-security	-
+http	GET /v1/covers/nope	404	cache-control	no-store
+http	GET /v1/covers/nope	404	x-frame-options	DENY
+http	GET /v1/covers/nope	404	referrer-policy	no-referrer
+http	GET /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/covers/nope	404	alt-svc	-
+http	GET /v1/covers/nope	404	vary	Accept-Encoding
+http	HEAD /v1/covers/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	HEAD /v1/covers/nope	404	x-content-type-options	nosniff
+http	HEAD /v1/covers/nope	404	strict-transport-security	-
+http	HEAD /v1/covers/nope	404	cache-control	no-store
+http	HEAD /v1/covers/nope	404	x-frame-options	DENY
+http	HEAD /v1/covers/nope	404	referrer-policy	no-referrer
+http	HEAD /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	HEAD /v1/covers/nope	404	alt-svc	-
+http	HEAD /v1/covers/nope	404	vary	Accept-Encoding
+http	GET /v1/files/nope/content	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/nope/content	404	x-content-type-options	nosniff
+http	GET /v1/files/nope/content	404	strict-transport-security	-
+http	GET /v1/files/nope/content	404	cache-control	private, no-cache
+http	GET /v1/files/nope/content	404	x-frame-options	DENY
+http	GET /v1/files/nope/content	404	referrer-policy	no-referrer
+http	GET /v1/files/nope/content	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/nope/content	404	alt-svc	-
+http	GET /v1/files/nope/content	404	vary	Accept-Encoding
+http	GET /v1/files/nope/license	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/nope/license	404	x-content-type-options	nosniff
+http	GET /v1/files/nope/license	404	strict-transport-security	-
+http	GET /v1/files/nope/license	404	cache-control	private, no-cache
+http	GET /v1/files/nope/license	404	x-frame-options	DENY
+http	GET /v1/files/nope/license	404	referrer-policy	no-referrer
+http	GET /v1/files/nope/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/nope/license	404	alt-svc	-
+http	GET /v1/files/nope/license	404	vary	Accept-Encoding
+http	GET /opds/1.2	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2	200	x-content-type-options	nosniff
+http	GET /opds/1.2	200	strict-transport-security	-
+http	GET /opds/1.2	200	cache-control	no-store
+http	GET /opds/1.2	200	x-frame-options	DENY
+http	GET /opds/1.2	200	referrer-policy	no-referrer
+http	GET /opds/1.2	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2	200	alt-svc	-
+http	GET /opds/1.2	200	vary	Accept-Encoding
+http	GET /opds/1.2/opensearch.xml	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2/opensearch.xml	200	x-content-type-options	nosniff
+http	GET /opds/1.2/opensearch.xml	200	strict-transport-security	-
+http	GET /opds/1.2/opensearch.xml	200	cache-control	no-store
+http	GET /opds/1.2/opensearch.xml	200	x-frame-options	DENY
+http	GET /opds/1.2/opensearch.xml	200	referrer-policy	no-referrer
+http	GET /opds/1.2/opensearch.xml	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/opensearch.xml	200	alt-svc	-
+http	GET /opds/1.2/opensearch.xml	200	vary	Accept-Encoding
+http	GET /opds/1.2/publications	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2/publications	200	x-content-type-options	nosniff
+http	GET /opds/1.2/publications	200	strict-transport-security	-
+http	GET /opds/1.2/publications	200	cache-control	no-store
+http	GET /opds/1.2/publications	200	x-frame-options	DENY
+http	GET /opds/1.2/publications	200	referrer-policy	no-referrer
+http	GET /opds/1.2/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/publications	200	alt-svc	-
+http	GET /opds/1.2/publications	200	vary	Accept-Encoding
+http	GET /opds/2.0	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/2.0	200	x-content-type-options	nosniff
+http	GET /opds/2.0	200	strict-transport-security	-
+http	GET /opds/2.0	200	cache-control	no-store
+http	GET /opds/2.0	200	x-frame-options	DENY
+http	GET /opds/2.0	200	referrer-policy	no-referrer
+http	GET /opds/2.0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/2.0	200	alt-svc	-
+http	GET /opds/2.0	200	vary	Accept-Encoding
+http	GET /opds/2.0/publications	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/2.0/publications	200	x-content-type-options	nosniff
+http	GET /opds/2.0/publications	200	strict-transport-security	-
+http	GET /opds/2.0/publications	200	cache-control	no-store
+http	GET /opds/2.0/publications	200	x-frame-options	DENY
+http	GET /opds/2.0/publications	200	referrer-policy	no-referrer
+http	GET /opds/2.0/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/2.0/publications	200	alt-svc	-
+http	GET /opds/2.0/publications	200	vary	Accept-Encoding
+http	GET /opds/1.2/editions/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2/editions/nope	404	x-content-type-options	nosniff
+http	GET /opds/1.2/editions/nope	404	strict-transport-security	-
+http	GET /opds/1.2/editions/nope	404	cache-control	no-store
+http	GET /opds/1.2/editions/nope	404	x-frame-options	DENY
+http	GET /opds/1.2/editions/nope	404	referrer-policy	no-referrer
+http	GET /opds/1.2/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/editions/nope	404	alt-svc	-
+http	GET /opds/1.2/editions/nope	404	vary	Accept-Encoding
+http	GET /opds-pse/stream/nope/0	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds-pse/stream/nope/0	404	x-content-type-options	nosniff
+http	GET /opds-pse/stream/nope/0	404	strict-transport-security	-
+http	GET /opds-pse/stream/nope/0	404	cache-control	no-store
+http	GET /opds-pse/stream/nope/0	404	x-frame-options	DENY
+http	GET /opds-pse/stream/nope/0	404	referrer-policy	no-referrer
+http	GET /opds-pse/stream/nope/0	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds-pse/stream/nope/0	404	alt-svc	-
+http	GET /opds-pse/stream/nope/0	404	vary	Accept-Encoding
+http	GET /users/auth	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /users/auth	503	x-content-type-options	nosniff
+http	GET /users/auth	503	strict-transport-security	-
+http	GET /users/auth	503	cache-control	no-store
+http	GET /users/auth	503	x-frame-options	DENY
+http	GET /users/auth	503	referrer-policy	no-referrer
+http	GET /users/auth	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /users/auth	503	alt-svc	-
+http	GET /users/auth	503	vary	Accept-Encoding
+http	POST /users/create	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	POST /users/create	503	x-content-type-options	nosniff
+http	POST /users/create	503	strict-transport-security	-
+http	POST /users/create	503	cache-control	no-store
+http	POST /users/create	503	x-frame-options	DENY
+http	POST /users/create	503	referrer-policy	no-referrer
+http	POST /users/create	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	POST /users/create	503	alt-svc	-
+http	POST /users/create	503	vary	Accept-Encoding
+http	GET /syncs/progress/doc	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /syncs/progress/doc	503	x-content-type-options	nosniff
+http	GET /syncs/progress/doc	503	strict-transport-security	-
+http	GET /syncs/progress/doc	503	cache-control	no-store
+http	GET /syncs/progress/doc	503	x-frame-options	DENY
+http	GET /syncs/progress/doc	503	referrer-policy	no-referrer
+http	GET /syncs/progress/doc	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /syncs/progress/doc	503	alt-svc	-
+http	GET /syncs/progress/doc	503	vary	Accept-Encoding
+http	GET /v1/scans	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/scans	200	x-content-type-options	nosniff
+http	GET /v1/scans	200	strict-transport-security	-
+http	GET /v1/scans	200	cache-control	no-store
+http	GET /v1/scans	200	x-frame-options	DENY
+http	GET /v1/scans	200	referrer-policy	no-referrer
+http	GET /v1/scans	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/scans	200	alt-svc	-
+http	GET /v1/scans	200	vary	Accept-Encoding
+http	GET /v1/sync/progress/u/b	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/sync/progress/u/b	503	x-content-type-options	nosniff
+http	GET /v1/sync/progress/u/b	503	strict-transport-security	-
+http	GET /v1/sync/progress/u/b	503	cache-control	no-store
+http	GET /v1/sync/progress/u/b	503	x-frame-options	DENY
+http	GET /v1/sync/progress/u/b	503	referrer-policy	no-referrer
+http	GET /v1/sync/progress/u/b	503	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/sync/progress/u/b	503	alt-svc	-
+http	GET /v1/sync/progress/u/b	503	vary	Accept-Encoding
+http	GET /v1/works?noauth=1	401	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/works?noauth=1	401	x-content-type-options	nosniff
+http	GET /v1/works?noauth=1	401	strict-transport-security	-
+http	GET /v1/works?noauth=1	401	cache-control	no-store
+http	GET /v1/works?noauth=1	401	x-frame-options	DENY
+http	GET /v1/works?noauth=1	401	referrer-policy	no-referrer
+http	GET /v1/works?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works?noauth=1	401	alt-svc	-
+http	GET /v1/works?noauth=1	401	vary	Accept-Encoding
+http	GET /v1/scans?noauth=1	401	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/scans?noauth=1	401	x-content-type-options	nosniff
+http	GET /v1/scans?noauth=1	401	strict-transport-security	-
+http	GET /v1/scans?noauth=1	401	cache-control	no-store
+http	GET /v1/scans?noauth=1	401	x-frame-options	DENY
+http	GET /v1/scans?noauth=1	401	referrer-policy	no-referrer
+http	GET /v1/scans?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/scans?noauth=1	401	alt-svc	-
+http	GET /v1/scans?noauth=1	401	vary	Accept-Encoding
+http	GET /no-such-route	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /no-such-route	404	x-content-type-options	nosniff
+http	GET /no-such-route	404	strict-transport-security	-
+http	GET /no-such-route	404	cache-control	no-store
+http	GET /no-such-route	404	x-frame-options	DENY
+http	GET /no-such-route	404	referrer-policy	no-referrer
+http	GET /no-such-route	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /no-such-route	404	alt-svc	-
+http	GET /no-such-route	404	vary	Accept-Encoding
+http	POST /healthz	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	POST /healthz	404	x-content-type-options	nosniff
+http	POST /healthz	404	strict-transport-security	-
+http	POST /healthz	404	cache-control	no-store
+http	POST /healthz	404	x-frame-options	DENY
+http	POST /healthz	404	referrer-policy	no-referrer
+http	POST /healthz	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	POST /healthz	404	alt-svc	-
+http	POST /healthz	404	vary	Accept-Encoding
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	x-content-type-options	nosniff
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	strict-transport-security	-
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	cache-control	no-store
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	x-frame-options	DENY
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	referrer-policy	no-referrer
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	alt-svc	-
+http	GET /v1/works/work-723e305e9cca8ab0fd74d8db	200	vary	Accept-Encoding
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	x-content-type-options	nosniff
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	strict-transport-security	-
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	cache-control	no-store
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	x-frame-options	DENY
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	referrer-policy	no-referrer
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	alt-svc	-
+http	GET /v1/editions/edition-4de665ec66fb8e1340a3c63d	200	vary	Accept-Encoding
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-content-type-options	nosniff
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	strict-transport-security	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	cache-control	private, no-cache
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-frame-options	DENY
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	referrer-policy	no-referrer
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	alt-svc	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	vary	Accept-Encoding
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-content-type-options	nosniff
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	strict-transport-security	-
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	cache-control	private, no-cache
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-frame-options	DENY
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	referrer-policy	no-referrer
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	alt-svc	-
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	vary	Accept-Encoding
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	x-content-type-options	nosniff
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	strict-transport-security	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	cache-control	private, no-cache
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	x-frame-options	DENY
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	referrer-policy	no-referrer
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	alt-svc	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	vary	Accept-Encoding
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	x-content-type-options	nosniff
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	strict-transport-security	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	cache-control	private, no-cache
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	x-frame-options	DENY
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	referrer-policy	no-referrer
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	alt-svc	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	vary	Accept-Encoding
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	x-content-type-options	nosniff
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	strict-transport-security	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	cache-control	private, no-cache
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	x-frame-options	DENY
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	referrer-policy	no-referrer
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	alt-svc	-
+http	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	vary	Accept-Encoding
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	x-content-type-options	nosniff
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	strict-transport-security	-
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	cache-control	no-store
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	x-frame-options	DENY
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	referrer-policy	no-referrer
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	alt-svc	-
+http	GET /opds/1.2/editions/edition-4de665ec66fb8e1340a3c63d	200	vary	Accept-Encoding
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	x-content-type-options	nosniff
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	strict-transport-security	-
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	cache-control	no-store
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	x-frame-options	DENY
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	referrer-policy	no-referrer
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	alt-svc	-
+http	GET /opds/2.0/editions/edition-4de665ec66fb8e1340a3c63d	200	vary	Accept-Encoding
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	x-content-type-options	nosniff
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	strict-transport-security	-
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	cache-control	private, max-age=86400
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	x-frame-options	DENY
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	referrer-policy	no-referrer
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	alt-svc	-
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	vary	Authorization
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	x-content-type-options	nosniff
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	strict-transport-security	-
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	cache-control	no-store
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	x-frame-options	DENY
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	referrer-policy	no-referrer
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	alt-svc	-
+http	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	vary	Accept-Encoding
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	x-content-type-options	nosniff
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	strict-transport-security	-
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	cache-control	no-store
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	x-frame-options	DENY
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	referrer-policy	no-referrer
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	alt-svc	-
+http	GET /v1/covers/edition-4de665ec66fb8e1340a3c63d	404	vary	Accept-Encoding
+http	GET /v1/works/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /v1/works/	301	x-content-type-options	nosniff
+http	GET /v1/works/	301	strict-transport-security	-
+http	GET /v1/works/	301	cache-control	no-store
+http	GET /v1/works/	301	x-frame-options	DENY
+http	GET /v1/works/	301	referrer-policy	no-referrer
+http	GET /v1/works/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /v1/works/	301	alt-svc	-
+http	GET /v1/works/	301	vary	-
+http	GET /opds/1.2/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /opds/1.2/	301	x-content-type-options	nosniff
+http	GET /opds/1.2/	301	strict-transport-security	-
+http	GET /opds/1.2/	301	cache-control	no-store
+http	GET /opds/1.2/	301	x-frame-options	DENY
+http	GET /opds/1.2/	301	referrer-policy	no-referrer
+http	GET /opds/1.2/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /opds/1.2/	301	alt-svc	-
+http	GET /opds/1.2/	301	vary	-
+http	GET /healthz/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	GET /healthz/	301	x-content-type-options	nosniff
+http	GET /healthz/	301	strict-transport-security	-
+http	GET /healthz/	301	cache-control	no-store
+http	GET /healthz/	301	x-frame-options	DENY
+http	GET /healthz/	301	referrer-policy	no-referrer
+http	GET /healthz/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+http	GET /healthz/	301	alt-svc	-
+http	GET /healthz/	301	vary	-
+http	POST /users/create/	307	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	POST /users/create/	307	x-content-type-options	nosniff
+http	POST /users/create/	307	strict-transport-security	-
+http	POST /users/create/	307	cache-control	no-store
+http	POST /users/create/	307	x-frame-options	DENY
+http	POST /users/create/	307	referrer-policy	no-referrer
+http	POST /users/create/	307	permissions-policy	camera=(), microphone=(), geolocation=()
+http	POST /users/create/	307	alt-svc	-
+http	POST /users/create/	307	vary	-
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	x-content-type-options	nosniff
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	strict-transport-security	-
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	cache-control	no-store
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	x-frame-options	DENY
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	referrer-policy	no-referrer
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	permissions-policy	camera=(), microphone=(), geolocation=()
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	alt-svc	-
+http	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	vary	-
+http	GET /%zz (bad escape)	400	content-security-policy	-
+http	GET /%zz (bad escape)	400	x-content-type-options	-
+http	GET /%zz (bad escape)	400	strict-transport-security	-
+http	GET /%zz (bad escape)	400	cache-control	-
+http	GET /%zz (bad escape)	400	x-frame-options	-
+http	GET /%zz (bad escape)	400	referrer-policy	-
+http	GET /%zz (bad escape)	400	permissions-policy	-
+http	GET /%zz (bad escape)	400	alt-svc	-
+http	GET /%zz (bad escape)	400	vary	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	content-security-policy	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	x-content-type-options	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	strict-transport-security	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	cache-control	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	x-frame-options	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	referrer-policy	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	permissions-policy	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	alt-svc	-
+http	GET /healthz (header block over MaxHeaderBytes)	431	vary	-
+http-xfp	GET /healthz	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+http-xfp	GET /healthz	200	x-content-type-options	nosniff
+http-xfp	GET /healthz	200	strict-transport-security	-
+http-xfp	GET /healthz	200	cache-control	no-store
+http-xfp	GET /healthz	200	x-frame-options	DENY
+http-xfp	GET /healthz	200	referrer-policy	no-referrer
+http-xfp	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+http-xfp	GET /healthz	200	alt-svc	-
+http-xfp	GET /healthz	200	vary	Accept-Encoding
+tls	GET /healthz	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /healthz	200	x-content-type-options	nosniff
+tls	GET /healthz	200	strict-transport-security	max-age=31536000
+tls	GET /healthz	200	cache-control	no-store
+tls	GET /healthz	200	x-frame-options	DENY
+tls	GET /healthz	200	referrer-policy	no-referrer
+tls	GET /healthz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /healthz	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /healthz	200	vary	Accept-Encoding
+tls	GET /readyz	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /readyz	200	x-content-type-options	nosniff
+tls	GET /readyz	200	strict-transport-security	max-age=31536000
+tls	GET /readyz	200	cache-control	no-store
+tls	GET /readyz	200	x-frame-options	DENY
+tls	GET /readyz	200	referrer-policy	no-referrer
+tls	GET /readyz	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /readyz	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /readyz	200	vary	Accept-Encoding
+tls	GET /v1/formats	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/formats	200	x-content-type-options	nosniff
+tls	GET /v1/formats	200	strict-transport-security	max-age=31536000
+tls	GET /v1/formats	200	cache-control	public, max-age=300
+tls	GET /v1/formats	200	x-frame-options	DENY
+tls	GET /v1/formats	200	referrer-policy	no-referrer
+tls	GET /v1/formats	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/formats	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/formats	200	vary	Accept-Encoding
+tls	GET /v1/protocols	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/protocols	200	x-content-type-options	nosniff
+tls	GET /v1/protocols	200	strict-transport-security	max-age=31536000
+tls	GET /v1/protocols	200	cache-control	public, max-age=300
+tls	GET /v1/protocols	200	x-frame-options	DENY
+tls	GET /v1/protocols	200	referrer-policy	no-referrer
+tls	GET /v1/protocols	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/protocols	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/protocols	200	vary	Accept-Encoding
+tls	GET /v1/works	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/works	200	x-content-type-options	nosniff
+tls	GET /v1/works	200	strict-transport-security	max-age=31536000
+tls	GET /v1/works	200	cache-control	no-store
+tls	GET /v1/works	200	x-frame-options	DENY
+tls	GET /v1/works	200	referrer-policy	no-referrer
+tls	GET /v1/works	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works	200	vary	Accept-Encoding
+tls	GET /v1/works/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/works/nope	404	x-content-type-options	nosniff
+tls	GET /v1/works/nope	404	strict-transport-security	max-age=31536000
+tls	GET /v1/works/nope	404	cache-control	no-store
+tls	GET /v1/works/nope	404	x-frame-options	DENY
+tls	GET /v1/works/nope	404	referrer-policy	no-referrer
+tls	GET /v1/works/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works/nope	404	vary	Accept-Encoding
+tls	GET /v1/editions/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/editions/nope	404	x-content-type-options	nosniff
+tls	GET /v1/editions/nope	404	strict-transport-security	max-age=31536000
+tls	GET /v1/editions/nope	404	cache-control	no-store
+tls	GET /v1/editions/nope	404	x-frame-options	DENY
+tls	GET /v1/editions/nope	404	referrer-policy	no-referrer
+tls	GET /v1/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/editions/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/editions/nope	404	vary	Accept-Encoding
+tls	GET /v1/covers/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/covers/nope	404	x-content-type-options	nosniff
+tls	GET /v1/covers/nope	404	strict-transport-security	max-age=31536000
+tls	GET /v1/covers/nope	404	cache-control	no-store
+tls	GET /v1/covers/nope	404	x-frame-options	DENY
+tls	GET /v1/covers/nope	404	referrer-policy	no-referrer
+tls	GET /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/covers/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/covers/nope	404	vary	Accept-Encoding
+tls	HEAD /v1/covers/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	HEAD /v1/covers/nope	404	x-content-type-options	nosniff
+tls	HEAD /v1/covers/nope	404	strict-transport-security	max-age=31536000
+tls	HEAD /v1/covers/nope	404	cache-control	no-store
+tls	HEAD /v1/covers/nope	404	x-frame-options	DENY
+tls	HEAD /v1/covers/nope	404	referrer-policy	no-referrer
+tls	HEAD /v1/covers/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	HEAD /v1/covers/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	HEAD /v1/covers/nope	404	vary	Accept-Encoding
+tls	GET /v1/files/nope/content	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/nope/content	404	x-content-type-options	nosniff
+tls	GET /v1/files/nope/content	404	strict-transport-security	max-age=31536000
+tls	GET /v1/files/nope/content	404	cache-control	private, no-cache
+tls	GET /v1/files/nope/content	404	x-frame-options	DENY
+tls	GET /v1/files/nope/content	404	referrer-policy	no-referrer
+tls	GET /v1/files/nope/content	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/nope/content	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/nope/content	404	vary	Accept-Encoding
+tls	GET /v1/files/nope/license	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/nope/license	404	x-content-type-options	nosniff
+tls	GET /v1/files/nope/license	404	strict-transport-security	max-age=31536000
+tls	GET /v1/files/nope/license	404	cache-control	private, no-cache
+tls	GET /v1/files/nope/license	404	x-frame-options	DENY
+tls	GET /v1/files/nope/license	404	referrer-policy	no-referrer
+tls	GET /v1/files/nope/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/nope/license	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/nope/license	404	vary	Accept-Encoding
+tls	GET /opds/1.2	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2	200	x-content-type-options	nosniff
+tls	GET /opds/1.2	200	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2	200	cache-control	no-store
+tls	GET /opds/1.2	200	x-frame-options	DENY
+tls	GET /opds/1.2	200	referrer-policy	no-referrer
+tls	GET /opds/1.2	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2	200	vary	Accept-Encoding
+tls	GET /opds/1.2/opensearch.xml	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2/opensearch.xml	200	x-content-type-options	nosniff
+tls	GET /opds/1.2/opensearch.xml	200	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2/opensearch.xml	200	cache-control	no-store
+tls	GET /opds/1.2/opensearch.xml	200	x-frame-options	DENY
+tls	GET /opds/1.2/opensearch.xml	200	referrer-policy	no-referrer
+tls	GET /opds/1.2/opensearch.xml	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/opensearch.xml	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/opensearch.xml	200	vary	Accept-Encoding
+tls	GET /opds/1.2/publications	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2/publications	200	x-content-type-options	nosniff
+tls	GET /opds/1.2/publications	200	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2/publications	200	cache-control	no-store
+tls	GET /opds/1.2/publications	200	x-frame-options	DENY
+tls	GET /opds/1.2/publications	200	referrer-policy	no-referrer
+tls	GET /opds/1.2/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/publications	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/publications	200	vary	Accept-Encoding
+tls	GET /opds/2.0	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/2.0	200	x-content-type-options	nosniff
+tls	GET /opds/2.0	200	strict-transport-security	max-age=31536000
+tls	GET /opds/2.0	200	cache-control	no-store
+tls	GET /opds/2.0	200	x-frame-options	DENY
+tls	GET /opds/2.0	200	referrer-policy	no-referrer
+tls	GET /opds/2.0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/2.0	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/2.0	200	vary	Accept-Encoding
+tls	GET /opds/2.0/publications	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/2.0/publications	200	x-content-type-options	nosniff
+tls	GET /opds/2.0/publications	200	strict-transport-security	max-age=31536000
+tls	GET /opds/2.0/publications	200	cache-control	no-store
+tls	GET /opds/2.0/publications	200	x-frame-options	DENY
+tls	GET /opds/2.0/publications	200	referrer-policy	no-referrer
+tls	GET /opds/2.0/publications	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/2.0/publications	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/2.0/publications	200	vary	Accept-Encoding
+tls	GET /opds/1.2/editions/nope	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2/editions/nope	404	x-content-type-options	nosniff
+tls	GET /opds/1.2/editions/nope	404	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2/editions/nope	404	cache-control	no-store
+tls	GET /opds/1.2/editions/nope	404	x-frame-options	DENY
+tls	GET /opds/1.2/editions/nope	404	referrer-policy	no-referrer
+tls	GET /opds/1.2/editions/nope	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/editions/nope	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/editions/nope	404	vary	Accept-Encoding
+tls	GET /opds-pse/stream/nope/0	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds-pse/stream/nope/0	404	x-content-type-options	nosniff
+tls	GET /opds-pse/stream/nope/0	404	strict-transport-security	max-age=31536000
+tls	GET /opds-pse/stream/nope/0	404	cache-control	no-store
+tls	GET /opds-pse/stream/nope/0	404	x-frame-options	DENY
+tls	GET /opds-pse/stream/nope/0	404	referrer-policy	no-referrer
+tls	GET /opds-pse/stream/nope/0	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds-pse/stream/nope/0	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds-pse/stream/nope/0	404	vary	Accept-Encoding
+tls	GET /users/auth	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /users/auth	503	x-content-type-options	nosniff
+tls	GET /users/auth	503	strict-transport-security	max-age=31536000
+tls	GET /users/auth	503	cache-control	no-store
+tls	GET /users/auth	503	x-frame-options	DENY
+tls	GET /users/auth	503	referrer-policy	no-referrer
+tls	GET /users/auth	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /users/auth	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /users/auth	503	vary	Accept-Encoding
+tls	POST /users/create	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	POST /users/create	503	x-content-type-options	nosniff
+tls	POST /users/create	503	strict-transport-security	max-age=31536000
+tls	POST /users/create	503	cache-control	no-store
+tls	POST /users/create	503	x-frame-options	DENY
+tls	POST /users/create	503	referrer-policy	no-referrer
+tls	POST /users/create	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	POST /users/create	503	alt-svc	h3=":18761"; ma=86400
+tls	POST /users/create	503	vary	Accept-Encoding
+tls	GET /syncs/progress/doc	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /syncs/progress/doc	503	x-content-type-options	nosniff
+tls	GET /syncs/progress/doc	503	strict-transport-security	max-age=31536000
+tls	GET /syncs/progress/doc	503	cache-control	no-store
+tls	GET /syncs/progress/doc	503	x-frame-options	DENY
+tls	GET /syncs/progress/doc	503	referrer-policy	no-referrer
+tls	GET /syncs/progress/doc	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /syncs/progress/doc	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /syncs/progress/doc	503	vary	Accept-Encoding
+tls	GET /v1/scans	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/scans	200	x-content-type-options	nosniff
+tls	GET /v1/scans	200	strict-transport-security	max-age=31536000
+tls	GET /v1/scans	200	cache-control	no-store
+tls	GET /v1/scans	200	x-frame-options	DENY
+tls	GET /v1/scans	200	referrer-policy	no-referrer
+tls	GET /v1/scans	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/scans	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/scans	200	vary	Accept-Encoding
+tls	GET /v1/sync/progress/u/b	503	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/sync/progress/u/b	503	x-content-type-options	nosniff
+tls	GET /v1/sync/progress/u/b	503	strict-transport-security	max-age=31536000
+tls	GET /v1/sync/progress/u/b	503	cache-control	no-store
+tls	GET /v1/sync/progress/u/b	503	x-frame-options	DENY
+tls	GET /v1/sync/progress/u/b	503	referrer-policy	no-referrer
+tls	GET /v1/sync/progress/u/b	503	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/sync/progress/u/b	503	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/sync/progress/u/b	503	vary	Accept-Encoding
+tls	GET /v1/works?noauth=1	401	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/works?noauth=1	401	x-content-type-options	nosniff
+tls	GET /v1/works?noauth=1	401	strict-transport-security	max-age=31536000
+tls	GET /v1/works?noauth=1	401	cache-control	no-store
+tls	GET /v1/works?noauth=1	401	x-frame-options	DENY
+tls	GET /v1/works?noauth=1	401	referrer-policy	no-referrer
+tls	GET /v1/works?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works?noauth=1	401	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works?noauth=1	401	vary	Accept-Encoding
+tls	GET /v1/scans?noauth=1	401	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/scans?noauth=1	401	x-content-type-options	nosniff
+tls	GET /v1/scans?noauth=1	401	strict-transport-security	max-age=31536000
+tls	GET /v1/scans?noauth=1	401	cache-control	no-store
+tls	GET /v1/scans?noauth=1	401	x-frame-options	DENY
+tls	GET /v1/scans?noauth=1	401	referrer-policy	no-referrer
+tls	GET /v1/scans?noauth=1	401	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/scans?noauth=1	401	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/scans?noauth=1	401	vary	Accept-Encoding
+tls	GET /no-such-route	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /no-such-route	404	x-content-type-options	nosniff
+tls	GET /no-such-route	404	strict-transport-security	max-age=31536000
+tls	GET /no-such-route	404	cache-control	no-store
+tls	GET /no-such-route	404	x-frame-options	DENY
+tls	GET /no-such-route	404	referrer-policy	no-referrer
+tls	GET /no-such-route	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /no-such-route	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /no-such-route	404	vary	Accept-Encoding
+tls	POST /healthz	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	POST /healthz	404	x-content-type-options	nosniff
+tls	POST /healthz	404	strict-transport-security	max-age=31536000
+tls	POST /healthz	404	cache-control	no-store
+tls	POST /healthz	404	x-frame-options	DENY
+tls	POST /healthz	404	referrer-policy	no-referrer
+tls	POST /healthz	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	POST /healthz	404	alt-svc	h3=":18761"; ma=86400
+tls	POST /healthz	404	vary	Accept-Encoding
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	x-content-type-options	nosniff
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	strict-transport-security	max-age=31536000
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	cache-control	no-store
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	x-frame-options	DENY
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	referrer-policy	no-referrer
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works/work-7ebaeaef6531ef2af43ec40d	200	vary	Accept-Encoding
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	x-content-type-options	nosniff
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	strict-transport-security	max-age=31536000
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	cache-control	no-store
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	x-frame-options	DENY
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	referrer-policy	no-referrer
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/editions/edition-d500b87ed802d1f9d22b628b	200	vary	Accept-Encoding
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-content-type-options	nosniff
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	strict-transport-security	max-age=31536000
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	cache-control	private, no-cache
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-frame-options	DENY
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	referrer-policy	no-referrer
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	vary	Accept-Encoding
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-content-type-options	nosniff
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	strict-transport-security	max-age=31536000
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	cache-control	private, no-cache
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	x-frame-options	DENY
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	referrer-policy	no-referrer
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	alt-svc	h3=":18761"; ma=86400
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content	200	vary	Accept-Encoding
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	x-content-type-options	nosniff
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	strict-transport-security	max-age=31536000
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	cache-control	private, no-cache
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	x-frame-options	DENY
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	referrer-policy	no-referrer
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=206	206	vary	Accept-Encoding
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	x-content-type-options	nosniff
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	strict-transport-security	max-age=31536000
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	cache-control	private, no-cache
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	x-frame-options	DENY
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	referrer-policy	no-referrer
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/content?range=416	416	vary	Accept-Encoding
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	x-content-type-options	nosniff
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	strict-transport-security	max-age=31536000
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	cache-control	private, no-cache
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	x-frame-options	DENY
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	referrer-policy	no-referrer
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/files/file-eca4991ac01ff0a2ce6d601d/license	404	vary	Accept-Encoding
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	x-content-type-options	nosniff
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	cache-control	no-store
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	x-frame-options	DENY
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	referrer-policy	no-referrer
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/editions/edition-d500b87ed802d1f9d22b628b	200	vary	Accept-Encoding
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	x-content-type-options	nosniff
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	strict-transport-security	max-age=31536000
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	cache-control	no-store
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	x-frame-options	DENY
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	referrer-policy	no-referrer
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/2.0/editions/edition-d500b87ed802d1f9d22b628b	200	vary	Accept-Encoding
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	x-content-type-options	nosniff
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	strict-transport-security	max-age=31536000
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	cache-control	private, max-age=86400
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	x-frame-options	DENY
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	referrer-policy	no-referrer
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/0	200	vary	Authorization
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	x-content-type-options	nosniff
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	strict-transport-security	max-age=31536000
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	cache-control	no-store
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	x-frame-options	DENY
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	referrer-policy	no-referrer
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds-pse/stream/file-eca4991ac01ff0a2ce6d601d/9	404	vary	Accept-Encoding
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	x-content-type-options	nosniff
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	strict-transport-security	max-age=31536000
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	cache-control	no-store
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	x-frame-options	DENY
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	referrer-policy	no-referrer
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/covers/edition-d500b87ed802d1f9d22b628b	404	vary	Accept-Encoding
+tls	GET /v1/works/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /v1/works/	301	x-content-type-options	nosniff
+tls	GET /v1/works/	301	strict-transport-security	max-age=31536000
+tls	GET /v1/works/	301	cache-control	no-store
+tls	GET /v1/works/	301	x-frame-options	DENY
+tls	GET /v1/works/	301	referrer-policy	no-referrer
+tls	GET /v1/works/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /v1/works/	301	alt-svc	h3=":18761"; ma=86400
+tls	GET /v1/works/	301	vary	-
+tls	GET /opds/1.2/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /opds/1.2/	301	x-content-type-options	nosniff
+tls	GET /opds/1.2/	301	strict-transport-security	max-age=31536000
+tls	GET /opds/1.2/	301	cache-control	no-store
+tls	GET /opds/1.2/	301	x-frame-options	DENY
+tls	GET /opds/1.2/	301	referrer-policy	no-referrer
+tls	GET /opds/1.2/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /opds/1.2/	301	alt-svc	h3=":18761"; ma=86400
+tls	GET /opds/1.2/	301	vary	-
+tls	GET /healthz/	301	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	GET /healthz/	301	x-content-type-options	nosniff
+tls	GET /healthz/	301	strict-transport-security	max-age=31536000
+tls	GET /healthz/	301	cache-control	no-store
+tls	GET /healthz/	301	x-frame-options	DENY
+tls	GET /healthz/	301	referrer-policy	no-referrer
+tls	GET /healthz/	301	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	GET /healthz/	301	alt-svc	h3=":18761"; ma=86400
+tls	GET /healthz/	301	vary	-
+tls	POST /users/create/	307	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	POST /users/create/	307	x-content-type-options	nosniff
+tls	POST /users/create/	307	strict-transport-security	max-age=31536000
+tls	POST /users/create/	307	cache-control	no-store
+tls	POST /users/create/	307	x-frame-options	DENY
+tls	POST /users/create/	307	referrer-policy	no-referrer
+tls	POST /users/create/	307	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	POST /users/create/	307	alt-svc	h3=":18761"; ma=86400
+tls	POST /users/create/	307	vary	-
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	content-security-policy	default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	x-content-type-options	nosniff
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	strict-transport-security	max-age=31536000
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	cache-control	no-store
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	x-frame-options	DENY
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	referrer-policy	no-referrer
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	permissions-policy	camera=(), microphone=(), geolocation=()
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	alt-svc	h3=":18761"; ma=86400
+tls	HEAD /v1/files/file-eca4991ac01ff0a2ce6d601d/content/	307	vary	-
+tls	GET /%zz (bad escape)	400	content-security-policy	-
+tls	GET /%zz (bad escape)	400	x-content-type-options	-
+tls	GET /%zz (bad escape)	400	strict-transport-security	-
+tls	GET /%zz (bad escape)	400	cache-control	-
+tls	GET /%zz (bad escape)	400	x-frame-options	-
+tls	GET /%zz (bad escape)	400	referrer-policy	-
+tls	GET /%zz (bad escape)	400	permissions-policy	-
+tls	GET /%zz (bad escape)	400	alt-svc	-
+tls	GET /%zz (bad escape)	400	vary	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	content-security-policy	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	x-content-type-options	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	strict-transport-security	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	cache-control	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	x-frame-options	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	referrer-policy	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	permissions-policy	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	alt-svc	-
+tls	GET /healthz (header block over MaxHeaderBytes)	431	vary	-

@@ -1,0 +1,287 @@
+=== RUN   TestEveryRegisteredRouteIsClassified
+--- PASS: TestEveryRegisteredRouteIsClassified (1.07s)
+=== RUN   TestSecurityHeadersOnEveryRouteAndError
+--- PASS: TestSecurityHeadersOnEveryRouteAndError (10.50s)
+=== RUN   TestHeadersKeepRevalidationAndRangesWorking
+--- PASS: TestHeadersKeepRevalidationAndRangesWorking (1.06s)
+=== RUN   TestHSTSOnlyWhereCorrect
+--- PASS: TestHSTSOnlyWhereCorrect (4.65s)
+=== RUN   TestAltSvcStillAdvertisedWithHTTP3
+--- PASS: TestAltSvcStillAdvertisedWithHTTP3 (1.07s)
+=== RUN   TestRecoveredPanicAndUnclassifiedRouteFailClosed
+
+
+[31m2026/11/30 12:24:22 [Recovery] 2026/11/30 - 12:24:22 panic recovered:
+boom
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:403 (0x2570c6a)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed.func1: r.GET("/__panic", func(*gin.Context) { panic("boom") })
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/compression.go:127 (0x254e977)
+	Compression.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:218 (0x254fd11)
+	SecurityHeaders.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:70 (0x2572886)
+	AccessLog.func1: return func(c *gin.Context) { c.Next() }
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:27 (0x2572ae9)
+	RequestID.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:406 (0x25342fb)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestRecoveredPanicAndUnclassifiedRouteFailClosed (1.15s)
+=== RUN   TestSecurityHandlerCoversPreMiddlewareResponses
+
+
+[31m2026/11/30 12:24:22 [Recovery] 2026/11/30 - 12:24:22 panic recovered:
+before SecurityHeaders
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:426 (0x2570baa)
+	TestSecurityHandlerCoversPreMiddlewareResponses.func1: e.Use(gin.Recovery(), func(c *gin.Context) { panic("before SecurityHeaders") }, SecurityHeaders(o))
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:161 (0x254f846)
+	SecurityHandler.func1: next.ServeHTTP(w, r)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/net/http/server.go:2358 (0xb48fe7)
+	HandlerFunc.ServeHTTP: f(w, r)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:429 (0x2534924)
+	TestSecurityHandlerCoversPreMiddlewareResponses: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestSecurityHandlerCoversPreMiddlewareResponses (1.12s)
+=== RUN   TestCacheGuardRestoresCacheControlOnNetHTTPErrors
+--- PASS: TestCacheGuardRestoresCacheControlOnNetHTTPErrors (0.02s)
+=== RUN   TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors
+--- PASS: TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors (0.38s)
+=== RUN   TestCoverSuccessIsPrivateAndVariesByAuthorization
+--- PASS: TestCoverSuccessIsPrivateAndVariesByAuthorization (1.05s)
+=== RUN   TestHeaderOracleKillsMutantsAndControlSurvives
+--- PASS: TestHeaderOracleKillsMutantsAndControlSurvives (30.01s)
+=== RUN   TestEveryRegisteredRouteIsClassified
+--- PASS: TestEveryRegisteredRouteIsClassified (0.95s)
+=== RUN   TestSecurityHeadersOnEveryRouteAndError
+--- PASS: TestSecurityHeadersOnEveryRouteAndError (9.07s)
+=== RUN   TestHeadersKeepRevalidationAndRangesWorking
+--- PASS: TestHeadersKeepRevalidationAndRangesWorking (0.85s)
+=== RUN   TestHSTSOnlyWhereCorrect
+--- PASS: TestHSTSOnlyWhereCorrect (3.31s)
+=== RUN   TestAltSvcStillAdvertisedWithHTTP3
+--- PASS: TestAltSvcStillAdvertisedWithHTTP3 (0.80s)
+=== RUN   TestRecoveredPanicAndUnclassifiedRouteFailClosed
+
+
+[31m2026/11/30 12:25:10 [Recovery] 2026/11/30 - 12:25:10 panic recovered:
+boom
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:403 (0x2570c6a)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed.func1: r.GET("/__panic", func(*gin.Context) { panic("boom") })
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/compression.go:127 (0x254e977)
+	Compression.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:218 (0x254fd11)
+	SecurityHeaders.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:70 (0x2572886)
+	AccessLog.func1: return func(c *gin.Context) { c.Next() }
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:27 (0x2572ae9)
+	RequestID.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:406 (0x25342fb)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestRecoveredPanicAndUnclassifiedRouteFailClosed (0.79s)
+=== RUN   TestSecurityHandlerCoversPreMiddlewareResponses
+
+
+[31m2026/11/30 12:25:10 [Recovery] 2026/11/30 - 12:25:10 panic recovered:
+before SecurityHeaders
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:426 (0x2570baa)
+	TestSecurityHandlerCoversPreMiddlewareResponses.func1: e.Use(gin.Recovery(), func(c *gin.Context) { panic("before SecurityHeaders") }, SecurityHeaders(o))
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:161 (0x254f846)
+	SecurityHandler.func1: next.ServeHTTP(w, r)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/net/http/server.go:2358 (0xb48fe7)
+	HandlerFunc.ServeHTTP: f(w, r)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:429 (0x2534924)
+	TestSecurityHandlerCoversPreMiddlewareResponses: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestSecurityHandlerCoversPreMiddlewareResponses (0.78s)
+=== RUN   TestCacheGuardRestoresCacheControlOnNetHTTPErrors
+--- PASS: TestCacheGuardRestoresCacheControlOnNetHTTPErrors (0.00s)
+=== RUN   TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors
+--- PASS: TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors (0.12s)
+=== RUN   TestCoverSuccessIsPrivateAndVariesByAuthorization
+--- PASS: TestCoverSuccessIsPrivateAndVariesByAuthorization (0.81s)
+=== RUN   TestHeaderOracleKillsMutantsAndControlSurvives
+--- PASS: TestHeaderOracleKillsMutantsAndControlSurvives (24.18s)
+=== RUN   TestEveryRegisteredRouteIsClassified
+--- PASS: TestEveryRegisteredRouteIsClassified (0.92s)
+=== RUN   TestSecurityHeadersOnEveryRouteAndError
+--- PASS: TestSecurityHeadersOnEveryRouteAndError (9.57s)
+=== RUN   TestHeadersKeepRevalidationAndRangesWorking
+--- PASS: TestHeadersKeepRevalidationAndRangesWorking (1.04s)
+=== RUN   TestHSTSOnlyWhereCorrect
+--- PASS: TestHSTSOnlyWhereCorrect (3.98s)
+=== RUN   TestAltSvcStillAdvertisedWithHTTP3
+--- PASS: TestAltSvcStillAdvertisedWithHTTP3 (1.01s)
+=== RUN   TestRecoveredPanicAndUnclassifiedRouteFailClosed
+
+
+[31m2026/11/30 12:25:53 [Recovery] 2026/11/30 - 12:25:53 panic recovered:
+boom
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:403 (0x2570c6a)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed.func1: r.GET("/__panic", func(*gin.Context) { panic("boom") })
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/compression.go:127 (0x254e977)
+	Compression.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:218 (0x254fd11)
+	SecurityHeaders.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:70 (0x2572886)
+	AccessLog.func1: return func(c *gin.Context) { c.Next() }
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/middleware.go:27 (0x2572ae9)
+	RequestID.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:406 (0x25342fb)
+	TestRecoveredPanicAndUnclassifiedRouteFailClosed: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestRecoveredPanicAndUnclassifiedRouteFailClosed (0.97s)
+=== RUN   TestSecurityHandlerCoversPreMiddlewareResponses
+
+
+[31m2026/11/30 12:25:53 [Recovery] 2026/11/30 - 12:25:53 panic recovered:
+before SecurityHeaders
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:426 (0x2570baa)
+	TestSecurityHandlerCoversPreMiddlewareResponses.func1: e.Use(gin.Recovery(), func(c *gin.Context) { panic("before SecurityHeaders") }, SecurityHeaders(o))
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/recovery.go:90 (0x185dd0e)
+	CustomRecoveryWithWriter.func1: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/context.go:192 (0x183adb2)
+	(*Context).Next: c.handlers[c.index](c)
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:722 (0x184eaef)
+	(*Engine).handleHTTPRequest: c.Next()
+/mnt/DATA1TB/claude-work/gomodcache/github.com/gin-gonic/gin@v1.12.0/gin.go:672 (0x184de26)
+	(*Engine).ServeHTTP: c.Next()
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers.go:161 (0x254f846)
+	SecurityHandler.func1: next.ServeHTTP(w, r)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/net/http/server.go:2358 (0xb48fe7)
+	HandlerFunc.ServeHTTP: f(w, r)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:217 (0x252f50a)
+	hdrCase.do: h.ServeHTTP(w, req)
+/home/milosvasic/.cache/claude-tmp/hrd056/repo/server/internal/httpapi/security_headers_test.go:429 (0x2534924)
+	TestSecurityHandlerCoversPreMiddlewareResponses: h.ServeHTTP(w, req)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/testing/testing.go:2195 (0x6318bc)
+	tRunner: fn(t)
+/mnt/DATA1TB/claude-work/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/src/runtime/asm_amd64.s:1264 (0x4d23c0)
+	goexit: BYTE	$0x90	// NOP
+[0m
+--- PASS: TestSecurityHandlerCoversPreMiddlewareResponses (0.94s)
+=== RUN   TestCacheGuardRestoresCacheControlOnNetHTTPErrors
+--- PASS: TestCacheGuardRestoresCacheControlOnNetHTTPErrors (0.00s)
+=== RUN   TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors
+--- PASS: TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors (0.50s)
+=== RUN   TestCoverSuccessIsPrivateAndVariesByAuthorization
+--- PASS: TestCoverSuccessIsPrivateAndVariesByAuthorization (0.91s)
+=== RUN   TestHeaderOracleKillsMutantsAndControlSurvives
+--- PASS: TestHeaderOracleKillsMutantsAndControlSurvives (27.05s)
+PASS
+ok  	github.com/helixreader/helix/server/internal/httpapi	141.873s
+=== RUN   TestHSTSAndProxyTrustEnvironment
+--- PASS: TestHSTSAndProxyTrustEnvironment (0.01s)
+=== RUN   TestHSTSAndProxyTrustEnvironment
+--- PASS: TestHSTSAndProxyTrustEnvironment (0.01s)
+=== RUN   TestHSTSAndProxyTrustEnvironment
+--- PASS: TestHSTSAndProxyTrustEnvironment (0.01s)
+PASS
+ok  	github.com/helixreader/helix/server/internal/config	1.071s
+rc=0
