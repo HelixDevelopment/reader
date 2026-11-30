@@ -2,7 +2,7 @@
 
 Generated from `docs/workable_items.db`; do not edit directly.
 
-In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testing: 0, Reopened: 0
+In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testing: 0, Reopened: 0
 
 ## [HRD-019] Complete revision-pinned research for every deduplicated reader repository
 
@@ -3136,7 +3136,7 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testi
 
 **Affected scope:** core lcp license Parse (path UNKNOWN: read the PR 12 and PR 13 diffs), core/pkg/lcpfuzz tests.
 
-**Reproduction / current observation:** Parse a license JSON with the member written ID instead of id and read id and UnknownMembers (the probe is in the PR 12 review b1ecbb9, zz_probe2_test.go).
+**Reproduction / current observation:** Parse a license JSON with the member written ID instead of id and read id and UnknownMembers (the probe is in the PR 12 review b1ecbb9, zz_probe2_test.go). Section 11.4.294 state record (the registry engine has no reproduction_state or investigation_state columns yet, so the states are recorded here in text): reproduction_state=reproduced-host-fixture (host-only surface), investigation_state=root-cause-found-with-evidence (case-insensitive struct member matching in Parse). RED on unmodified main: evidence/hrd115/RED-unmodified-main.txt sha256 7bfa096b08d5ca744acb61c6bfd0f4c3af8854be166add8ad3da3f77cdbd0992, signature: ID accepted with id=x and UnknownMembers=[ID]. Fix merged as PR 39; status left unchanged by this registry item (closure is a separate lifecycle step).
 
 **Acceptance:** Parse rejects or ignores case-variant member names consistently (required member not satisfied by a wrongly cased one, never both used and unknown); a RED test fails before the fix and passes after, with the check on other required members; validate passes.
 
@@ -3150,11 +3150,12 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testi
 
 **Attribution:** created by AI; assigned to Operator
 
-**Created / modified:** 2026-11-24T18:57:43Z / 2026-11-24T18:57:43Z
+**Created / modified:** 2026-11-24T18:57:43Z / 2026-11-30T12:08:18Z
 
 **History:**
 
 - 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
+- 2026-11-30 — Updated by AI: Record 11.4.294 reproduction and investigation state with RED evidence; evidence: evidence/hrd115/RED-unmodified-main.txt
 
 ## [HRD-116] PR #13 (HRD-031 LCP server wiring) review follow-ups I1 to I4, A6/A7, proxy doc note, N3, trailer layout, sealed evidence re-run
 
@@ -3428,3 +3429,309 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 80, Ready for testi
 
 - 2026-11-24 — Opened by AI: new-work-item; evidence: none recorded
 - 2026-11-24 — Updated by AI: Review follow-up N4: M3 claim reworded (no M3 evidence committed). Decision record: reclassified Task to Bug (F9) because a spec MUST (lcp-specs lsd latest.md l.326/l.383) is not met; evidence: evidence/lcp-interop-run1
+
+## [HRD-124] Android ExampleInstrumentedTest asserts package com.getcapacitor.app but the app id is org.helixreader.app
+
+**Status:** Queued
+
+**Type:** Bug
+
+**Severity:** Low
+
+**Reopens:** 0
+
+**Description:** The Capacitor-generated instrumented test clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 asserts assertEquals("com.getcapacitor.app", appContext.getPackageName()). The app declares namespace and applicationId org.helixreader.app in clients/android/android/app/build.gradle (lines 13 and 16). On a device the test would therefore fail on the package name for a reason unrelated to app behaviour. Observed by reading both files on main at 1e5168a; the test has not been run on a device or emulator (UNKNOWN: whether the test is part of any current gate; UNKNOWN: whether the test source package directory com/getcapacitor/myapp should also move).
+
+**Affected scope:** clients/android/android/app/src/androidTest (ExampleInstrumentedTest.java), clients/android/android/app/build.gradle. Test isolation rule applies: any run is inside a rootless container, never on the host desktop.
+
+**Reproduction / current observation:** Read clients/android/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java line 24 and clients/android/android/app/build.gradle lines 13 and 16: the asserted package differs from applicationId. Live on-device run reproduction: UNKNOWN (reproduction state UNREPRODUCED until run in the isolated emulator).
+
+**Acceptance:** The test asserts the real application id (org.helixreader.app) or derives it from the build configuration, with a RED run on the unmodified file and a GREEN run after the fix on the isolated Android target, evidence under evidence/ with sha256; validate passes. No other android test is weakened.
+
+**Closure criteria:** The test asserts the real application id (org.helixreader.app) or derives it from the build configuration, with a RED run on the unmodified file and a GREEN run after the fix on the isolated Android target, evidence under evidence/ with sha256; validate passes. No other android test is weakened.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-125] Go toolchain: one explicitly declared Go version, config plus consistency check across go.mod, Dockerfile and docs
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** The Go version is stated in several places without a single declared source: core/go.mod and server/go.mod (go 1.27.3), server/Dockerfile (FROM golang:1.27.3-alpine), README.md, docs/user_guide.md and docs/developer_guide.md (1.27.3), docs/formats.md (go1.27.3 toolchain per go.mod), while EVIDENCE.md records a host with go1.26.8. Operator decision 2026-11-30: KEEP 1.27.3 (the host cache already runs 1.27.3; pinning 1.26.8 would break two HRD-070 tests in core/pkg/lcpfuzz that assert Go 1.27.x JSON error wording). Work: add one config file declaring the version (config/go_toolchain.txt) and a consistency check script plus a test with a paired mutant that fails when any of go.mod, Dockerfile or the docs disagree with it. A reference prototype exists in an agent cache directory outside the repository, built for 1.26.8 and therefore to be re-targeted to 1.27.3; it is not reviewed or merged and is not evidence. UNKNOWN: whether the check should be wired into scripts/gates/run_local_gates.sh.
+
+**Affected scope:** config/go_toolchain.txt (new), scripts/check_go_toolchain_pin.sh (new), tests for it, core/go.mod, server/go.mod, server/Dockerfile, README.md, docs/user_guide.md, docs/developer_guide.md, docs/formats.md, local gates.
+
+**Reproduction / current observation:** Today the version literal appears independently in several files with no check; changing one leaves the others silently stale. A RED run of the check on a deliberately skewed copy is the reproduction (to be captured with the change).
+
+**Acceptance:** One declared version (1.27.3) in config; the check passes on main and fails on each paired mutant (skewed go.mod, Dockerfile, README); wired into the local gates; the two core/pkg/lcpfuzz Go 1.27.x JSON wording tests still pass; evidence with sha256 under evidence/; validate passes.
+
+**Closure criteria:** One declared version (1.27.3) in config; the check passes on main and fails on each paired mutant (skewed go.mod, Dockerfile, README); wired into the local gates; the two core/pkg/lcpfuzz Go 1.27.x JSON wording tests still pass; evidence with sha256 under evidence/; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-126] Release build and version tooling: version prefix reader, first dev id 0.1.0-dev-0.0.1, decimal-carry -dev- counter
+
+**Status:** Queued
+
+**Type:** Feature
+
+**Severity:** High
+
+**Reopens:** 0
+
+**Description:** Introduce the release build and version tool required by constitution sections 11.4.230(F) and 11.4.235(E.5): ONE version tool owns the id, with the version prefix reader (section 11.4.151), the first development id 0.1.0-dev-0.0.1 (UNKNOWN: exact prefix separator spelling, to be fixed by the item against 11.4.151), a decimal-carry increment on the owned -dev- counter (0.0.9 becomes 0.1.0, 0.9.9 becomes 1.0.0, never reset across a release, never skipped), refusal to bump an id that violates the positional-digit grammar, and a build entry point that stamps the id into every component (server, CLI, Android versionName and versionCode, container image labels). A prototype exists and is in review; it is not merged and is not evidence of anything here (UNCONFIRMED).
+
+**Affected scope:** New version tool and build entry point under scripts/ or tools/ (path UNKNOWN until the prototype lands), server and CLI build stamping, clients/android build.gradle version fields, container build labels, tests.
+
+**Reproduction / current observation:** No version tool is known today: no release build entry point is known to stamp a version id into the artifacts (UNKNOWN: to be confirmed by listing the build scripts when the item starts).
+
+**Acceptance:** Tool increments by decimal carry with unit tests covering 0.0.8 to 0.0.9, 0.0.9 to 0.1.0, 0.9.9 to 1.0.0, 9.9.9 to 10.0.0 and refusal of malformed ids, plus paired mutants; a build stamps the same id in every artifact and it is read back from the built artifact; evidence with sha256; validate passes.
+
+**Closure criteria:** Tool increments by decimal carry with unit tests covering 0.0.8 to 0.0.9, 0.0.9 to 0.1.0, 0.9.9 to 1.0.0, 9.9.9 to 10.0.0 and refusal of malformed ids, plus paired mutants; a build stamps the same id in every artifact and it is read back from the built artifact; evidence with sha256; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:10Z / 2026-11-30T12:08:10Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-127] Release changelog generator: verdict first, verified, provisional, reopened and overdue listed separately
+
+**Status:** Queued
+
+**Type:** Feature
+
+**Severity:** Medium
+
+**Reopens:** 0
+
+**Description:** Generate the release changelog required by sections 11.4.290(G) and 11.4.293(F): the first line states the image no-worse verdict (NO-WORSE-PROVEN, REGRESSED or INCOMPARABLE-BASELINE-MISSING; UNKNOWN until the comparator exists), followed by separate lists of VERIFIED, PROVISIONAL (pending job, target, due, command), REOPENED and OVERDUE items taken from the registry, and the open hardening entries by id for provisional-eligible classes. Output is deterministic and derived from docs/workable_items.db, never hand-edited. A prototype is in review and is not merged (UNCONFIRMED).
+
+**Affected scope:** New generator script and tests, read-only registry access, release notes output location (UNKNOWN until the prototype lands).
+
+**Reproduction / current observation:** No changelog generator is known today; releases cannot yet state the verdict first (UNKNOWN: to be confirmed at item start).
+
+**Acceptance:** Running the generator twice on the same registry gives byte-identical output; it lists each category separately and puts the verdict on line one; a registry with an overdue provisional item shows it under OVERDUE; paired mutants (verdict missing, categories merged) fail the test; evidence with sha256; validate passes.
+
+**Closure criteria:** Running the generator twice on the same registry gives byte-identical output; it lists each category separately and puts the verdict on line one; a registry with an overdue provisional item shows it under OVERDUE; paired mutants (verdict missing, categories merged) fail the test; evidence with sha256; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-128] install.sh curl installer for the Linux server and CLI with SHA256SUMS and minisign signature verification
+
+**Status:** Queued
+
+**Type:** Feature
+
+**Severity:** High
+
+**Reopens:** 0
+
+**Description:** Provide install.sh, fetched with curl, that installs the Linux server and CLI release: it downloads the release archive, SHA256SUMS and its minisign signature, verifies the signature against a public key stored in the repository, verifies the checksum, and refuses to install on any mismatch (fail closed, never a silent fallback). The private signing key is held by the operator and never enters the repository or any log. A prototype is in review and is not merged (UNCONFIRMED). UNKNOWN: the public key itself (generation is an operator action); UNKNOWN: install locations and service unit handling.
+
+**Affected scope:** install.sh (new), public key file in the repository, release asset naming, docs for the curl install, tests in an isolated rootless container (no host install).
+
+**Reproduction / current observation:** No installer is known today; the Linux server and CLI cannot be installed with one curl command (UNKNOWN: to be confirmed at item start).
+
+**Acceptance:** In a rootless container: a good release installs and the binary reports the stamped version; a tampered archive, a tampered SHA256SUMS and a wrong-key signature each make install.sh exit non-zero without installing; evidence with sha256 under evidence/; no private key material anywhere in the tree; validate passes.
+
+**Closure criteria:** In a rootless container: a good release installs and the binary reports the stamped version; a tampered archive, a tampered SHA256SUMS and a wrong-key signature each make install.sh exit non-zero without installing; evidence with sha256 under evidence/; no private key material anywhere in the tree; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-129] Publish release installables to forges: GitHub and m3w first, then GitLab, Codeberg, GitFlic and GitVerse
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** High
+
+**Reopens:** 0
+
+**Description:** Publish each release (tag, changelog, installables) to the forges in this order: GitHub and the m3w mirror first, then GitLab, Codeberg (Gitea), GitFlic and GitVerse. Installables: Linux server and CLI (curl install), DEB, RPM, Android APK and container images. macOS DMG, Windows EXE or MSI and iOS are recorded BLOCKED with a stated reason per platform (reason UNKNOWN until recorded with evidence). Where a forge needs SSH or token access the project does not have (as in the HRD-101 credential gap), that part is operator-blocked: the item must then be moved to Operator-blocked with Attempted details, a concrete unblock condition and an owner. Credentials come from the environment and are never printed or committed. Related: HRD-101, HRD-102.
+
+**Affected scope:** Release process scripts and docs, forge remotes (upstreams/), release assets, per-forge publication records under evidence/.
+
+**Reproduction / current observation:** The repository has remotes only for GitHub and m3w; no release is known to be published to any other forge (UNKNOWN: to be confirmed per forge at item start).
+
+**Acceptance:** For each forge in order: a release with the installables and changelog exists and is read back from the platform (URL, asset names, sha256 of each asset matching SHA256SUMS); BLOCKED platforms are listed with reason and unblock condition; no secret in logs; evidence with sha256; validate passes.
+
+**Closure criteria:** For each forge in order: a release with the installables and changelog exists and is read back from the platform (URL, asset names, sha256 of each asset matching SHA256SUMS); BLOCKED platforms are listed with reason and unblock condition; no secret in logs; evidence with sha256; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-130] Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** High
+
+**Reopens:** 0
+
+**Description:** Define and carry out generation and custody of the Android release signing keystore: the operator generates and keeps the keystore and its passwords outside the repository; the repository documents only the signing certificate fingerprint (SHA-256) and the procedure, and the release build reads the keystore path and passwords from the environment. No keystore, password or key material is committed, printed or logged. UNKNOWN: whether a keystore already exists; UNKNOWN: keystore alias and validity policy, to be decided by the operator.
+
+**Affected scope:** docs for signing custody, clients/android release build configuration (signingConfigs reading the environment), release build script, fingerprint documentation.
+
+**Reproduction / current observation:** Whether a release-signed APK can be produced today is UNKNOWN (to be confirmed at item start).
+
+**Acceptance:** A release APK built with an operator-provided keystore verifies with apksigner and its certificate SHA-256 equals the documented fingerprint; a build without the environment variables fails closed; a secret scan of the tree and logs finds no key material; evidence with sha256; validate passes. Operator action required for the keystore itself.
+
+**Closure criteria:** A release APK built with an operator-provided keystore verifies with apksigner and its certificate SHA-256 equals the documented fingerprint; a build without the environment variables fails closed; a secret scan of the tree and logs finds no key material; evidence with sha256; validate passes. Operator action required for the keystore itself.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:11Z / 2026-11-30T12:08:11Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-131] HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Low
+
+**Reopens:** 0
+
+**Description:** Follow-ups from the HRD-115 work (merged as PR 39, LCP license Parse case-sensitive member names). (1) OPDS feedLink handling is case-insensitive in the way the license Parse used to be (UNCONFIRMED: exact function and path to be found at item start). (2) Optional: a Parse fast path of about 4x (UNCONFIRMED: figure to be re-read from evidence/hrd115/benchmark.txt). Both are optional improvements, not defects in the merged change.
+
+**Affected scope:** core lcp license Parse and the OPDS feed link code in server (paths UNKNOWN until located), evidence/hrd115/benchmark.txt.
+
+**Reproduction / current observation:** (1) Feed an OPDS entry whose link member name differs only in case and read whether it is matched (UNKNOWN: not yet run). (2) Re-run the HRD-115 benchmark.
+
+**Acceptance:** (1) Case-variant OPDS link member names are handled consistently with the Parse rule, with a RED test before and GREEN after; (2) either a Parse fast path with before and after benchmark evidence and unchanged behaviour (all HRD-115 tests green) or an evidence-backed decision to drop it; validate passes.
+
+**Closure criteria:** (1) Case-variant OPDS link member names are handled consistently with the Parse rule, with a RED test before and GREEN after; (2) either a Parse fast path with before and after benchmark evidence and unchanged behaviour (all HRD-115 tests green) or an evidence-backed decision to drop it; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
+
+## [HRD-132] HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers
+
+**Status:** Queued
+
+**Type:** Task
+
+**Severity:** Low
+
+**Reopens:** 0
+
+**Description:** Follow-ups from the HRD-056 work (HTTP security headers, merged as PR 40). N1: no test asserts that Alt-Svc is absent when HTTP/3 is off. N2: cacheGuard WriteString and WriteHeaderNow are untested. N3: the race log lacks the command line of the run. Documentation and deployment: link docs/security-headers.md from README.md; pass the HELIX_* security environment variables through deploy/docker-compose.yml; responses produced before the handler (400 and 431) carry no security headers and need a fix at the proxy or listener level (design UNKNOWN). Source: the HRD-056 review notes (UNCONFIRMED: exact review file to be cited at item start).
+
+**Affected scope:** server/internal/httpapi security_headers tests, README.md, deploy/docker-compose.yml, docs/security-headers.md, listener or proxy layer for pre-handler responses.
+
+**Reproduction / current observation:** N1 and N2: read server/internal/httpapi/security_headers_test.go for the missing assertions. README: a search for a link to security-headers.md is UNCONFIRMED until run. Pre-handler 400 or 431: send an oversized header and read the response headers (UNKNOWN: not yet run).
+
+**Acceptance:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes.
+
+**Closure criteria:** A test for each of N1 and N2 that fails under a paired mutant; the race log records its command line; README links the document; docker-compose passes the HELIX_* variables (checked by rendering the compose config); pre-handler 400 and 431 carry the security headers, read back live in an isolated container, or the limit is recorded with a decision; validate passes.
+
+**Evidence:** Not yet available; no pass is claimed.
+
+**Forensic anchor:** User work-item request
+
+**Composes with:** None recorded
+
+**Attribution:** created by User work-item request; assigned to Operator
+
+**Created / modified:** 2026-11-30T12:08:12Z / 2026-11-30T12:08:12Z
+
+**History:**
+
+- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded
