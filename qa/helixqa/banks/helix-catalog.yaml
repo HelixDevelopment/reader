@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: catalog (works / editions / files / covers / license).
+# Oracles are the identifiers and digests derived from the deterministic fixture library
+# (qa/helixqa/fixtures/make_fixtures.py), e.g. hq-novel.epub = 40 bytes, sha256 0dbd9bc5...
+# Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk = hq-reader:hq-password
+version: "1.0"
+name: "Helix Reader catalog API"
+description: "Works, editions, file content with Range semantics, covers and LCP license routes against the fixture library"
+metadata: {app: "helix-server"}
+test_cases:
+  - id: HLX-CAT-001
+    name: "search for a title returns exactly that work with its edition and file digest"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "work and edition ids", action: "http: GET /v1/works?q=hq-novel", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"id":"work-9e44855f23b37abfca66edb1","canonical_title":"hq-novel","editions":[{"id":"edition-8a7e67db0b73abca8f4e929b"', expected: "ids exact"}
+      - {name: "file record", action: "http: GET /v1/works?q=hq-novel", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"id":"file-0c7538518cc9d10ab6552d95","source_id":"hq-lib","format":"epub","mime_type":"application/epub+zip","size":40,"sha256":"0dbd9bc58a50ff0c19fb25a07f669a9781c35c8f8c157089cd7557bed6bc452f","protected":false', expected: "file record exact"}
+      - {name: "paging envelope", action: "http: GET /v1/works?q=hq-novel", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"total":1,"offset":0,"limit":20,"has_next":false', expected: "total 1"}
+      - {name: "other titles excluded", action: "http: GET /v1/works?q=hq-novel", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_not_contains: "hq-comic", expected: "no comic in a novel search"}
+    expected_result: "search exact"
+  - id: HLX-CAT-002
+    name: "a search with no match yields an empty page, not an error"
+    category: edge_case
+    priority: medium
+    platforms: [api]
+    steps:
+      - {name: "no match", action: "http: GET /v1/works?q=zzzznomatch", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '{"works":[],"total":0,"offset":0,"limit":20,"has_next":false}', expected: "empty page"}
+    expected_result: "empty page exact"
+  - id: HLX-CAT-003
+    name: "pagination reports total 4, honours limit/offset and flags has_next"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "first page of 2", action: "http: GET /v1/works?limit=2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"total":4,"offset":0,"limit":2,"has_next":true', expected: "has_next true"}
+      - {name: "second page of 2", action: "http: GET /v1/works?limit=2&offset=2", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"total":4,"offset":2,"limit":2,"has_next":false', expected: "has_next false"}
+      - {name: "limit is clamped to 100", action: "http: GET /v1/works?limit=5000", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"total":4,"offset":0,"limit":100,"has_next":false', expected: "limit 100"}
+    expected_result: "paging exact"
+  - id: HLX-CAT-004
+    name: "malformed query string and bad cursor are rejected with 400, never a silent first page"
+    category: edge_case
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "bad percent-escape", action: "http: GET /v1/works?q=%zz", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 400, expect_body_contains: '"error":"query string is malformed"', expected: "400"}
+      - {name: "bad cursor", action: "http: GET /v1/works?after=garbage", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 400, expect_body_contains: '"error":"after must be a cursor from a previous page"', expected: "400"}
+    expected_result: "rejected exactly"
+  - id: HLX-CAT-005
+    name: "work and edition lookups by id return the record, unknown ids return 404 envelopes"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "work by id", action: "http: GET /v1/works/work-9e44855f23b37abfca66edb1", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"id":"work-9e44855f23b37abfca66edb1","canonical_title":"hq-novel"', expected: "work"}
+      - {name: "edition by id", action: "http: GET /v1/editions/edition-8a7e67db0b73abca8f4e929b", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '{"id":"edition-8a7e67db0b73abca8f4e929b","title":"hq-novel"', expected: "edition"}
+      - {name: "edition identification state", action: "http: GET /v1/editions/edition-8a7e67db0b73abca8f4e929b", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"identification_state":"needs_review","identification_confidence":0', expected: "unidentified epub needs review"}
+      - {name: "unknown work", action: "http: GET /v1/works/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"work not found"', expected: "404"}
+      - {name: "unknown edition", action: "http: GET /v1/editions/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"edition not found"', expected: "404"}
+    expected_result: "lookups exact"
+  - id: HLX-CAT-006
+    name: "file content download returns the exact stored bytes"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "epub bytes", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: "PK-helixqa-fixture-epub-bytes-0123456789", expected: "exact 40 bytes of content"}
+      - {name: "txt bytes", action: "http: GET /v1/files/file-ebc338e0c0711d172ff8906a/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: "helixqa plain fixture", expected: "txt content"}
+      - {name: "unknown file", action: "http: GET /v1/files/nope/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"file not found"', expected: "404"}
+    expected_result: "content exact"
+  - id: HLX-CAT-007
+    name: "single Range requests are honoured with 206 and the exact byte slice"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "bytes=0-3 is PK-h and not the whole file", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=0-3"}, expect_status: 206, expect_body_contains: "PK-h", expected: "206 PK-h"}
+      - {name: "bytes=0-3 body excludes the rest of the file", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=0-3"}, expect_status: 206, expect_body_not_contains: "helixqa", expected: "slice only"}
+      - {name: "suffix range -5", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=-5"}, expect_status: 206, expect_body_contains: "56789", expected: "last 5 bytes"}
+      - {name: "open-ended range 36-", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=36-"}, expect_status: 206, expect_body_contains: "6789", expected: "tail"}
+      - {name: "range beyond EOF is 416", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=100-200"}, expect_status: 416, expect_body_contains: '"error":"invalid byte range"', expected: "416"}
+      - {name: "stale If-Range falls back to the full file (200)", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=0-3", If-Range: '"sha256-stale"'}, expect_status: 200, expect_body_contains: "PK-helixqa-fixture-epub-bytes-0123456789", expected: "full body"}
+      - {name: "matching If-Range keeps 206", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=0-3", If-Range: '"sha256-0dbd9bc58a50ff0c19fb25a07f669a9781c35c8f8c157089cd7557bed6bc452f"'}, expect_status: 206, expect_body_contains: "PK-h", expected: "206"}
+      - {name: "multi-range is served whole (200)", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", Range: "bytes=0-3,5-8"}, expect_status: 200, expect_body_contains: "PK-helixqa-fixture-epub-bytes-0123456789", expected: "full body"}
+    expected_result: "range semantics exact"
+  - id: HLX-CAT-008
+    name: "cover and LCP license routes answer 404 envelopes for a file/edition that has none"
+    category: edge_case
+    priority: medium
+    platforms: [api]
+    steps:
+      - {name: "edition without cover", action: "http: GET /v1/covers/edition-8a7e67db0b73abca8f4e929b", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"cover not found"', expected: "404"}
+      - {name: "unknown edition cover", action: "http: GET /v1/covers/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"edition not found"', expected: "404"}
+      - {name: "unprotected file has no license", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/license", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 404, expect_body_contains: '"error":"license not found"', expected: "404"}
+    expected_result: "404 envelopes exact"

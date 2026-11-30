@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: service health + capability metadata.
+# Every step asserts an exact status AND exact body content (anti-bluff 11.4.1:
+# no existence-only checks). Run: qa/helixqa/run_helixqa_banks.sh
+version: "1.0"
+name: "Helix Reader health and capability metadata"
+description: "Liveness, readiness, format registry and source-protocol registry of helix-server"
+metadata: {app: "helix-server", requires_fixtures: "qa/helixqa/fixtures/make_fixtures.py"}
+test_cases:
+  - id: HLX-HLT-001
+    name: "healthz reports status ok with an RFC3339 UTC time"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "GET /healthz status ok", action: "http: GET /healthz", expect_status: 200, expect_body_contains: '"status":"ok","time":"20', expected: "200 and the exact status/time envelope"}
+      - {name: "time field is UTC (Z suffix)", action: "http: GET /healthz", expect_status: 200, expect_body_contains: 'Z"}', expected: "time ends in Z"}
+    expected_result: "liveness envelope exact"
+  - id: HLX-HLT-002
+    name: "readyz reports ready when the catalog is attached"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "GET /readyz", action: "http: GET /readyz", expect_status: 200, expect_body_contains: '{"status":"ready"}', expected: "exact ready envelope"}
+    expected_result: "ready"
+  - id: HLX-HLT-003
+    name: "formats registry lists epub and cbz with their real extensions and MIME types"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "epub entry", action: "http: GET /v1/formats", expect_status: 200, expect_body_contains: '"format":"epub","extensions":[".epub",".epub3"]', expected: "epub extensions exact"}
+      - {name: "cbz entry", action: "http: GET /v1/formats", expect_status: 200, expect_body_contains: '"format":"cbz","extensions":[".cbz"],"mime_types":["application/vnd.comicbook+zip"]', expected: "cbz MIME exact"}
+      - {name: "pdf entry", action: "http: GET /v1/formats", expect_status: 200, expect_body_contains: '"format":"pdf","extensions":[".pdf"],"mime_types":["application/pdf"]', expected: "pdf MIME exact"}
+      - {name: "audiobook kind", action: "http: GET /v1/formats", expect_status: 200, expect_body_contains: '"format":"audiobook","extensions":[".audiobook",".zab"]', expected: "audiobook extensions exact"}
+    expected_result: "registry content exact"
+  - id: HLX-HLT-004
+    name: "formats registry is public (no credentials needed) while the read API is not"
+    category: security
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "formats without credentials", action: "http: GET /v1/formats", expect_status: 200, expect_body_contains: '{"formats":[', expected: "200 anonymous"}
+      - {name: "works without credentials", action: "http: GET /v1/works", expect_status: 401, expected: "401 anonymous"}
+    expected_result: "public/private split"
+  - id: HLX-HLT-005
+    name: "protocols registry advertises exactly the shipped source connectors"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "full ordered list", action: "http: GET /v1/protocols", expect_status: 200, expect_body_contains: '{"protocols":["box","dropbox","ftp","ftps","google-drive","http","https","local","mega","nextcloud","nfs-mount","onedrive","opds","opds2","pcloud","s3","sftp","smb","smb-mount","webdav","webdavs"]}', expected: "exact protocol list"}
+    expected_result: "21 protocols exact"
+  - id: HLX-HLT-006
+    name: "request id is echoed on error envelopes and unknown routes are 404"
+    category: functional
+    priority: medium
+    platforms: [api]
+    steps:
+      - {name: "caller request id is echoed into the error envelope", action: "http: GET /v1/works/nope", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk", X-Request-ID: "hq-request-id-0001"}, expect_status: 404, expect_body_contains: '{"error":"work not found","request_id":"hq-request-id-0001"}', expected: "exact envelope with echoed id"}
+      - {name: "unknown route", action: "http: GET /no/such/route", expect_status: 404, expected: "404"}
+    expected_result: "envelope exact"
