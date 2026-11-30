@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -13,6 +14,9 @@ import (
 type Postgres struct {
 	db         *sql.DB
 	Dimensions int
+	// searchWidth is the pgvector hnsw.ef_search used by Search; 0 leaves the
+	// database's own value (pgvector's compiled-in default is 40) in force.
+	searchWidth int
 }
 
 // Option tunes the memory store at construction.
@@ -22,7 +26,11 @@ type poolSettings struct {
 	maxOpenConns    int
 	maxIdleConns    int
 	connMaxLifetime time.Duration
+	searchWidth     int
 }
+
+// maxSearchWidth is the largest hnsw.ef_search pgvector accepts.
+const maxSearchWidth = 1000
 
 func defaultPoolSettings() poolSettings {
 	return poolSettings{maxOpenConns: 10, maxIdleConns: 3, connMaxLifetime: 30 * time.Minute}
@@ -33,6 +41,13 @@ func WithPool(maxOpenConns, maxIdleConns int, connMaxLifetime time.Duration) Opt
 	return func(s *poolSettings) {
 		s.maxOpenConns, s.maxIdleConns, s.connMaxLifetime = maxOpenConns, maxIdleConns, connMaxLifetime
 	}
+}
+
+// WithSearchWidth sets the HNSW candidate-list size (pgvector hnsw.ef_search)
+// that Search runs with: wider finds more of the true nearest neighbours at the
+// cost of latency. 0 keeps the database's value; otherwise 1..1000.
+func WithSearchWidth(width int) Option {
+	return func(s *poolSettings) { s.searchWidth = width }
 }
 
 // validate rejects pool settings database/sql would silently reinterpret. The
@@ -47,6 +62,9 @@ func (s poolSettings) validate() error {
 	}
 	if s.connMaxLifetime <= 0 {
 		return fmt.Errorf("memory: ConnMaxLifetime must be positive")
+	}
+	if s.searchWidth < 0 || s.searchWidth > maxSearchWidth {
+		return fmt.Errorf("memory: search width %d outside 1..%d (0 keeps the database default)", s.searchWidth, maxSearchWidth)
 	}
 	return nil
 }
@@ -69,7 +87,7 @@ func NewPostgres(ctx context.Context, dsn string, dimensions int, options ...Opt
 	db.SetMaxOpenConns(settings.maxOpenConns)
 	db.SetMaxIdleConns(settings.maxIdleConns)
 	db.SetConnMaxLifetime(settings.connMaxLifetime)
-	p := &Postgres{db: db, Dimensions: dimensions}
+	p := &Postgres{db: db, Dimensions: dimensions, searchWidth: settings.searchWidth}
 	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, err
@@ -182,10 +200,38 @@ func (p *Postgres) Search(ctx context.Context, scope string, embedding []float32
 		limit = 100
 	}
 	literal := VectorLiteral(embedding)
-	rows, err := p.db.QueryContext(ctx, searchSQL, scope, literal, limit)
+	if p.searchWidth == 0 {
+		rows, err := p.db.QueryContext(ctx, searchSQL, scope, literal, limit)
+		if err != nil {
+			return nil, err
+		}
+		return scanResults(rows)
+	}
+	// A configured width is set with is_local=true inside a read-only
+	// transaction, so it reverts at commit and never reaches another statement
+	// that later reuses this pooled connection. set_config takes the value as a
+	// bind parameter; a session that has not loaded pgvector yet keeps it as a
+	// placeholder that pgvector adopts when the query below loads the library.
+	tx, err := p.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return nil, err
 	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "SELECT set_config('hnsw.ef_search',$1,true)", strconv.Itoa(p.searchWidth)); err != nil {
+		return nil, fmt.Errorf("memory: search width: %w", err)
+	}
+	rows, err := tx.QueryContext(ctx, searchSQL, scope, literal, limit)
+	if err != nil {
+		return nil, err
+	}
+	out, err := scanResults(rows)
+	if err != nil {
+		return nil, err
+	}
+	return out, tx.Commit()
+}
+
+func scanResults(rows *sql.Rows) ([]Result, error) {
 	defer rows.Close()
 	out := []Result{}
 	for rows.Next() {

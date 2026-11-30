@@ -56,7 +56,7 @@ func main() {
 	defer api.Close()
 	if cfg.AIMemory {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		memory, err := aimemory.NewPostgres(ctx, cfg.CatalogDSN, cfg.EmbeddingDimensions, aimemory.WithPool(cfg.AIMemoryPool.MaxOpenConns, cfg.AIMemoryPool.MaxIdleConns, cfg.AIMemoryPool.ConnMaxLifetime))
+		memory, err := aimemory.NewPostgres(ctx, cfg.CatalogDSN, cfg.EmbeddingDimensions, aimemory.WithPool(cfg.AIMemoryPool.MaxOpenConns, cfg.AIMemoryPool.MaxIdleConns, cfg.AIMemoryPool.ConnMaxLifetime), aimemory.WithSearchWidth(cfg.AIMemorySearchWidth))
 		cancel()
 		if err != nil {
 			slog.Error("AI memory initialization", "error", err)

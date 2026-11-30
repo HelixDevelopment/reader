@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -14,7 +15,7 @@ var configKeys = []string{
 	"HELIX_CATALOG_POOL_MAX_OPEN_CONNS", "HELIX_CATALOG_POOL_MAX_IDLE_CONNS",
 	"HELIX_CATALOG_POOL_LIFETIME_SECONDS",
 	"HELIX_AI_MEMORY_POOL_MAX_OPEN_CONNS", "HELIX_AI_MEMORY_POOL_MAX_IDLE_CONNS",
-	"HELIX_AI_MEMORY_POOL_LIFETIME_SECONDS",
+	"HELIX_AI_MEMORY_POOL_LIFETIME_SECONDS", "HELIX_AI_MEMORY_EF_SEARCH",
 }
 
 func cleanEnvironment(t *testing.T) {
@@ -168,5 +169,50 @@ func TestHSTSAndProxyTrustEnvironment(t *testing.T) {
 	t.Setenv("HELIX_TRUST_PROXY_TLS", "maybe")
 	if _, err := FromEnv(); err == nil {
 		t.Error("HELIX_TRUST_PROXY_TLS=maybe accepted")
+	}
+}
+
+// HRD-027: the HNSW search width (pgvector hnsw.ef_search) was not settable
+// anywhere in the product, so a deployment could not trade vector-search
+// latency for recall. Unset keeps pgvector's own default; any value outside
+// pgvector's accepted range 1..1000 is refused at startup instead of failing
+// on the first search.
+func TestAIMemorySearchWidth(t *testing.T) {
+	for _, test := range []struct {
+		value string
+		want  int
+		err   bool
+	}{
+		{"", 0, false},
+		{"1", 1, false},
+		{"40", 40, false},
+		{"400", 400, false},
+		{"1000", 1000, false},
+		{"0", 0, true},
+		{"-5", 0, true},
+		{"1001", 0, true},
+		{"4oo", 0, true},
+		{" 400", 0, true},
+	} {
+		t.Run("value "+test.value, func(t *testing.T) {
+			cleanEnvironment(t)
+			t.Setenv("HELIX_AI_MEMORY_EF_SEARCH", test.value)
+			cfg, err := FromEnv()
+			if test.err {
+				if err == nil {
+					t.Fatalf("HELIX_AI_MEMORY_EF_SEARCH=%q accepted as %d", test.value, cfg.AIMemorySearchWidth)
+				}
+				if !strings.Contains(err.Error(), "HELIX_AI_MEMORY_EF_SEARCH") {
+					t.Fatalf("error %q does not name the variable", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("HELIX_AI_MEMORY_EF_SEARCH=%q rejected: %v", test.value, err)
+			}
+			if cfg.AIMemorySearchWidth != test.want {
+				t.Fatalf("HELIX_AI_MEMORY_EF_SEARCH=%q gave %d, want %d", test.value, cfg.AIMemorySearchWidth, test.want)
+			}
+		})
 	}
 }

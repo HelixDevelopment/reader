@@ -35,6 +35,9 @@ type Config struct {
 	AccessLog     bool
 	CatalogPool   Pool
 	AIMemoryPool  Pool
+	// AIMemorySearchWidth is the pgvector hnsw.ef_search used by AI-memory
+	// search (HELIX_AI_MEMORY_EF_SEARCH, 1..1000); 0 keeps the database default.
+	AIMemorySearchWidth int
 }
 
 // Pool bounds one PostgreSQL connection pool. Limits are coordinated with
@@ -69,6 +72,13 @@ func FromEnv() (Config, error) {
 			return c, fmt.Errorf("HELIX_EMBEDDING_DIMENSIONS must be between 1 and 2000")
 		}
 		c.EmbeddingDimensions = n
+	}
+	if v, ok := os.LookupEnv("HELIX_AI_MEMORY_EF_SEARCH"); ok && v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 || n > 1000 {
+			return c, fmt.Errorf("HELIX_AI_MEMORY_EF_SEARCH must be an integer between 1 and 1000")
+		}
+		c.AIMemorySearchWidth = n
 	}
 	if c.AIMemory && c.CatalogDSN == "" {
 		return c, fmt.Errorf("HELIX_AI_MEMORY requires HELIX_POSTGRES_DSN")
