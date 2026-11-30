@@ -1,0 +1,6 @@
+FAIL core/go.mod go = '1.27.3' want 1.26.8
+FAIL server/go.mod go = '1.27.3' want 1.26.8
+FAIL server/Dockerfile go = '1.27.3' want 1.26.8
+FAIL README.md go = '1.27.3' want 1.26.8
+FAIL docs/user_guide.md go = '1.27.3' want 1.26.8
+FAIL docs/developer_guide.md go = '1.27.3' want 1.26.8

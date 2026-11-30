@@ -1,0 +1,14 @@
+# RED (round 3): gates in a clone with gitignored .helix-verify third-party files | head 1ed0d3c24ef3b151a25498bf143fc19489dd7602 | 2026-11-30T14:54:41Z
+GATE gofmt_clean PASS
+GATE build_evidence_manifest_check PASS
+GATE cm_machine_evidence_at_every_gate PASS
+GATE cm_ledger_row_typed_from_closed_vocabulary PASS
+GATE cm_pr_delivery_anchor_wired PASS
+GATE cm_pr_delivery_account_name_free PASS
+GATE pr_delivery_config_valid PASS
+FAIL .helix-verify/git-repos/x/go.mod: go 1.24.4, want 1.27.3
+FAIL .helix-verify/git-repos/y/go.mod: go 1.16, want 1.27.3
+FAIL .helix-verify/git-repos/x/Dockerfile: line 1: golang 1.16-alpine, want 1.27.3
+GATE go_toolchain_pin_check FAIL (exit 1)
+GATE go_toolchain_pin_selftest FAIL (exit 1)
+=== local gates: 7/9 passed
