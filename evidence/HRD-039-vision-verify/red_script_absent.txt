@@ -1,0 +1,22 @@
+# RED baseline (UNIT-CLASS, host, 2026-11-30T15:24:03Z): tests/test_vision_verify.py run BEFORE scripts/vision_verify.py exists
+# head: 52526ca772160969b2f736cc6f25d2e1a023c28a (github/main); cmd: python3 -m unittest -v tests.test_vision_verify
+test_vision_verify (unittest.loader._FailedTest.test_vision_verify) ... ERROR
+
+======================================================================
+ERROR: test_vision_verify (unittest.loader._FailedTest.test_vision_verify)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vision_verify
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/milosvasic/.cache/claude-tmp/hrd-vision/reader/tests/test_vision_verify.py", line 38, in <module>
+    import vision_verify as V  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'vision_verify'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+exit=1
