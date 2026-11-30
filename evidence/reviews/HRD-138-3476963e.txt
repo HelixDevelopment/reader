@@ -1,0 +1,212 @@
+VERDICT: NO-GO
+HEAD: 3476963e8ca4291b3efee564386ef4a286b2cd61
+
+Independent review (§11.4.209, Opus, effort xhigh as requested; effort is not readable from inside the session, §11.4.231(F.2)),
+round 1 of PR #45 (HRD-138, follow-ups of the PR 43 review). The reviewer is not the author.
+Base: 52526ca772160969b2f736cc6f25d2e1a023c28a (PR 43 merge). Fresh clone and worktrees under ~/.cache/claude-tmp/rev-pr45/ only.
+Nothing was committed, pushed or posted. No container or GUI was used.
+
+== Why NO-GO (one sentence) ==
+The m1 fix is correct in the code, but its committed proof covers only two of the three categories the fix names: a reviewer
+mutant that stops naming duplicates (X03) passes the whole suite and brings the m1 defect back for duplicates. A finding on the
+evidence that proves this batch is never minor-class (§11.4.235(D), §11.4.276(G.2)), so this round cannot end GO-with-follow-ups.
+The fix is small: one more test case and one more standing mutant (see I1).
+
+== Checks run (all on this head unless stated) ==
+History and PR
+- One commit, 3476963, parent 52526ca. 9fb7f0f (PR 43 head) is an ancestor. No merge commits. No history rewrite.
+- Trailers: "Roadmap-Item: HRD-138" and "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".
+- PR state OPEN, MERGEABLE. The HELIX-REVIEWER-REPORT comment ("no reviewer possible") is present for this head, which matches
+  author_only_reviewer_policy=report-and-merge.
+RED (re-run)
+- Head tests against the base engine: 2 FAIL + 1 ERROR, exactly the three tests in evidence/registry-pr3/RED-tests-before-engine-fix.txt
+  (message not naming links: FAIL; non-list shapes: ERROR; import under a dirty baseline: FAIL). Line numbers match.
+- PR 43 committed tests against the e8e8264 engine: 3 failures, matching RED-pr43-committed-tests-vs-e8e8264-engine.txt (m7).
+- The engine change is test-first: the three new engine tests fail on the base engine and pass on head.
+GREEN (re-run)
+- python3 -m unittest tests.test_workable_items: 95 tests OK (skipped=1 without reportlab, 0 skipped with it).
+- PYTHONPATH=~/.cache/helix-docs-deps python3 scripts/verify_workable_items.py: pass 207 / fail 0 (rc 0).
+  Without reportlab: 206 / 1, the only FAIL is mutation-pdf-values-unescaped (expected without the PDF library).
+- scripts/gates/run_local_gates.sh: 7/7 passed. tests.test_helixqa_banks: 28 OK. tests.test_pr_deliver: 55 OK.
+- evidence/registry-pr3/SHA256SUMS: 7 of 7 OK. ENVIRONMENT.txt numbers (207/0, 206/1, 95 tests) match the runs above (m6 resolved).
+Standing mutants (scripts/verify_workable_items.py)
+- composes-existence-first-id-only, composes-duplicate-adjacent-only and composes-self-link-allowed now change only the update
+  check (single layer) and target test_update_composes_with_checks_hold_on_a_dirty_baseline; the wrong equivalence comment is gone.
+- New: validator-composes-non-terminal-only, -case-insensitive, -first-link-only, -shape-unchecked, -message-unnamed; and
+  validator-composes-unchecked is re-anchored. Every anchor string occurs exactly once in the engine. All are killed by the intended
+  test (verify 207/0); shape-unchecked is killed through an ERROR.
+Registry and exports (copies of the DB only, primary DB untouched)
+- Schema unchanged. HRD-138 added. Changed: HRD-056, HRD-132, HRD-133, HRD-136, HRD-137. Nine new history events (281-289), all
+  actor AI; the existing history is an unchanged prefix. meta.rehash_log unchanged; other tables unchanged.
+- validate PASS (138 items, integrity ad71f303...). diff PASS.
+- Export: Issues/Fixed .md and .html byte-identical to the committed files (no hand edits); PDF text identical; the HelixTrack outbox
+  is equal except generated_at.
+References (n3)
+- check_registry_references.py: NOWHERE 29 at base and at head (the claim holds). OWNED-BY-UNDELIVERED-WORK 10 -> 8 and
+  OWNED-BY-PENDING-PR 3 -> 5: the two go_toolchain paths moved to pending PR. PR #44 is OPEN (HRD-125) and adds exactly those files.
+Verdict copy
+- evidence/reviews/HRD-133-9fb7f0f0.txt: sha256 0cc10c446a1f80a4a3b1bba749413f91bdcfc6093f6a3917db94822ec8cbe3b3 (matches the cited
+  value), byte-identical (cmp) to the reviewer's rev-pr43b/review.txt. Line 1 "VERDICT: GO", line 2 HEAD 9fb7f0f040d3..., qualifier
+  GO-with-follow-ups. PR 43 was merged at head 9fb7f0f (merge commit 52526ca). Credential grep over the file: 0 hits.
+HRD-056 SHAPE-INCOMPLETE statement (m9), facts re-measured with control needles
+- evidence/hrd056/result.json has no fingerprint key. qa/headers/probe_headers.sh: 0 hits for sha256. The PR 40 verdict file:
+  0 hits for probe/binary/built, against 1 hit for VERDICT (positive control). The statement is true.
+HRD-137 retitle (m5)
+- The narrowed claim is true: the banks merged by PR 42 contain 113 http steps; the 2026-11-23 run (green-1.txt) has 111.
+  HLX-CAT-007 gained 2 range steps. The 2026-11-23 run itself is real (green-1.txt line 147: "34 cases — 32 PASS, 0 FAIL, 2 SKIP").
+HRD-138 structure
+- One parent item with sub-parts m1-m9 and n1-n6; no separate items minted for them; no duplicate of an existing item found
+  (§11.4.214). It links HRD-133, HRD-137, HRD-136, HRD-056, HRD-132 and HRD-021.
+
+== Reviewer probes (scratch DBs only; probe_r3.py sha256 1e4f56f848600080fab5d7bde6b9707789bf7d82793dbb32ff67cf97cb031786) ==
+Outputs: work/probe_r3_head.txt (sha256 cee623d6...) and work/probe_r3_base.txt (sha256 2a16fbea...).
+"Dirty baseline" = composes_with set by a raw edit plus a recorded hash refresh (an out-of-band edit), as in the author's tests.
+- Q1  composes_with column holding invalid JSON: validate rc 2 "error: Expecting value: line 1 column 1 (char 0)" on base and head.
+- Q2  dirty [HRD-004, HRD-999], then an unrelated `add` (which mints HRD-004): head REFUSED (rc 2, new string "(unknown HRD-999)");
+      base accepted (rc 0).
+- Q3  dirty [b, b], import "b, b, b": accepted on base and head.
+- Q4  clean registry, import "b, c, b" (non-adjacent duplicate): refused on base and head.
+- Q5  clean registry, import "b, self" (self-link not first): refused on base and head.
+- Q6  dirty [b, b], import "b, b, c, c": head refused ("duplicate HRD-002, HRD-003"); base accepted. (m1 fix works.)
+- Q7  dirty [HRD-999], import "HRD-999, HRD-998": head refused; base accepted. (m1 fix works.)
+- Q8  clean registry, import "b, " (empty token): refused on base and head ("unknown " with an empty id).
+- Q9  dirty [HRD-998, HRD-999], import "HRD-999" (a partial repair): head REFUSED; base accepted.
+- Q10 dirty, full repair through update: accepted on head.
+
+== Reviewer mutants (14 new, X01-X14; none overlap PR 42/43 reviews or the standing set) ==
+Harness: work/mutants_r3.py (sha256 01abd56425c17fe37abfcd0a20438c1fde2256186438944a0c93d5198e0114cf). Each mutant applied to a
+throw-away worktree, then the full unit suite and the probes; the engine was restored after each one and its sha256 re-checked
+(f31f164f..., restored=True for all 14). Run twice: run1 sha256 dbd9da83..., run2 sha256 bd8d09d3...; the verdicts (suite rc, failing
+tests, probes that changed) are identical; the only byte difference is the integrity hash printed by Q2a under X06, which depends on
+scratch-DB timestamps.
+  id   change                                              unit suite                                   probes changed
+  X01  validator: duplicate only when adjacent             SURVIVES                                     Q4 (accepted)
+  X02  validator: self-link only in first position         SURVIVES                                     Q5 (accepted)
+  X03  message: duplicate category not named              SURVIVES                                     Q4 text, Q6 (accepted)
+  X04  message: unknown category not named                killed (message test)                        Q2, Q7, Q8, Q9
+  X05  commit gate compares item ids, not error strings    killed (import dirty-baseline test)          Q2, Q6, Q7, Q9
+  X06  report only when two or more problems               killed (3 tests)                             8 probes
+  X07  empty link not counted as unknown                   SURVIVES                                     Q8 (accepted, stores "")
+  X08  shape: list check only                              killed (shape test)                          -
+  X09  shape: element check only                           killed (shape test)                          -
+  X10  shape: accepts a dict                               killed (shape test)                          -
+  X11  duplicate threshold 3                               killed (2 tests)                             Q3, Q4, Q6
+  X12  shape: first element only                           killed (shape test)                          -
+  X13  import-md silently de-duplicates composes           SURVIVES                                     Q3, Q4, Q6 (accepted)
+  X14  shape error swallowed                               killed (shape test)                          -
+Result: 9 of 14 killed by the suite; 5 survive the suite (X01, X02, X03, X07, X13); all 5 are killed by the probes.
+
+== Findings ==
+Critical: none.
+
+Important
+
+I1  important  source-defect (§11.4.235(D): a reviewer-authored mutation survives the proof of this batch's m1 fix, §11.4.194(6)(d)).
+    The m1 proof does not cover duplicates, so the m1 defect can come back for duplicates without any test failing.
+    - The fix names three categories in the message: duplicate, self-link, unknown. The commit message and HRD-138 say import-md
+      "cannot worsen" composes_with any more.
+    - The two m1 tests only move from [b, b] to [b, HRD-999, a] (an unknown id plus a self-link). The code comment and the test
+      comment scope m1 to "another unknown id, a self-link".
+    - X03 (drop the ids from the "duplicate" part of the message) passes all 95 tests. Under X03, Q6 (dirty [b, b], import
+      "b, b, c, c") is ACCEPTED and stores [b, b, c, c]. That is exactly the m1 defect, for the duplicate category.
+    - The head engine itself refuses Q6, so the behaviour is right; what is missing is the evidence.
+    - Class members of m1 (a worse state that reads the same), for §11.4.276(C):
+        unknown id added: tested.
+        self-link added: tested (only together with an unknown id).
+        new duplicated id: NOT tested (this finding).
+        more copies of an already-duplicated id ([b, b] -> [b, b, b], Q3): accepted on head; see nit N2.
+    - Why it blocks: §11.4.276(G.2) says a finding that touches the evidence that proves this batch is never minor-class.
+    Fix:
+    - Add a duplicate-growth case to test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline (dirty [b, b], import
+      "b, b, c, c", refused, links unchanged).
+    - In test_validate_composes_with_message_names_the_offending_links, assert that the duplicate part names the ids.
+    - Adopt X03 as a standing mutant in scripts/verify_workable_items.py (§11.4.276(D): reviewer-surviving mutants are adopted
+      verbatim and must fail the suite before the next review).
+
+Minor
+
+F1  minor  source-defect (severity minor). False refusals under a dirty baseline (§11.4.201(1)); a regression against the base engine.
+    - Naming the offenders makes every change of the offender set a "new" error string, including changes that make things better.
+    - Q2: dirty [HRD-004, HRD-999]; an unrelated `add` that mints HRD-004 is refused on head (rc 2), accepted on base (rc 0).
+    - Q9: dirty [HRD-998, HRD-999]; a partial repair by import-md to [HRD-999] is refused on head, accepted on base.
+    - Reachability is as narrow as m1: a dirty baseline needs an out-of-band edit and hash recompute. A full repair through
+      update still works (Q10), so no data is lost and nothing is blocked for good. That is why this is minor.
+    - docs/workable-items.md line 41 explains why the message names the links but not this side effect.
+    Fix (suggested): compare per item and per category in commit_write: refuse only when an item gains an offender id, a category,
+    or a copy of a duplicated id that the baseline did not have. That also fixes Q3 (nit N2). Add a test for Q2 and Q9.
+    Document the rule.
+
+F2  minor  test-instrumentation. The m3 class was closed one instance at a time (§11.4.276(C)).
+    - m3 named three gaps (R04 closed items, R07 id case, R08 links after the first); exactly those three are now covered.
+    - Other members of the same class "validator detection by position or token" still survive the suite. Each removes detection that
+      the base engine had (Q4, Q5, Q8 are refused on both base and head), and each sits on a line this PR rewrote:
+        X01: a duplicate is detected only when adjacent. Under it, a clean-registry import of "b, c, b" is accepted.
+        X02: a self-link is detected only in first position. Under it, "b, self" is accepted.
+        X07: an empty link is not counted as unknown. Under it, "b, " is accepted and stores "".
+    - X13 (import-md silently de-duplicates) also survives: no test pins that import-md keeps the exact list it read and lets the
+      validator refuse it.
+    - Text-only observation, not run: the old string of X07 equals the anchor of the standing mutants validator-composes-case-
+      insensitive and validator-composes-first-link-only. So verify_workable_items.py on an X07 engine would report a missing
+      anchor. That would be a non-semantic kill; the unit suite does not catch X07.
+    Fix: add the three cases (validator, and import-md on a clean registry) and adopt X01, X02, X07 and X13 as standing mutants.
+
+F3  minor  process-doc (§11.4.197, §11.4.226). The m9 re-run is owed but sits in no acceptance criteria.
+    - HRD-056 now states honestly that its RUNTIME evidence is SHAPE-INCOMPLETE (no server fingerprint). It says the re-run is
+      "owned by HRD-132" and "tracked by HRD-138".
+    - HRD-132's acceptance is unchanged and does not mention a fingerprinted re-run. HRD-138's acceptance only says
+      "m9 owner recorded".
+    - So HRD-056 stays Completed on SHAPE-INCOMPLETE evidence, and no item would fail its closure without the re-run.
+    Fix: put "re-run qa/headers/probe_headers.sh recording the server binary sha256 or commit, evidence with sha256" into the
+    acceptance of HRD-132 (or HRD-138).
+
+F4  minor  process-doc (§11.4.214, §11.4.6). m5 is only partly resolved in HRD-137.
+    - Overlap: the title and acceptance still take ownership of helix-web.yaml ("helix-web.yaml lands with the web run"). The
+      description says that is HRD-038's scope.
+    - Stale reproduction field: "No live run of these banks exists in the repository: UNCONFIRMED until searched at item start".
+      The description now cites the 2026-11-23 live run and its evidence.
+    - "34 banks": green-1.txt line 147 says "34 cases"; the summary counts cases, not banks.
+    - "run twice": the copied HRD-021 text cites green-2.txt and red-mutant.txt. Neither file is in the tree (only
+      PROVENANCE.txt and green-1.txt), and PROVENANCE.txt does not mention a second run. The claim is UNCONFIRMED from the tree.
+      The source is pre-existing in HRD-021.
+    - The forensic_anchor still says "round 2 minor findings" of PR 42. `update` has no --anchor option, so the correction lives
+      only in the description. Record that limit, or add the option.
+    Fix: retitle and rewrite the acceptance without helix-web.yaml (link HRD-038 instead), refresh the reproduction field, and
+    write "34 cases" and the single-run fact.
+
+Nits
+N1  Pre-existing, sibling of m4: a composes_with column holding invalid JSON gives an opaque "error: Expecting value..." from validate
+    (rc 2, no item named, not reported as tamper), and a hash refresh through the engine raises a JSONDecodeError traceback (Q1).
+N2  Q3: dirty [b, b], import "b, b, b" is accepted on head. The message compares offender sets, not the number of copies. It is
+    covered by the F1 fix.
+N3  HRD-137 description still ends "Composes with HRD-021 and HRD-135." while it now links five items. HRD-038 and HRD-021 do not
+    link back to HRD-137 (one-way links).
+N4  HRD-133 is still In progress after PR 43 merged and its verdict was committed. Its closure is not recorded as owed in HRD-138.
+N5  The PR body's Evidence section says "none cited by the commits", but the commit message cites the RED file (without its sha256,
+    §11.4.297(E)). GREEN-tests.txt has no command line, and its count of 123 (95 + 28) is not labelled.
+N6  HRD-138 says "Nits n1-n6 are recorded as sub-parts below", but no nit text follows; the nits appear only by name.
+N7  Pre-existing: docs/gap-register-item-map-2026-11-23.md line 10 says "The tool has no link/composes command". It is a dated
+    snapshot and is no longer true.
+
+== Resolution of the PR 43 findings ==
+m1  code resolved (Q6 and Q7 refused on head, accepted on base); proof incomplete (I1); side effect F1.
+m2  resolved: the three update-level standing mutants are single-layer and killed by the new dirty-baseline test.
+m3  the three named instances resolved; the class is not enumerated (F2).
+m4  resolved: shape errors are reported, no traceback; X08, X09, X10, X12 and X14 are killed by the shape test.
+m5  partly resolved (F4).
+m6  resolved (numbers match this review's runs).
+m7  resolved (new RED file reproduced: 3 failures).
+m8  resolved (docs line 41); F1's side effect is not documented.
+m9  honestly recorded on HRD-056; the re-run is in no acceptance (F3).
+n1, n3, n4, n5  resolved.
+n2, n6  recorded only (history is append-only); acceptable.
+
+== Counts ==
+critical 0, important 1, minor 4, nit 7.
+Finding layers: I1 source-defect (important); F1 source-defect (minor); F2 test-instrumentation; F3 and F4 process-doc;
+N1-N7 nits. I1 is not minor-class, so the verdict is NO-GO, not GO-with-follow-ups. F1-F4 and the nits are minor-class: they may
+be fixed in round 2 or filed as follow-ups.
+
+== UNCONFIRMED ==
+- verify_workable_items.py was not run on the reviewer-mutant engines; the X07 anchor overlap is read from the text.
+- Whether green-2.txt and red-mutant.txt (cited by HRD-021) exist outside this tree.
+- The live behaviour of any HelixQA bank (not run, by instruction: no containers).

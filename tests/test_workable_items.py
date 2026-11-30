@@ -871,6 +871,7 @@ class WorkableItemsTest(unittest.TestCase):
         self.assertEqual(len(second), 1)
         self.assertNotEqual(first, second)
         self.assertIn(f"{KEY}-999", second[0])
+        self.assertIn(f"duplicate {b}", first[0])
 
     def test_import_md_cannot_worsen_composes_with_under_a_dirty_baseline(self):
         # m1: the registry already carries a composes_with error; an import must not add unknown or self links.
@@ -885,6 +886,60 @@ class WorkableItemsTest(unittest.TestCase):
             wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="probe")
         self.assertIn("refused", str(caught.exception))
         self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, b])
+
+    def import_links(self, atm, before, after):
+        """Export, edit the composes line of one open item in Issues.md, import with --allow-overwrite semantics."""
+        wi.export(self.db, self.docs, include_pdf=False)
+        text = self.docs / "Issues.md"
+        body = text.read_text()
+        start = body.index(f"[{atm}]")
+        line = re.compile(r"\*\*Composes with:\*\* [^\n]*").search(body, start)
+        self.assertEqual(line.group(0), "**Composes with:** " + (", ".join(before) if before else "None recorded"))
+        text.write_text(body[:line.start()] + "**Composes with:** " + after + body[line.end():])
+        return wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="probe")
+
+    def test_import_md_refuses_growth_in_every_category_under_a_dirty_baseline(self):
+        # I1/F1/N2: the class is "a worse offender set": a new duplicated id, more copies of a duplicated id,
+        # a new unknown id, a self-link. Each is refused and leaves the stored links unchanged.
+        a, b = self.add(), self.add()
+        c = self.add()
+        self.set_links(a, [b, b])
+        for after in (f"{b}, {b}, {c}, {c}", f"{b}, {b}, {b}", f"{b}, {b}, {KEY}-999", f"{b}, {b}, {a}"):
+            with self.assertRaises(ValueError, msg=after) as caught:
+                self.import_links(a, [b, b], after)
+            self.assertIn("refused", str(caught.exception), after)
+            self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b, b], after)
+
+    def test_clean_registry_import_refuses_non_adjacent_duplicate_late_self_link_and_empty_link(self):
+        # F2: class members of "detection by position or token", on a clean registry, through import-md,
+        # which must keep exactly the list it read (no silent de-duplication) and let the validator refuse it.
+        a, b, c = self.add(), self.add(), self.add()
+        for after in (f"{b}, {c}, {b}", f"{b}, {a}", f"{b}, "):
+            with self.assertRaises(ValueError, msg=after):
+                self.import_links(a, [], after)
+            self.assertEqual(wi.require_item(self.db, a)["composes_with"], [], after)
+
+    def test_validate_composes_with_detects_each_member_of_the_position_and_token_class(self):
+        # F2: non-adjacent duplicate, self-link in a later position, empty link, via the validator alone.
+        a, b, c = self.add(), self.add(), self.add()
+        for bad, word in (([b, c, b], "duplicate"), ([b, a], "self-link"), ([b, ""], "unknown"), ([a, b], "self-link")):
+            self.set_links(a, bad)
+            found = self.errors_containing(f"{a}: composes_with")
+            self.assertEqual(len(found), 1, (bad, found))
+            self.assertIn(word, found[0], (bad, found))
+
+    def test_writes_that_improve_a_dirty_composes_with_are_accepted(self):
+        # F1 (Q2, Q9, Q10): offender sets are compared per item and per category, so improving writes pass.
+        a, b = self.add(), self.add()
+        self.set_links(a, [f"{KEY}-003", f"{KEY}-999"])  # KEY-003 is the next id: a dangling link that an unrelated add resolves
+        self.assertEqual(self.add(), f"{KEY}-003")
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [f"{KEY}-003", f"{KEY}-999"])
+        self.set_links(a, [f"{KEY}-998", f"{KEY}-999"])
+        self.import_links(a, [f"{KEY}-998", f"{KEY}-999"], f"{KEY}-999")  # partial repair by import
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [f"{KEY}-999"])
+        self.upd(a, composes_with=b)  # full repair through update
+        self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b])
+        self.assertEqual(wi.validate(self.db), [])
 
     def test_update_composes_with_checks_hold_on_a_dirty_baseline(self):
         # m2: with the same offender already in the baseline the validator's error string is unchanged, so

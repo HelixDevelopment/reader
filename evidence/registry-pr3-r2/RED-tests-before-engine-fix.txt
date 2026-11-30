@@ -1,0 +1,32 @@
+$ python3 -m unittest tests.test_workable_items   (new tests against the round-1 engine of 3476963: 1 FAIL + 1 ERROR, see the last lines)
+..................................F.....................s.........................................E
+======================================================================
+ERROR: test_writes_that_improve_a_dirty_composes_with_are_accepted (tests.test_workable_items.WorkableItemsTest.test_writes_that_improve_a_dirty_composes_with_are_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 935, in test_writes_that_improve_a_dirty_composes_with_are_accepted
+    self.assertEqual(self.add(), f"{KEY}-003")
+                     ~~~~~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 64, in add
+    return wi.add_item(self.db, new_item_args(**overrides))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 941, in add_item
+    commit_write(db, base)
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/scripts/workable_items.py", line 915, in commit_write
+    raise ValueError("refused; the change would leave the registry invalid: " + "; ".join(introduced[:5]))
+ValueError: refused; the change would leave the registry invalid: HRD-001: composes_with must list distinct existing item ids other than the item itself (unknown HRD-999)
+
+======================================================================
+FAIL: test_import_md_refuses_growth_in_every_category_under_a_dirty_baseline (tests.test_workable_items.WorkableItemsTest.test_import_md_refuses_growth_in_every_category_under_a_dirty_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 908, in test_import_md_refuses_growth_in_every_category_under_a_dirty_baseline
+    with self.assertRaises(ValueError, msg=after) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised : HRD-002, HRD-002, HRD-002
+
+----------------------------------------------------------------------
+Ran 99 tests in 22.433s
+
+FAILED (failures=1, errors=1, skipped=1)
