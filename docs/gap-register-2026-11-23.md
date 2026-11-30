@@ -269,6 +269,7 @@ Totals by category: Build 1, Docs 2, Governance 2, HelixQA/Vision 2, Performance
 - Severity: High; Category: Governance; Owner suggestion: operator
 - Evidence: gates_run.txt: CM-HELIX-DEPS-REF-MATCHES-GITLINK FAIL (27 deps, 4 DRIFT); root has gitlink submodules/claude_toolkit without .gitmodules mapping (git submodule status --recursive fatal)
 - Root cause (UNCONFIRMED unless stated): UNCONFIRMED whether drift is root manifest or nested constitution manifests; claude_toolkit gitlink unmapped is documented in docs/upstream-issues/claude_toolkit-challenges-gitlink.md.
+- Follow-up note (2026-11-30): the hub manifest drift observed at constitution 6d93ccd1 is recorded, with its upstream resolution, in docs/upstream-issues/constitution-helix-deps-ref-drift.md.
 - Proposed fix: Operator-gated: refresh manifests or pins; fix .gitmodules mapping via fetch+merge on main (no force).
 - Required test types: full-automation
 - Workable-item draft: Type Task; Title: "helix-deps.yaml drift against gitlinks (4 DRIFT: llmctl, containers, claude_toolkit, llama.cpp)"; Description: see Evidence and Root cause above; Acceptance: Gate exit 0 on real tree.
