@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: KOReader sync (kosync) protocol.
+# Reference status codes: duplicate registration = 402 (errors.lua 2002), unknown document = 200 {}.
+# STATEFUL: run against a fresh Redis (qa/isolation/run_helixqa_container.sh starts a per-run redis) - the cases are ordered and
+# HLX-KOS-001 creates the user the later cases use. The key is the 32-char KOReader digest.
+version: "1.0"
+name: "Helix Reader KOSync"
+description: "Registration, authentication and progress round trip of the KOReader sync endpoints"
+metadata: {app: "helix-server", stateful: true, requires: "redis"}
+test_cases:
+  - id: HLX-KOS-001
+    name: "registration creates the user (201) and a duplicate is 402 with the KOReader message"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "register", action: "http: POST /users/create", body: {username: "hq-kosync", password: "0123456789abcdef0123456789abcdef"}, expect_status: 201, expect_body_contains: '{"username":"hq-kosync"}', expected: "201"}
+      - {name: "duplicate is 402 not 409", action: "http: POST /users/create", body: {username: "hq-kosync", password: "0123456789abcdef0123456789abcdef"}, expect_status: 402, expect_body_contains: '"message":"Username is already registered."', expected: "402 + message"}
+    expected_result: "registration exact"
+  - id: HLX-KOS-002
+    name: "registration validates username shape, password length and JSON"
+    category: edge_case
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "username too short", action: "http: POST /users/create", body: {username: "x", password: "0123456789"}, expect_status: 400, expect_body_contains: '"message":"invalid username or password"', expected: "400"}
+      - {name: "password too short", action: "http: POST /users/create", body: {username: "hq-shortpw", password: "short"}, expect_status: 400, expect_body_contains: '"message":"invalid username or password"', expected: "400"}
+      - {name: "not JSON", action: "http: POST /users/create", body: "junk", expect_status: 400, expect_body_contains: '"message":"invalid user request"', expected: "400"}
+    expected_result: "validation exact"
+  - id: HLX-KOS-003
+    name: "authorize accepts the right key and rejects wrong, missing and unknown credentials"
+    category: security
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "valid", action: "http: GET /users/auth", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_contains: '{"authorized":"OK"}', expected: "authorized"}
+      - {name: "wrong key", action: "http: GET /users/auth", headers: {x-auth-user: "hq-kosync", x-auth-key: "wrongwrongwrong"}, expect_status: 401, expect_body_contains: '"message":"invalid username or password"', expected: "401"}
+      - {name: "no headers", action: "http: GET /users/auth", expect_status: 401, expect_body_contains: '"message":"invalid username or password"', expected: "401"}
+      - {name: "unknown user", action: "http: GET /users/auth", headers: {x-auth-user: "hq-nobody", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 401, expect_body_not_contains: "authorized", expected: "401"}
+    expected_result: "auth exact"
+  - id: HLX-KOS-004
+    name: "an unknown document answers 200 with an empty object (not 404)"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "unknown document", action: "http: GET /syncs/progress/hq-unknown-doc", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_contains: '{}', expected: "200 {}"}
+      - {name: "no progress fields leak", action: "http: GET /syncs/progress/hq-unknown-doc", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_not_contains: "percentage", expected: "empty"}
+    expected_result: "empty object"
+  - id: HLX-KOS-005
+    name: "progress written by one device is read back field-for-field"
+    category: functional
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "write progress", action: "http: PUT /syncs/progress", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, body: {document: "hq-doc-1", progress: "/body/p[3]", percentage: 0.42, device: "hq-dev", device_id: "hq-dev-1"}, expect_status: 200, expect_body_contains: '{"document":"hq-doc-1","timestamp":', expected: "ack with document + timestamp"}
+      - {name: "read back progress", action: "http: GET /syncs/progress/hq-doc-1", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_contains: '"document":"hq-doc-1","progress":"/body/p[3]","percentage":0.42,"device":"hq-dev","device_id":"hq-dev-1","timestamp":', expected: "exact record"}
+      - {name: "another document is still empty", action: "http: GET /syncs/progress/hq-doc-2", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_not_contains: "hq-doc-1", expected: "isolated per document"}
+    expected_result: "round trip exact"
+  - id: HLX-KOS-006
+    name: "progress write rejects out-of-range percentage, missing fields and unauthenticated callers"
+    category: edge_case
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "percentage 1.5", action: "http: PUT /syncs/progress", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, body: {document: "hq-doc-1", progress: "x", percentage: 1.5, device: "d"}, expect_status: 400, expect_body_contains: '"message":"missing or invalid progress fields"', expected: "400"}
+      - {name: "missing device", action: "http: PUT /syncs/progress", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, body: {document: "hq-doc-1", progress: "x", percentage: 0.5}, expect_status: 400, expect_body_contains: '"message":"missing or invalid progress fields"', expected: "400"}
+      - {name: "unauthenticated write", action: "http: PUT /syncs/progress", body: {document: "hq-doc-9", progress: "x", percentage: 0.5, device: "d"}, expect_status: 401, expect_body_contains: '"message":"invalid username or password"', expected: "401"}
+      - {name: "rejected write did not clobber the stored record", action: "http: GET /syncs/progress/hq-doc-1", headers: {x-auth-user: "hq-kosync", x-auth-key: "0123456789abcdef0123456789abcdef"}, expect_status: 200, expect_body_contains: '"percentage":0.42', expected: "still 0.42"}
+    expected_result: "validation exact"

@@ -1,0 +1,21 @@
+RED original untracked tree (incl. web bank + hq-redis runner):
+ - helix-web.yaml:HLX-WEB-001: bad action 'playwright: navigate http://127.0.0.1:4173/'
+ - helix-web.yaml:HLX-WEB-001: bad action 'playwright: waitFor role=alert'
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: click role=button[name='Settings']"
+ - helix-web.yaml:HLX-WEB-001: bad action 'playwright: fill input[autocomplete=username] hq-reader'
+ - helix-web.yaml:HLX-WEB-001: bad action 'playwright: fill input[type=password] hq-password'
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: click role=button[name='Save']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: waitFor role=heading[name='Library']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: waitFor role=button[name='Open hq-comic']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: assertVisible role=button[name='Open hq-comic']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: assertVisible role=button[name='Open hq-novel']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: assertVisible role=button[name='Open hq-mixed']"
+ - helix-web.yaml:HLX-WEB-001: bad action "playwright: assertVisible role=button[name='Open hq-notes']"
+ - helix-web.yaml:HLX-WEB-002: bad action 'playwright: navigate http://127.0.0.1:4173/'
+ - helix-web.yaml:HLX-WEB-002: bad action "playwright: waitFor role=button[name='Open hq-comic']"
+ - helix-web.yaml:HLX-WEB-002: bad action 'playwright: fill input[type=search] hq-comic'
+ - helix-web.yaml:HLX-WEB-002: bad action "playwright: assertNotVisible role=button[name='Open hq-novel']"
+ - helix-web.yaml:HLX-WEB-002: bad action "playwright: assertVisible role=button[name='Open hq-comic']"
+ - runner: forbidden podman run[^\n]*--name (?!hrdiso-)
+ - runner: no hrdiso- container name
+ - runner: unguarded recursive remove

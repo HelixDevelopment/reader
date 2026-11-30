@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: authentication boundaries (Basic reader, Bearer admin).
+# Server under test is started with reader hq-reader/hq-password, admin token hq-admin-token.
+# Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk = hq-reader:hq-password ; aHEtcmVhZGVyOmJhZA== = hq-reader:bad
+version: "1.0"
+name: "Helix Reader authentication boundaries"
+description: "Read API and OPDS require Basic; admin routes require Bearer; wrong credentials are refused without leaking content"
+metadata: {app: "helix-server"}
+test_cases:
+  - id: HLX-AUTH-001
+    name: "read API refuses missing and wrong Basic credentials and leaks no catalog content"
+    category: security
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "no credentials", action: "http: GET /v1/works", expect_status: 401, expect_body_not_contains: "hq-comic", expected: "401 and no catalog data"}
+      - {name: "wrong password", action: "http: GET /v1/works", headers: {Authorization: "Basic aHEtcmVhZGVyOmJhZA=="}, expect_status: 401, expect_body_not_contains: "hq-comic", expected: "401 and no catalog data"}
+      - {name: "correct credentials", action: "http: GET /v1/works?q=hq-comic", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 200, expect_body_contains: '"canonical_title":"hq-comic"', expected: "200 with the comic"}
+    expected_result: "boundary exact"
+  - id: HLX-AUTH-002
+    name: "OPDS 1.2, OPDS 2.0 and OPDS-PSE page streams share the Basic boundary"
+    category: security
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "OPDS 1.2 anonymous", action: "http: GET /opds/1.2", expect_status: 401, expected: "401"}
+      - {name: "OPDS 2.0 anonymous", action: "http: GET /opds/2.0", expect_status: 401, expected: "401"}
+      - {name: "OPDS 1.2 publications anonymous", action: "http: GET /opds/1.2/publications", expect_status: 401, expected: "401"}
+      - {name: "PSE page anonymous", action: "http: GET /opds-pse/stream/file-3bb1892a70908d386e43a53b/0", expect_status: 401, expect_body_not_contains: "page-one", expected: "401 and no page bytes"}
+      - {name: "file content anonymous", action: "http: GET /v1/files/file-0c7538518cc9d10ab6552d95/content", expect_status: 401, expect_body_not_contains: "helixqa-fixture", expected: "401 and no file bytes"}
+    expected_result: "every reader surface protected"
+  - id: HLX-AUTH-003
+    name: "admin routes demand the exact bearer token and answer with the Helix error envelope"
+    category: security
+    priority: critical
+    platforms: [api]
+    steps:
+      - {name: "no token", action: "http: POST /v1/sources", body: {}, expect_status: 401, expect_body_contains: '{"error":"unauthorized","request_id":"', expected: "401 envelope"}
+      - {name: "wrong token", action: "http: POST /v1/sources", body: {}, headers: {Authorization: "Bearer wrong"}, expect_status: 401, expect_body_contains: '"error":"unauthorized"', expected: "401"}
+      - {name: "reader Basic credentials are not an admin credential", action: "http: GET /v1/scans", headers: {Authorization: "Basic aHEtcmVhZGVyOmhxLXBhc3N3b3Jk"}, expect_status: 401, expect_body_contains: '"error":"unauthorized"', expected: "401"}
+      - {name: "valid admin token reaches validation (400 on empty config, not 401)", action: "http: POST /v1/sources", body: {}, headers: {Authorization: "Bearer hq-admin-token"}, expect_status: 400, expect_body_contains: '"error":"source configuration rejected"', expected: "400 rejected"}
+      - {name: "valid admin token lists scan jobs", action: "http: GET /v1/scans", headers: {Authorization: "Bearer hq-admin-token"}, expect_status: 200, expect_body_contains: '{"jobs":[', expected: "200 jobs"}
+    expected_result: "admin boundary exact"
+  - id: HLX-AUTH-004
+    name: "admin scan lifecycle reports the fixture library (4 works, 4 files) and the epub parse warning"
+    category: functional
+    priority: high
+    platforms: [api]
+    steps:
+      - {name: "completed scan report", action: "http: GET /v1/scans", headers: {Authorization: "Bearer hq-admin-token"}, expect_status: 200, expect_body_contains: '"state":"succeeded"', expected: "scan succeeded"}
+      - {name: "report counts", action: "http: GET /v1/scans", headers: {Authorization: "Bearer hq-admin-token"}, expect_status: 200, expect_body_contains: '"report":{"works":4,"files":4,"removed":0,"warnings":["hq-novel.epub: metadata parse: epub: open zip: zip: not a valid zip file"]}', expected: "exact report"}
+    expected_result: "ingest report exact"
