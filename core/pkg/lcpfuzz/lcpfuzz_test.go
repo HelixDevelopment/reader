@@ -128,20 +128,13 @@ func seed(f *testing.F) {
 	}
 }
 
-// ci looks a member up the way encoding/json matches struct fields: exact name
-// first, otherwise case-insensitively. Documents holding two members whose
-// names differ only in case are skipped by the oracles (hasCaseDup), because
-// which one encoding/json keeps is not part of the contract under test.
+// ci looks a member up by its EXACT name: member names are case-sensitive
+// (HRD-115), so a wrongly cased member is not the member. Documents holding two
+// members whose names differ only in case are still skipped by the oracles
+// (hasCaseDup) to keep the oracle simple.
 func ci(m map[string]any, k string) (any, bool) {
-	if v, ok := m[k]; ok {
-		return v, true
-	}
-	for kk, v := range m {
-		if strings.EqualFold(kk, k) {
-			return v, true
-		}
-	}
-	return nil, false
+	v, ok := m[k]
+	return v, ok
 }
 
 func hasCaseDup(v any) bool {

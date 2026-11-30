@@ -1,0 +1,10 @@
+M1 no recursion into nested members => KILLED
+M2 never rename variants => KILLED
+M3 Link.UnmarshalJSON reads raw bytes => KILLED
+M4 rights not exact => KILLED
+M5 text_hint presence from raw generic => KILLED
+M6 problem document not exact => KILLED
+M7 status document not exact => KILLED
+M8 license top level not exact => KILLED
+M9 embedded fields dropped => KILLED
+C1 CONTROL variant prefix byte changed (equivalent) => SURVIVED

@@ -1,0 +1,1 @@
+server: go vet clean; go test -p 4 -count=1 ./... : 13 packages ok, 0 non-ok lines (filter: grep -v '^ok|no test files' printed nothing)

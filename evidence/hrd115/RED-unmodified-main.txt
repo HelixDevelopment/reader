@@ -1,0 +1,11 @@
+# RED on unmodified main (9c536ae) + new test file only. cmd: cd core && go test -p 4 -count=1 -run HRD115 ./pkg/lcp/ -json (summarised)
+# go version: go version go1.27.3 linux/amd64
+FAIL TestHRD115ParseUsesNoCaseVariantMember
+FAIL TestHRD115RequiredMembersNotSatisfiedByVariant
+FAIL TestHRD115IssueProbe
+FAIL TestHRD115BothCasesExactWins
+FAIL TestHRD115LinkUnmarshalCaseSensitive
+FAIL TestHRD115StatusDocumentUsesNoCaseVariantMember
+FAIL TestHRD115StatusRequiredNotSatisfiedByVariant
+FAIL TestHRD115ProblemDocumentCaseSensitive
+subtests+tests fail 40 pass 5

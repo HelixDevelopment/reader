@@ -1,0 +1,26 @@
+import subprocess,shutil,os,sys
+src='/home/milosvasic/.cache/claude-tmp/hrd115/repo/core'; dst='/home/milosvasic/.cache/claude-tmp/hrd115/mut/core'
+M=[("M1 no recursion into nested members","jsoncase.go","changed = fixValue(val, ft) || changed","_ = ft"),
+("M2 never rename variants","jsoncase.go","if strings.EqualFold(name, k) {","if false && strings.EqualFold(name, k) {"),
+("M3 Link.UnmarshalJSON reads raw bytes","license.go","json.Unmarshal(exactMembers(b, reflect.TypeOf(Link{})), &aux)","json.Unmarshal(b, &aux)"),
+("M4 rights not exact","license.go","json.Unmarshal(exactMembers(w.Rights, reflect.TypeOf(Rights{})), &lic.Rights)","json.Unmarshal(w.Rights, &lic.Rights)"),
+("M5 text_hint presence from raw generic","license.go","json.Unmarshal(exactGeneric[\"encryption\"], &hint)","json.Unmarshal(generic[\"encryption\"], &hint)"),
+("M6 problem document not exact","lsd.go","json.Unmarshal(exactMembers(body, reflect.TypeOf(w)), &w)","json.Unmarshal(body, &w)"),
+("M7 status document not exact","lsd.go","json.Unmarshal(exactMembers(raw, reflect.TypeOf(wireStatus{})), &w)","json.Unmarshal(raw, &w)"),
+("M8 license top level not exact","license.go","json.Unmarshal(exact, &w)","json.Unmarshal(doc, &w)"),
+("M9 embedded fields dropped","jsoncase.go","if f.Anonymous && name == \"\" {","if false {"),
+("C1 CONTROL variant prefix byte changed (equivalent)","jsoncase.go",'"\\x00"+k','"\\x01"+k'),
+]
+for n,f,a,b in M:
+    shutil.rmtree(os.path.dirname(dst),ignore_errors=True); os.makedirs(os.path.dirname(dst))
+    shutil.copytree(src,dst)
+    p=dst+'/pkg/lcp/'+f; s=open(p).read()
+    assert a in s,(n,'pattern absent')
+    open(p,'w').write(s.replace(a,b,1))
+    if n.startswith('M1'): pass
+    r=subprocess.run(['go','test','-p','4','-count=1','-run','HRD115','./pkg/lcp'],cwd=dst,capture_output=True,text=True)
+    out=(r.stdout+r.stderr)
+    st='KILLED' if r.returncode!=0 else 'SURVIVED'
+    if 'build failed' in out or 'cannot' in out and 'FAIL' not in out.split('\n')[0] and r.returncode!=0 and '--- FAIL' not in out: st='BUILD-ERROR(invalid mutant)'
+    print(n,'=>',st,flush=True)
+shutil.rmtree(os.path.dirname(dst),ignore_errors=True)
