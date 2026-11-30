@@ -16,17 +16,21 @@ What it proves (STATIC only; it never starts a server, a container or helixqa):
     expected_steps equal to the real counts AND to this validator's own lock (WEB_PINS), selectors that resolve in
     clients/web/src and card titles that are fixture titles; metadata.executed is false with the live run OWED to an HRD item
     that exists and is open in docs/workable_items.db, or true (and then no OWED live_run) only with live_evidence: a real
-    directory under evidence/ (no symlink on the way), sealed by a SHA256SUMS that verifies, whose host-written
-    verify_report.txt ENDS with "verify_report: 0 defect(s)" / "exit=0", has no FAIL line, and carries sha256 stamps equal to
-    the current runner, the current verify_report.py, this bank's test_cases, the sealed report.json and container proof
-    (an hrdiso-* container, network none, bank mount read-only), with the report re-verified here against this bank. Offline
+    directory under evidence/ (no symlink on the way and none anywhere below it, no special file), sealed by a SHA256SUMS
+    that verifies, whose lines are "<sha256>  ./<relative path>" with no empty, dot, hidden or absolute component and no
+    repeated path, and which seals EVERY file of the directory, whose host-written verify_report.txt ENDS with
+    "verify_report: 0 defect(s)" / "exit=0", has no FAIL line, and carries six sha256 stamps of which FIVE are compared:
+    the current runner, the current verify_report.py, this bank's test_cases (host_bank_cases_sha256), the sealed
+    report.json and container proof (an hrdiso-* container, network none, bank mount read-only); host_bank_sha256 is
+    format-checked only (informational: setting executed: true rewrites the bank file itself, so the stamp of the file
+    cannot be compared), with the report re-verified here against this bank. Offline
     this proves consistency, not provenance: a deliberate forger who writes every file and stamp consistently is not caught
     (that needs the 11.4.268 evidence chain, not built); the runner named in
     metadata.runner exists, starts the browser ONLY through tools/isolation/run_container.sh (hrdiso-* name, raw-capture -o,
     container proof -p outside every rw bind after resolving simple variable assignments), names no browser and drives no
     container engine outside that invocation (except the read-only `podman ps` check), carries no host display/network leak,
     sets pipefail, validates ISO_WORK (bindcheck.iso_error) before its first recursive delete, refuses a tainted output tree
-    ($SIO scan --allow), every `$R/` / `$HERE/` path it names exists, its default bank is this bank, its in-container script
+    ($SIO scan --allow), then applies the publish tree policy ($HERE/publish_web.py, before it publishes anything), every `$R/` / `$HERE/` path it names exists, its default bank is this bank, its in-container script
     carries the isolation marker, mounts the bank read-only, and cross-checks report.json with verify_report.py against the
     host-only copy $HB (never a bind source, as far as its sources resolve lexically).
   These runner rules are lexical (a shell script is not executed here); tests/test_run_web_bank.py executes the runner with
@@ -311,6 +315,14 @@ def runner_problems(where, rel, root, bank_rel):
     if not re.search(r'^SIO="python3 -I \$R/tools/isolation/safe_io\.py"(?:;|$)', "\n".join(l.strip() for l in code), re.M) or not any(
             i > last and re.fullmatch(r'\$SIO scan "\$OUT" --allow \|\| \{[^{}]*exit [1-9]\d*; \}', l.strip()) for i, l in enumerate(code)):
         bad.append(f"WEB-RUNNER-TAINT: {rel} does not refuse a tainted output tree ($SIO scan \"$OUT\" --allow || {{ ...; exit N; }}) after the container run")
+    # review round 4 (G5): the tree policy runs after the scan and before the host publishes anything into $OUT
+    scan_i = next((i for i, l in enumerate(code) if i > last and l.strip().startswith('$SIO scan "$OUT" --allow')), None)
+    pub_i = next((i for i, l in enumerate(code) if i > last and re.fullmatch(
+        r'python3 -I "\$HERE/publish_web\.py" "\$OUT" \|\| \{[^{}]*exit [1-9]\d*; \}', l.strip())), None)
+    put_i = next((i for i, l in enumerate(code) if i > last and re.search(r'\$SIO put "\$OUT"', l)), None)
+    if pub_i is None or scan_i is None or pub_i < scan_i or (put_i is not None and put_i < pub_i):
+        bad.append(f"WEB-RUNNER-PUBLISH: {rel} must run python3 -I \"$HERE/publish_web.py\" \"$OUT\" || {{ ...; exit N; }} after the "
+                   f"tainted-tree scan and before it publishes anything into $OUT")
     reps, heres = runner_refs(text)
     for r in reps:
         if not (root / r.rstrip("/")).exists():
@@ -404,18 +416,33 @@ def live_evidence_problems(root, ev, meta, bank_path):
     if err:
         return [err]
     need = ("verify_report.txt", "container_proof.json", "shots/report.json", "SHA256SUMS")
-    for f in need:
-        if (d / f).is_symlink() or not (d / f).is_file():
+    # review round 3, m-R3-2 (B1): no symlink and no special file ANYWHERE below the evidence root
+    files = set()
+    for dp, dns, fns in os.walk(d):
+        for n in dns + fns:
+            q = Path(dp) / n
+            if q.is_symlink():
+                return [f"{ev}/{q.relative_to(d)} is a symlink below the evidence root"]
+            if n in fns and not q.is_file():
+                return [f"{ev}/{q.relative_to(d)} is not a regular file"]
+        files |= {str((Path(dp) / n).relative_to(d)) for n in fns}
+    for f in need:  # a symlinked need file was already refused by the walk above (round 4 removed the shadowed clause)
+        if not (d / f).is_file():
             return [f"{ev}/{f} is missing or not a regular file"]
     sums = {}
     for line in (d / "SHA256SUMS").read_text(errors="replace").splitlines():
-        m = re.fullmatch(r"([0-9a-f]{64})  \./([\w./-]+)", line)
-        if not m or ".." in m.group(2).split("/"):
+        # B3: every component non-empty, never "." / ".." / hidden / absolute (seal_evidence.sh writes "./<rel>" lines)
+        m = re.fullmatch(r"([0-9a-f]{64})  \./([A-Za-z0-9_][\w.-]*(?:/[A-Za-z0-9_][\w.-]*)*)", line, re.ASCII)
+        if not m:
             return [f"{ev}/SHA256SUMS has a malformed line {line[:60]!r}"]
+        if m.group(2) in sums:  # B4: a repeated key never silently lets the last line win
+            return [f"{ev}/SHA256SUMS seals {m.group(2)} twice"]
         sums[m.group(2)] = m.group(1)
-    for f in need[:3]:
-        if f not in sums:
-            return [f"{ev}/SHA256SUMS does not seal {f}"]
+    # the three required files exist (checked above), so the every-file-sealed rule below also covers a missing seal line
+    # for them (round 4 removed the round-3 per-file loop it shadowed)
+    unsealed = sorted(files - set(sums) - {"SHA256SUMS"})
+    if unsealed:
+        return [f"{ev}/{unsealed[0]} is not sealed in SHA256SUMS (every evidence file must be)"]
     for f, h in sums.items():
         q = d / f
         if q.is_symlink() or not q.is_file() or sha_file(q) != h:
@@ -942,6 +969,58 @@ class Mutants(unittest.TestCase):
         (other / "SHA256SUMS").write_bytes(sums.read_bytes()); sums.unlink(); sums.symlink_to(other / "SHA256SUMS")
         self.kills("WEB-META", self.wmeta(ok))
 
+    # review round 3, m-R3-2 (reviewer attacks B1, B3, B4) and the unsealed-file member of the same class (round 4)
+    def reseal_add(self, line):
+        sums = self.root / "evidence/HRD-038-live/SHA256SUMS"
+        sums.write_text(sums.read_text() + line + "\n")
+
+    def test_W_seal_line_absolute_path(self):
+        ok = self.live_evidence()
+        outside = Path(self._td.name) / "outside.txt"; outside.write_text("x\n")
+        self.reseal_add(f"{sha_file(outside)}  .//{str(outside).lstrip('/')}")
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_seal_line_empty_or_dot_component(self):
+        # each line names a file that exists and carries its real sha256: only the path shape is wrong
+        for bad in ("shots//report.json", "shots/./report.json", "./verify_report.txt", ".hidden"):
+            with self.subTest(path=bad):
+                self.tearDown(); self.setUp()
+                ok = self.live_evidence(); d = self.root / "evidence/HRD-038-live"
+                if bad == ".hidden":
+                    (d / bad).write_text("hidden\n")
+                self.reseal_add(f"{sha_file(d / bad)}  ./{bad}")
+                self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_seal_line_duplicate(self):
+        # B4: a duplicate key - the first line holds a wrong hash, the last the right one; the last no longer silently wins
+        ok = self.live_evidence()
+        sums = self.root / "evidence/HRD-038-live/SHA256SUMS"
+        sums.write_text("0" * 64 + "  ./verify_report.txt\n" + sums.read_text())
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_unsealed_file(self):
+        ok = self.live_evidence()
+        # a top-level text file nothing else reads (a PNG in shots/ would already fail the re-verification)
+        (self.root / "evidence/HRD-038-live/notes.txt").write_text("added after sealing\n")
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_symlink_below_evidence_root(self):
+        # B1: shots/ itself is a link to a copy outside the evidence dir; every leaf still matches SHA256SUMS
+        ok = self.live_evidence()
+        d = self.root / "evidence/HRD-038-live"; outside = Path(self._td.name) / "shots-elsewhere"
+        shutil.move(str(d / "shots"), outside); os.symlink(outside, d / "shots")
+        self.kills("WEB-META", self.wmeta(ok))
+
+    def test_W_host_bank_sha256_is_informational(self):
+        # m-R3-3, pinned: host_bank_sha256 is format-checked only (setting executed: true rewrites the bank file, so the
+        # stamp of the bank file cannot be compared); host_bank_cases_sha256 is the compared bank stamp
+        ok = self.live_evidence(); d = self.root / "evidence/HRD-038-live"
+        v = d / "verify_report.txt"
+        v.write_text(re.sub(r"(?m)^host_bank_sha256=[0-9a-f]{64}$", "host_bank_sha256=" + "a" * 64, v.read_text()))
+        subprocess.run(["bash", str(ROOT / "tools/isolation/seal_evidence.sh"), str(d)], check=True, capture_output=True)
+        self.wmeta(ok)()
+        self.assertEqual(validate(self.qa, root=self.root), [])
+
     def test_W_evidence_not_sealed(self):
         self.kills("WEB-META", self.wmeta(self.live_evidence(seal=False)))
 
@@ -1045,6 +1124,20 @@ class Mutants(unittest.TestCase):
 
     def test_W_V11_taint_scan_removed(self):
         self.kills("WEB-RUNNER-TAINT", self.rtext(WEB_RUNNER, '$SIO scan "$OUT" --allow || {', 'true || {'))
+
+    def test_W_publish_policy_missing(self):
+        self.kills("WEB-RUNNER-PUBLISH", self.rtext(WEB_RUNNER, 'python3 -I "$HERE/publish_web.py" "$OUT" || {', 'true || {'))
+
+    def test_W_publish_policy_does_not_exit(self):
+        self.kills("WEB-RUNNER-PUBLISH", self.rtext(WEB_RUNNER, 'evidence is tainted" >&2; exit 1; }\n[ ! -f', 'evidence is tainted" >&2; }\n[ ! -f'))
+
+    def test_W_publish_policy_after_a_publication(self):
+        def f():
+            p = self.root / WEB_RUNNER; t = p.read_text()
+            line = next(l for l in t.splitlines(keepends=True) if l.startswith('python3 -I "$HERE/publish_web.py"'))
+            t = t.replace(line, "", 1); i = t.index('[ ! -f "$HW/container_proof.json" ]')
+            j = t.index("\n", i) + 1; p.write_text(t[:j] + line + t[j:])
+        self.kills("WEB-RUNNER-PUBLISH", f)
 
     def test_W_taint_scan_does_not_exit(self):
         self.kills("WEB-RUNNER-TAINT", self.rtext(WEB_RUNNER, "evidence is tainted\" >&2; exit 1; }", "evidence is tainted\" >&2; }"))

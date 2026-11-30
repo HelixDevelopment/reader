@@ -3,6 +3,7 @@
 into OUT, built the way the real webrunner builds it: case ids, case names, step names and actions come from the bank the
 container was given (BANK = the mounted bank copy). Never evidence of a live run.
 usage: mkreport.py OUT MODE BANK   (the checked-in bank selects 2 cases / 12 + 5 = 17 steps)
+Each step's page_state carries the app origin URL and a 64-hex dom_text_sha256, as the real webrunner's would.
 Modes:
   ok          the bank selection, every step PASS, one screenshot per step, pins = real counts
   shrunk      first case, first step only, pins rewritten to 1/1 (truncated but self-consistent; review round 1 S2)
@@ -50,7 +51,8 @@ for cid, cname, steps_in in plan:
             digest = hashlib.sha256(png).hexdigest(); first = first or (name, digest)
         steps.append({"name": sname, "action": action, "verdict": "PASS", "message": "", "attempts": 1,
                       "screenshot": name, "screenshot_sha256": digest,
-                      "page_state": {"url": "u", "viewport_width": 1920, "viewport_height": 937, "dom_text_sha256": "ab"}})
+                      "page_state": {"url": "http://127.0.0.1:4173/", "viewport_width": 1920, "viewport_height": 937,
+                                     "dom_text_sha256": hashlib.sha256(f"{cid} {i}".encode()).hexdigest()}})
         total += 1
     cases.append({"id": cid, "name": cname, "verdict": "PASS", "steps": steps})
 rep = {"bank": "/work/banks/bank.yaml", "pass": total, "fail": 0, "skip": 0, "cases": cases,

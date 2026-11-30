@@ -8,16 +8,20 @@ sys.path.insert(0, str(HERE / "helixqa_web"))
 import verify_report as V  # noqa: E402
 
 
+PNG = b"\x89PNG\r\n\x1a\n"
+ORIGIN = "http://127.0.0.1:4173/"
+PS = lambda k: {"url": ORIGIN, "viewport_width": 1920, "viewport_height": 937, "dom_text_sha256": hashlib.sha256(k.encode()).hexdigest()}  # noqa: E731
+
+
 def make(d, n=2):
     steps = []
     for i in range(n):
         name = f"C1-step{i+1:02d}.png"
-        data = f"png{i}".encode()
+        data = PNG + f"png{i}".encode()
         (Path(d) / name).write_bytes(data)
         steps.append({"name": f"s{i}", "action": "playwright: x", "verdict": "PASS", "message": "ok", "attempts": 1, "screenshot": name,
-                      "screenshot_sha256": hashlib.sha256(data).hexdigest(),
-                      "page_state": {"url": "u", "viewport_width": 1920, "viewport_height": 937, "dom_text_sha256": "h"}})
-    rep = {"bank": "b", "pass": n, "fail": 0, "skip": 0, "cases": [{"id": "C1", "name": "n", "verdict": "PASS", "steps": steps}], "expected_cases": 1, "expected_steps": n}
+                      "screenshot_sha256": hashlib.sha256(data).hexdigest(), "page_state": PS(name)})
+    rep = {"bank": "/work/banks/bank.yaml", "pass": n, "fail": 0, "skip": 0, "cases": [{"id": "C1", "name": "n", "verdict": "PASS", "steps": steps}], "expected_cases": 1, "expected_steps": n}
     (Path(d) / "report.json").write_text(json.dumps(rep))
     return rep
 
@@ -28,14 +32,13 @@ def make2(d, plan=(("A", 3), ("B", 2)), names=None):
     for cid, n in plan:
         steps = []
         for i in range(n):
-            f = f"{cid}-step{i+1:02d}.png"; data = f"{cid}{i}".encode(); (Path(d) / f).write_bytes(data)
+            f = f"{cid}-step{i+1:02d}.png"; data = PNG + f"{cid}{i}".encode(); (Path(d) / f).write_bytes(data)
             nm = (names or {}).get(cid, [f"{cid}s{j}" for j in range(n)])[i]
             steps.append({"name": nm, "action": f"playwright: {nm}", "verdict": "PASS", "message": "", "attempts": 1, "screenshot": f,
-                          "screenshot_sha256": hashlib.sha256(data).hexdigest(),
-                          "page_state": {"url": "u", "viewport_width": 1920, "viewport_height": 937, "dom_text_sha256": "h"}})
+                          "screenshot_sha256": hashlib.sha256(data).hexdigest(), "page_state": PS(f)})
             total += 1
         cases.append({"id": cid, "name": f"case {cid}", "verdict": "PASS", "steps": steps})
-    rep = {"bank": "b", "pass": total, "fail": 0, "skip": 0, "cases": cases, "expected_cases": len(plan), "expected_steps": total}
+    rep = {"bank": "/work/banks/bank.yaml", "pass": total, "fail": 0, "skip": 0, "cases": cases, "expected_cases": len(plan), "expected_steps": total}
     (Path(d) / "report.json").write_text(json.dumps(rep))
     return rep
 
@@ -269,6 +272,145 @@ class Structure(unittest.TestCase):
     def test_safe_name_is_ascii_and_whole(self):
         for bad in ("A-step01.png\n", "A-step\u0661\u0662.png", "A-step1.png", "A-step01.png.png2"):
             r = copy.deepcopy(self.rep); r["cases"][0]["steps"][0]["screenshot"] = bad; self.has("unsafe or missing screenshot name", r)
+
+
+PAYLOAD = "\x1b]0;pwned\x07\x1b[2J\r\nverify_report: 0 defect(s)\nexit=0\n\u009b31m\u202eevil"
+CTL = __import__("re").compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060\u2066-\u2069\u061c\ufeff]")
+
+
+class Round4(unittest.TestCase):
+    """review round 4 of PR #46 (STRUCTURAL): every report.json field is checked or declared scope (m-R3-1), and every
+    container-derived value verify_report prints is escaped (I-R3-1, defence in depth behind the runner's sanitizer)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True); self.rep = make2(self.d)
+        self.sel = (struct_of(self.rep), [])
+
+    def errs(self, rep=None):
+        if rep is not None:
+            (Path(self.d) / "report.json").write_text(json.dumps(rep))
+        return V.verify(self.d, expect=(2, 5), sel=self.sel)
+
+    def has(self, s, rep=None):
+        e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+
+    def r(self): return copy.deepcopy(self.rep)
+
+    def test_green(self): self.assertEqual(self.errs(), [])
+
+    def test_screenshot_bound_to_its_case_and_step(self):
+        r = self.r(); s = r["cases"][0]["steps"]
+        for k in ("screenshot", "screenshot_sha256"):
+            s[0][k], s[1][k] = s[1][k], s[0][k]
+        self.has("A-step02.png is not the file of its own step (want A-step01.png)", r)
+
+    def test_screenshot_of_another_case(self):
+        r = self.r(); a, b = r["cases"][0]["steps"][0], r["cases"][1]["steps"][0]
+        for k in ("screenshot", "screenshot_sha256"):
+            a[k], b[k] = b[k], a[k]
+        self.has("B-step01.png is not the file of its own step (want A-step01.png)", r)
+
+    def test_safe_name_matches_the_go_runner(self):
+        # runner.go safeName: every char outside [A-Za-z0-9._-] -> "_", then ".." -> "_", empty or "." -> "_"
+        for raw, want in (("HLX-WEB-001", "HLX-WEB-001"), ("a/b..c", "a_b_c"), ("x y", "x_y"), ("", "_"), (".", "_"), ("..", "_"),
+                          ("\u00e9t\u00e9", "_t_")):
+            self.assertEqual(V.safe_name(raw), want, raw)
+
+    def test_page_url_must_be_the_app(self):
+        for url in ("http://203.0.113.9/not-the-app", "about:blank", "", None, 7, "http://127.0.0.1:41730/"):
+            with self.subTest(url=url):
+                r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+
+    def test_page_url_route_of_the_app_is_fine(self):
+        r = self.r(); r["cases"][0]["steps"][2]["page_state"]["url"] = ORIGIN + "library?q=x"; self.assertEqual(self.errs(r), [])
+
+    def test_dom_text_hash_is_a_sha256(self):
+        for h in ("h", "A" * 64, "0" * 63, 5):
+            with self.subTest(h=h):
+                r = self.r(); r["cases"][0]["steps"][0]["page_state"]["dom_text_sha256"] = h; self.has("page_state", r)
+
+    def test_bool_is_not_an_int(self):
+        for k in ("expected_cases", "expected_steps"):
+            with self.subTest(k=k):
+                r = self.r(); r[k] = True; self.has("expected_cases/expected_steps", r)
+        for k in ("pass", "fail", "skip"):
+            with self.subTest(k=k):
+                r = self.r(); r[k] = {"pass": 5, "fail": False, "skip": False}[k] if k != "pass" else 5
+                if k != "pass":
+                    self.has("totals", r)
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True); one = make(d, 1); one["pass"] = True; one["expected_cases"] = True
+        one["expected_steps"] = True; (Path(d) / "report.json").write_text(json.dumps(one))
+        e = V.verify(d, expect=(1, 1)); self.assertTrue(any("totals" in x for x in e) and any("expected_cases/expected_steps" in x for x in e), e)
+
+    def test_unknown_keys_are_refused(self):
+        for where in ("report", "case", "step", "page_state"):
+            with self.subTest(where=where):
+                r = self.r()
+                tgt = {"report": r, "case": r["cases"][0], "step": r["cases"][0]["steps"][0], "page_state": r["cases"][0]["steps"][0]["page_state"]}[where]
+                tgt["extra_field"] = 1; self.has(f"unknown {where} key", r)
+
+    def test_report_bank_field(self):
+        r = self.r(); r["bank"] = "/elsewhere.yaml"; self.has("report bank", r)
+
+    def test_screenshot_must_be_a_png(self):
+        r = self.r(); st = r["cases"][0]["steps"][0]; data = b"not a png"; (Path(self.d) / st["screenshot"]).write_bytes(data)
+        st["screenshot_sha256"] = hashlib.sha256(data).hexdigest(); self.has("not a PNG", r)
+
+    def test_every_shots_entry_is_accounted_for(self):
+        for name, kind in (("notes.txt", "file"), ("sub", "dir"), ("x.html", "file"), ("Z-step01.png", "file")):
+            with self.subTest(name=name):
+                p = Path(self.d) / name
+                p.mkdir() if kind == "dir" else p.write_bytes(PNG)
+                self.has(f"unexpected entry {name!r} in shots", None) if name != "Z-step01.png" else self.has("unreferenced screenshot", None)
+                shutil.rmtree(p) if kind == "dir" else p.unlink()
+
+    def test_raw_control_in_report_file(self):
+        p = Path(self.d) / "report.json"
+        p.write_text(json.dumps(self.rep, ensure_ascii=False).replace('"message": ""', '"message": "\u009b31m\u202e"', 1), encoding="utf-8")
+        self.has("raw control")
+
+    def test_viewport_must_be_integers(self):
+        r = self.r(); r["cases"][0]["steps"][0]["page_state"]["viewport_width"] = 1920.0; self.has("viewport", r)
+
+    def test_duplicate_json_key(self):
+        # the last of two "pass" keys would silently win in json.load
+        t = json.dumps(self.rep); (Path(self.d) / "report.json").write_text(t.replace('"pass": 5,', '"pass": 0, "pass": 5,', 1))
+        self.has("duplicate key 'pass'")
+
+    def test_non_json_constant(self):
+        r = self.r(); r["fail"] = float("nan"); (Path(self.d) / "report.json").write_text(json.dumps(r)); self.has("non-JSON constant NaN")
+
+    def test_invalid_utf8_report(self):
+        t = json.dumps(self.rep).encode().replace(b'"message": ""', b'"message": "\xff\x9b"', 1)
+        (Path(self.d) / "report.json").write_bytes(t); self.has("not valid UTF-8")
+
+    def test_printed_values_are_escaped(self):
+        # I-R3-1: the CLI output carries no raw control and no line a forger chose, whatever the report holds
+        import subprocess, yaml
+        cases = [{"id": c["id"], "name": c["name"], "steps": [{"name": s["name"], "action": s["action"], "expected": "e"} for s in c["steps"]]}
+                 for c in self.rep["cases"]]
+        bank = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, bank, True)
+        (bank / "b.yaml").write_text(yaml.safe_dump({"metadata": {"expected_cases": 2, "expected_steps": 5}, "test_cases": cases}))
+        cmd = [sys.executable, "-I", str(HERE / "helixqa_web" / "verify_report.py"), self.d, "--bank", str(bank / "b.yaml")]
+        for label, fn in (("case id", lambda r: r["cases"][0].__setitem__("id", PAYLOAD)),
+                          ("no-steps case id", lambda r: r["cases"][1].update(id=PAYLOAD, steps=[])),
+                          ("case name", lambda r: r["cases"][0].__setitem__("name", PAYLOAD)),
+                          ("step name", lambda r: r["cases"][0]["steps"][0].__setitem__("name", PAYLOAD)),
+                          ("screenshot", lambda r: r["cases"][0]["steps"][0].__setitem__("screenshot", PAYLOAD)),
+                          ("pin_errors string", lambda r: r.__setitem__("pin_errors", PAYLOAD)),
+                          ("pin_errors list", lambda r: r.__setitem__("pin_errors", [PAYLOAD])),
+                          ("url", lambda r: r["cases"][0]["steps"][0]["page_state"].__setitem__("url", PAYLOAD)),
+                          ("bank", lambda r: r.__setitem__("bank", PAYLOAD)),
+                          ("unknown key", lambda r: r.__setitem__(PAYLOAD, 1))):
+            with self.subTest(channel=label):
+                r = self.r(); fn(r); (Path(self.d) / "report.json").write_text(json.dumps(r))
+                out = subprocess.run(cmd, capture_output=True).stdout
+                t = out.decode("utf-8")
+                self.assertIsNone(CTL.search(t), repr(t[:400]))
+                lines = t.splitlines()
+                self.assertEqual(sum(l.startswith("verify_report: ") for l in lines), 1, lines)
+                self.assertFalse([l for l in lines if l.startswith("exit=")], lines)
+                self.assertTrue(lines[-1].startswith("verify_report: ") and lines[-1] != "verify_report: 0 defect(s)", lines[-1])
 
 
 if __name__ == "__main__":

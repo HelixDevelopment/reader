@@ -12,10 +12,14 @@
 # server is reached through the unix-socket bridge on the container's 127.0.0.1:38191). Nothing touches the host display.
 # Output contract of run_container.sh (review rounds 3, 5, 6): the container proof (-p) and the raw streams (-o) stay in a
 # HOST-ONLY directory; after the container stopped $OUT is scanned (safe_io scan --allow) and only sanitized copies are published.
+# Tree policy (review round 4, G5): $HERE/publish_web.py then refuses any layout but shots/ (report.json + *.png) plus text
+# files, any host-written name the container planted and a report.json holding a raw control character, and rewrites every
+# other container text file through sanitize.py; verify_report.py escapes every report value it prints.
 # Bank (review round 2, I4): the bank is copied ONCE to a host-only file ($HW/bank.yaml, never mounted) and verify_report.py
 # reads THAT copy; the container gets its own copy, mounted read-only, whose sha256 must still equal the host copy after the
-# run. verify_report.txt (host-written) starts with the sha256 stamps of this runner, verify_report.py, the report and the
-# container proof, which tests/test_helixqa_banks.py WEB-META checks before a bank may claim executed: true.
+# run. verify_report.txt (host-written) starts with the sha256 stamps of this runner, verify_report.py, the host bank file,
+# the report and the container proof, then verify_report.py adds host_bank_cases_sha256; tests/test_helixqa_banks.py WEB-META
+# compares five of these six stamps before a bank may claim executed: true (host_bank_sha256 is informational only).
 # Memory: GUI container 1.5 GiB + redis 128 MiB < 2 GiB; one container at a time (refuses if any hrdiso-* is running).
 set -euo pipefail
 SERVER_BIN=${1:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}; OUT=${2:?usage: run_web_bank.sh <helix-server-bin> <out-dir> [bank.yaml]}
@@ -47,7 +51,10 @@ RC=0
   -e SERVER=http://127.0.0.1:38191 -e BANK=/work/banks/bank.yaml -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright -e "NO_AUTOEXIT_SHIM=${NO_AUTOEXIT_SHIM:-}" \
   -- sh /work/inside/inside_web_bank.sh || RC=$?
 # the container is gone: refuse a tainted output tree, then publish sanitized streams and the host-written proof (never raw container bytes)
-$SIO scan "$OUT" --allow || { echo "run_web_bank: $OUT holds a link, special file or non-allow-listed file written by the container: evidence is tainted" >&2; exit 1; }
+$SIO scan "$OUT" --allow || { echo "run_web_bank: $OUT holds a link, special file, control artifact or non-allow-listed file written by the container: evidence is tainted" >&2; exit 1; }
+# tree policy (review round 4, G5): only shots/ as a directory, images only in shots/, no planted host-written name, a
+# report.json without raw control; every other container text file is rewritten through sanitize.py ("[container] ")
+python3 -I "$HERE/publish_web.py" "$OUT" || { echo "run_web_bank: $OUT breaks the publish layout or holds a raw control in report.json: evidence is tainted" >&2; exit 1; }
 [ ! -f "$RAW/stdout.raw" ] || $SAN < "$RAW/stdout.raw" | $SIO put "$OUT" container_stdout.txt
 [ ! -f "$RAW/stderr.raw" ] || $SAN --prefix "[container:stderr] " < "$RAW/stderr.raw" | $SIO put "$OUT" container_stderr.txt
 [ ! -f "$HW/container_proof.json" ] || $SIO put "$OUT" container_proof.json < "$HW/container_proof.json"

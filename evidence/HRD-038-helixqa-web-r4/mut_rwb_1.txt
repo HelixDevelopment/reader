@@ -1,0 +1,34 @@
+baseline on the copy: GREEN
+V1 verify `|| RC=$?` -> `|| true` (failed check still exit 0): KILLED
+V2 container `|| RC=$?` -> `|| true` (container failure swallowed): KILLED
+V20 `exit 0` inserted after RC=0 (early exit 0, empty evidence): KILLED
+R1 ISO_WORK check removed: KILLED
+R2 --bank dropped from verify_report: KILLED
+R3 exit code forced to 0: KILLED
+N1 pipefail switched off right after it is set: KILLED
+N6 bank copy mounted WRITABLE: KILLED
+N7 bank copied only after the container run: KILLED
+N8 one-hrdiso-at-a-time refusal removed: KILLED
+N9 container stdout published unsanitized: KILLED
+R4 verify reads the MOUNTED bank copy: KILLED
+R5 mounted-bank sha check removed: KILLED
+R6 changed bank does not fail the run: KILLED
+R7 host copy taken AFTER the run (the container's version is verified): KILLED
+R8 runner sha stamp dropped: KILLED
+R9 report sha stamp of the wrong file: KILLED
+RM1 publish allow-list dropped (scan without --allow): KILLED
+RM2 container stderr published unsanitized: KILLED
+RM3 verify_report.txt published unsanitized: KILLED
+RM4 verify.txt echoed to the terminal unsanitized: KILLED
+RM5 deleted mounted bank copy tolerated: KILLED
+RM8 one-at-a-time check narrowed to this container's own name: KILLED
+PW0 tree policy not run: KILLED
+PW1 container text files published without the sanitize rewrite: KILLED
+PW2 a directory other than shots/ allowed: KILLED
+PW3 planted host-written names allowed: KILLED
+PW4 an image outside shots/ allowed: KILLED
+PW5 a directory inside shots/ allowed: KILLED
+PW6 a non-PNG file inside shots/ allowed: KILLED
+PW7 raw control in report.json allowed: KILLED
+mutation: 31 mutants, 0 survived/invalid; working tree untouched
+rc=0

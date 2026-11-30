@@ -2,12 +2,15 @@
 """HRD-038 mutation matrix for run_web_bank.sh (review round 1 of PR #46, finding I2; round 2, I4 and m-R2-4): reviewer
 mutants V1, V2, V20 (round 1) and N1, N6, N7, N8, N9 (round 2, rev-pr46b/tools/rev_rwb_mutants.py) are adopted verbatim
 (N7 as the same span move) and must be KILLED by tests/test_run_web_bank.py (UNIT-CLASS, fake podman). Temp copy;
-working tree untouched."""
+working tree untouched. Round 4: reviewer mutants RM1-RM5 and RM8 (round 3, rev-pr46c/tools/rev3_rwb_mutants.py) adopted
+verbatim; PW0-PW7 (own) make every rule of the new tree policy tests/helixqa_web/publish_web.py load-bearing. The suite runs with -f (failfast): a mutant is KILLED by its first failing test,
+a survivor still runs every test, so the verdict is the same as a full run and the matrix takes minutes, not hours."""
 import os, sys
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import mutlib
 S = "tests/helixqa_web/run_web_bank.sh"
+P = "tests/helixqa_web/publish_web.py"
 VERIFY = 'python3 -I "$HERE/verify_report.py" "$OUT/shots" --bank "$HB" >> "$HW/verify.txt" 2>&1 || RC=$?'
 SRC = open(os.path.join(ROOT, S)).read()
 # N7 (reviewer): the bank is copied into the mount only AFTER the container run (one span move)
@@ -40,7 +43,25 @@ M = [
   'HB=$RUN/banks/bank.yaml; cp "$BANK" "$HB"'),
  (S, "R8 runner sha stamp dropped", 'echo "runner_sha256=$(sha "${BASH_SOURCE[0]}")"; ', ""),
  (S, "R9 report sha stamp of the wrong file", 'sha "$OUT/shots/report.json"', 'sha "$HW/container_proof.json"'),
+ # reviewer-authored, round 3 (review.txt I-R3-1 / I-R3-2 / I-R3-3 / I-R3-4), adopted verbatim
+ (S, "RM1 publish allow-list dropped (scan without --allow)", '$SIO scan "$OUT" --allow ||', '$SIO scan "$OUT" ||'),
+ (S, "RM2 container stderr published unsanitized", '$SAN --prefix "[container:stderr] " < "$RAW/stderr.raw"', 'cat "$RAW/stderr.raw"'),
+ (S, "RM3 verify_report.txt published unsanitized", '$SAN --prefix "" < "$HW/verify.txt" | $SIO put "$OUT" verify_report.txt',
+  '$SIO put "$OUT" verify_report.txt < "$HW/verify.txt"'),
+ (S, "RM4 verify.txt echoed to the terminal unsanitized", '$SAN --prefix "" < "$HW/verify.txt" >&2', 'cat "$HW/verify.txt" >&2'),
+ (S, "RM5 deleted mounted bank copy tolerated", '|| MOUNTED_SHA=missing', '|| MOUNTED_SHA=$BANK_SHA'),
+ (S, "RM8 one-at-a-time check narrowed to this container's own name", 'podman ps -q --filter name=hrdiso)', 'podman ps -q --filter name=hrdiso-hrd038)'),
+ # own, round 4: the tree policy (G5 of the class matrix) and each of its rules
+ (S, "PW0 tree policy not run", 'python3 -I "$HERE/publish_web.py" "$OUT" || {', 'true || {'),
+ (P, "PW1 container text files published without the sanitize rewrite",
+  'safe_io.put(out, name, sanitize.sanitize_bytes(data, PREFIX).encode("utf-8"))', "pass"),
+ (P, "PW2 a directory other than shots/ allowed", 'if name != "shots":', "if False:"),
+ (P, "PW3 planted host-written names allowed", "elif name in RESERVED:", "elif False:"),
+ (P, "PW4 an image outside shots/ allowed", "elif ext in MEDIA:", "elif False:"),
+ (P, "PW5 a directory inside shots/ allowed", 'bad.append(f"shots/{name!r}: a directory inside shots/")', "pass"),
+ (P, "PW6 a non-PNG file inside shots/ allowed", 'elif name != "report.json" and not name.endswith(".png"):', "elif False:"),
+ (P, "PW7 raw control in report.json allowed", "m = RAW_CTL.search(text)", "m = None"),
 ]
 sys.exit(mutlib.run(["tests/helixqa_web", "tests/test_run_web_bank.py", "tests/__init__.py"], M,
-                    [sys.executable, "-m", "unittest", "tests.test_run_web_bank"], timeout=600,
+                    [sys.executable, "-m", "unittest", "-f", "tests.test_run_web_bank"], timeout=900,
                     links=["tools", "qa"]))

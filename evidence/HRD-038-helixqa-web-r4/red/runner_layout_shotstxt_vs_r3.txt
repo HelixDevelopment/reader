@@ -1,0 +1,80 @@
+# RED: round-4 layout test (incl. shotstxt) against the round-3 runner + verify_report (1c081f9), round-4 test and fakes copied in
+test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) ... 
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='subpng') ... FAIL
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outpng') ... FAIL
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outdir') ... FAIL
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='shotstxt') ... FAIL
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='subpng')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 327, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outpng')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 327, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outdir')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 327, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='shotstxt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 327, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+----------------------------------------------------------------------
+Ran 1 test
+
+FAILED (failures=4)
+rc=1

@@ -1,0 +1,380 @@
+FFFFFFFFFFFF.FFFFFF.FFFFFFFEFFFFFFF.........................................
+======================================================================
+ERROR: test_safe_name_matches_the_go_runner (tests.test_verify_report.Round4.test_safe_name_matches_the_go_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 317, in test_safe_name_matches_the_go_runner
+    self.assertEqual(V.safe_name(raw), want, raw)
+                     ^^^^^^^^^^^
+AttributeError: module 'verify_report' has no attribute 'safe_name'
+
+======================================================================
+FAIL: test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int) (k='expected_cases')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 335, in test_bool_is_not_an_int
+    r = self.r(); r[k] = True; self.has("expected_cases/expected_steps", r)
+                               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ['2 cases != pinned True', 'report pins True cases / 5 steps != host bank 2 / 5']
+
+======================================================================
+FAIL: test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int) (k='expected_steps')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 335, in test_bool_is_not_an_int
+    r = self.r(); r[k] = True; self.has("expected_cases/expected_steps", r)
+                               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ['5 steps / 5 PASS != pinned True', 'report pins 2 cases / True steps != host bank 2 / 5']
+
+======================================================================
+FAIL: test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int) (k='fail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 340, in test_bool_is_not_an_int
+    self.has("totals", r)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int) (k='skip')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 340, in test_bool_is_not_an_int
+    self.has("totals", r)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 343, in test_bool_is_not_an_int
+    e = V.verify(d, expect=(1, 1)); self.assertTrue(any("totals" in x for x in e) and any("expected_cases/expected_steps" in x for x in e), e)
+                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_dom_text_hash_is_a_sha256 (tests.test_verify_report.Round4.test_dom_text_hash_is_a_sha256) (h='h')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 330, in test_dom_text_hash_is_a_sha256
+    r = self.r(); r["cases"][0]["steps"][0]["page_state"]["dom_text_sha256"] = h; self.has("page_state", r)
+                                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_dom_text_hash_is_a_sha256 (tests.test_verify_report.Round4.test_dom_text_hash_is_a_sha256) (h='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 330, in test_dom_text_hash_is_a_sha256
+    r = self.r(); r["cases"][0]["steps"][0]["page_state"]["dom_text_sha256"] = h; self.has("page_state", r)
+                                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_dom_text_hash_is_a_sha256 (tests.test_verify_report.Round4.test_dom_text_hash_is_a_sha256) (h='000000000000000000000000000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 330, in test_dom_text_hash_is_a_sha256
+    r = self.r(); r["cases"][0]["steps"][0]["page_state"]["dom_text_sha256"] = h; self.has("page_state", r)
+                                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_dom_text_hash_is_a_sha256 (tests.test_verify_report.Round4.test_dom_text_hash_is_a_sha256) (h=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 330, in test_dom_text_hash_is_a_sha256
+    r = self.r(); r["cases"][0]["steps"][0]["page_state"]["dom_text_sha256"] = h; self.has("page_state", r)
+                                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_every_shots_entry_is_accounted_for (tests.test_verify_report.Round4.test_every_shots_entry_is_accounted_for) (name='notes.txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 364, in test_every_shots_entry_is_accounted_for
+    self.has(f"unexpected entry {name!r} in shots", None) if name != "Z-step01.png" else self.has("unreferenced screenshot", None)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_every_shots_entry_is_accounted_for (tests.test_verify_report.Round4.test_every_shots_entry_is_accounted_for) (name='sub')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 364, in test_every_shots_entry_is_accounted_for
+    self.has(f"unexpected entry {name!r} in shots", None) if name != "Z-step01.png" else self.has("unreferenced screenshot", None)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_every_shots_entry_is_accounted_for (tests.test_verify_report.Round4.test_every_shots_entry_is_accounted_for) (name='x.html')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 364, in test_every_shots_entry_is_accounted_for
+    self.has(f"unexpected entry {name!r} in shots", None) if name != "Z-step01.png" else self.has("unreferenced screenshot", None)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url='http://203.0.113.9/not-the-app')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url='about:blank')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url=7)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) (url='http://127.0.0.1:41730/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 322, in test_page_url_must_be_the_app
+    r = self.r(); r["cases"][1]["steps"][1]["page_state"]["url"] = url; self.has("page_state.url", r)
+                                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) (channel='no-steps case id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 394, in test_printed_values_are_escaped
+    self.assertIsNone(CTL.search(t), repr(t[:400]))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <re.Match object; span=(266, 267), match='\x1b'> is not None : "host_bank_cases_sha256=bc179f120c0b6f79d635d7fe3dc13d0b192d638477d4199f73cc7f63a5cfd998\nFAIL report case ids ['A', '\\x1b]0;pwned\\x07\\x1b[2J\\r\\nverify_report: 0 defect(s)\\nexit=0\\n\\x9b31m\\u202eevil'] != host bank selection ['A', 'B'] (same ids, same order)\nFAIL case \x1b]0;pwned\x07\x1b[2J\r\nverify_report: 0 defect(s)\nexit=0\n\x9b31m\u202eevil has no steps\nFAIL report totals (5, 0, 0) != steps (3, 0, 0)\nFAIL 3 steps "
+
+======================================================================
+FAIL: test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) (channel='pin_errors string')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 394, in test_printed_values_are_escaped
+    self.assertIsNone(CTL.search(t), repr(t[:400]))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <re.Match object; span=(113, 114), match='\x1b'> is not None : 'host_bank_cases_sha256=bc179f120c0b6f79d635d7fe3dc13d0b192d638477d4199f73cc7f63a5cfd998\nFAIL pin_errors present: \x1b]0;pwned\x07\x1b[2J\r\nverify_report: 0 defect(s)\nexit=0\n\x9b31m\u202eevil\nverify_report: 1 defect(s)\n'
+
+======================================================================
+FAIL: test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) (channel='url')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 398, in test_printed_values_are_escaped
+    self.assertTrue(lines[-1].startswith("verify_report: ") and lines[-1] != "verify_report: 0 defect(s)", lines[-1])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : verify_report: 0 defect(s)
+
+======================================================================
+FAIL: test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) (channel='bank')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 398, in test_printed_values_are_escaped
+    self.assertTrue(lines[-1].startswith("verify_report: ") and lines[-1] != "verify_report: 0 defect(s)", lines[-1])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : verify_report: 0 defect(s)
+
+======================================================================
+FAIL: test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) (channel='unknown key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 398, in test_printed_values_are_escaped
+    self.assertTrue(lines[-1].startswith("verify_report: ") and lines[-1] != "verify_report: 0 defect(s)", lines[-1])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : verify_report: 0 defect(s)
+
+======================================================================
+FAIL: test_raw_control_in_report_file (tests.test_verify_report.Round4.test_raw_control_in_report_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 370, in test_raw_control_in_report_file
+    self.has("raw control")
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_report_bank_field (tests.test_verify_report.Round4.test_report_bank_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 353, in test_report_bank_field
+    r = self.r(); r["bank"] = "/elsewhere.yaml"; self.has("report bank", r)
+                                                 ~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_screenshot_bound_to_its_case_and_step (tests.test_verify_report.Round4.test_screenshot_bound_to_its_case_and_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 305, in test_screenshot_bound_to_its_case_and_step
+    self.has("A-step02.png is not the file of its own step (want A-step01.png)", r)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_screenshot_must_be_a_png (tests.test_verify_report.Round4.test_screenshot_must_be_a_png)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 357, in test_screenshot_must_be_a_png
+    st["screenshot_sha256"] = hashlib.sha256(data).hexdigest(); self.has("not a PNG", r)
+                                                                ~~~~~~~~^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_screenshot_of_another_case (tests.test_verify_report.Round4.test_screenshot_of_another_case)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 311, in test_screenshot_of_another_case
+    self.has("B-step01.png is not the file of its own step (want A-step01.png)", r)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_unknown_keys_are_refused (tests.test_verify_report.Round4.test_unknown_keys_are_refused) (where='report')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 350, in test_unknown_keys_are_refused
+    tgt["extra_field"] = 1; self.has(f"unknown {where} key", r)
+                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_unknown_keys_are_refused (tests.test_verify_report.Round4.test_unknown_keys_are_refused) (where='case')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 350, in test_unknown_keys_are_refused
+    tgt["extra_field"] = 1; self.has(f"unknown {where} key", r)
+                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_unknown_keys_are_refused (tests.test_verify_report.Round4.test_unknown_keys_are_refused) (where='step')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 350, in test_unknown_keys_are_refused
+    tgt["extra_field"] = 1; self.has(f"unknown {where} key", r)
+                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_unknown_keys_are_refused (tests.test_verify_report.Round4.test_unknown_keys_are_refused) (where='page_state')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 350, in test_unknown_keys_are_refused
+    tgt["extra_field"] = 1; self.has(f"unknown {where} key", r)
+                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-r4/repo/tests/test_verify_report.py", line 295, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+----------------------------------------------------------------------
+Ran 55 tests in 4.354s
+
+FAILED (failures=32, errors=1)

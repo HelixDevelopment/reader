@@ -1,0 +1,11 @@
+### mutant=none
+Ran 1 test
+OK
+### mutant=RM3
+AssertionError: 'raw U+001B at 404' is not None : verify_report.txt: raw U+001B at 404
+Ran 1 test
+FAILED (failures=1)
+### mutant=RM4
+AssertionError: 'raw U+001B at 484' is not None : runner stderr: raw U+001B at 484
+Ran 1 test
+FAILED (failures=1)

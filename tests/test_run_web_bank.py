@@ -13,14 +13,34 @@ The fake reads the bank through the /work/banks mount and builds the report from
 The scratch space lives under ~/.cache/claude-tmp. run_container's bindcheck admits ISO_WORK only below that root
 (or below ~/.cache/helix-iso), and only outside any git checkout. $HOME is never reassigned.
 """
-import hashlib, os, shutil, subprocess, tempfile, unittest
+import hashlib, importlib.util, os, re, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FAKES = ROOT / "tests/helixqa_web/unit_fakes"
 SCRATCH = Path(os.path.expanduser("~/.cache/claude-tmp"))
-COPY = ["tools/isolation", "qa/isolation", "qa/helixqa/fixtures", "qa/helixqa/web_banks",
-        "tests/helixqa_web/run_web_bank.sh", "tests/helixqa_web/inside_web_bank.sh", "tests/helixqa_web/verify_report.py"]
+COPY = ["tools/isolation", "qa/isolation", "qa/helixqa/fixtures", "qa/helixqa/web_banks", "tests/helixqa_web"]
+_spec = importlib.util.spec_from_file_location("hrd038_inject", FAKES / "inject.py")
+INJ = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(INJ)
+# review round 4 (I-R3-1): what may never reach a published file or the runner's stderr raw
+RAW_CTL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060\u2066-\u2069\u061c\ufeff]")
+MARKERS = ("verify_report: ", "exit=", "runner_sha256=", "verify_report_sha256=", "host_bank_sha256=", "host_bank_cases_sha256=",
+           "report_sha256=", "proof_sha256=", "FAIL the container", "verify_report skipped")
+HOST_NAMES = ("verify_report.txt", "container_proof.json", "container_stdout.txt", "container_stderr.txt")
+
+
+def raw_control(b):
+    """None when b is valid UTF-8 without a raw control character, else a short description."""
+    try:
+        t = b.decode("utf-8")
+    except UnicodeDecodeError as e:
+        return f"invalid UTF-8 ({e.reason})"
+    m = RAW_CTL.search(t)
+    return None if m is None else f"raw U+{ord(m.group()):04X} at {m.start()}"
+
+
+def marker_counts(text):
+    return {k: sum(l.startswith(k) for l in text.splitlines()) for k in MARKERS}
 
 
 class RunWebBank(unittest.TestCase):
@@ -42,7 +62,7 @@ class RunWebBank(unittest.TestCase):
         (self.r / "evidence").mkdir()
         self.bin = self.base / "fakebin"
         self.bin.mkdir()
-        for n in ("podman", "mkreport.py"):
+        for n in ("podman", "mkreport.py", "inject.py"):
             shutil.copy2(FAKES / n, self.bin / n)
         self.iso = self.base / "iso"
         (self.iso / "pw").mkdir(parents=True)
@@ -62,14 +82,15 @@ class RunWebBank(unittest.TestCase):
                                        '    import io\n    _d = sys.stdin.buffer.read(); sys.stdin = io.TextIOWrapper(io.BytesIO(_d)); main(sys.argv)\n'
                                        '    sys.exit(7 if b"SANITIZE-FAIL-TRIGGER" in _d else 0)\n' + guard))
 
-    def run_bank(self, mode, iso=None, extra=()):
-        out = self.r / "evidence" / f"out-{mode}"
+    def run_bank(self, mode, iso=None, extra=(), env_extra=None, tag=None, binary=False):
+        out = self.r / "evidence" / f"out-{tag or mode}"
         env = dict(os.environ, PATH=f"{self.bin}:{os.environ.get('PATH', '/usr/bin:/bin')}", FAKELOG=str(self.log), FAKE_MODE=mode,
                    ISO_WORK=str(iso or self.iso), WEBRUNNER=str(self.base / "webrunner.bin"), PW_CACHE=str(self.iso / "pw"))
-        for k in ("WEBDIR", "NO_AUTOEXIT_SHIM"):
+        for k in ("WEBDIR", "NO_AUTOEXIT_SHIM", "FAKE_PS_NAMES", "FAKE_CHANNEL", "FAKE_INSPECT_LABEL"):
             env.pop(k, None)
+        env.update(env_extra or {})
         p = subprocess.run(["bash", str(self.runner), str(self.base / "server.bin"), str(out), *extra], env=env,
-                           capture_output=True, text=True, timeout=180)
+                           capture_output=True, text=not binary, timeout=180)
         files = sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()) if out.is_dir() else []
         return p, out, files
 
@@ -216,6 +237,142 @@ class RunWebBank(unittest.TestCase):
         # a non-canonical ISO_WORK is refused the same way
         p, _, _ = self.run_bank("ok", iso=Path(f"{self.iso}/../iso"))
         self.assertEqual(p.returncode, 64, p.stderr)
+
+    # ---- review round 4 (STRUCTURAL): class "container-controlled bytes that reach a host file or the terminal" ----
+    def test_container_bytes_never_reach_host_raw(self):
+        # I-R3-1: ONE payload (OSC title, CSI erase, C1 CSI, RLO, NUL, CR, forged verdict / exit / stamp lines) through
+        # EVERY container-controlled channel of the class matrix (unit_fakes/inject.py CHANNELS). Asserted for every run:
+        # exit code; no raw control byte on the runner's stderr; for a published run no raw control byte in ANY non-PNG
+        # file of $OUT, no forged marker line outside verify_report.txt, verify_report.txt carries each marker at most once
+        # and ends with the host verdict, and the terminal shows exactly the markers verify_report.txt holds; for a tainted
+        # run nothing host-written is published and no verdict reaches the terminal.
+        for ch, (want_rc, how) in INJ.CHANNELS.items():
+            with self.subTest(channel=ch):
+                extra = {"FAKE_CHANNEL": ch}
+                if ch == "proof_label":
+                    extra["FAKE_INSPECT_LABEL"] = INJ.PAYLOAD.replace("\x00", "")   # argv cannot carry NUL
+                p, out, files = self.run_bank("inject", env_extra=extra, tag=ch, binary=True)
+                err = p.stderr
+                self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+                self.assertIsNone(raw_control(err), f"runner stderr: {raw_control(err)}")
+                terr = err.decode("utf-8")
+                if how == "tainted":
+                    self.assertIn("evidence is tainted", terr)
+                    self.assertEqual({k: v for k, v in marker_counts(terr).items() if v}, {}, "no verdict may reach the terminal")
+                    self.assertNotIn("container_proof.json", files)
+                    if (out / "verify_report.txt").exists():
+                        self.assertEqual((out / "verify_report.txt").read_bytes(), INJ.PAYLOAD.encode(), "only the container's own planted file")
+                    continue
+                for f in files:
+                    if f.endswith(".png"):
+                        continue          # binary image evidence: sha256 + signature only, never decoded as text (class matrix K5)
+                    b = (out / f).read_bytes()
+                    self.assertIsNone(raw_control(b), f"{f}: {raw_control(b)}")
+                    if f != "verify_report.txt":
+                        self.assertEqual({k: v for k, v in marker_counts(b.decode()).items() if v}, {}, f"forged marker line in {f}")
+                v = (out / "verify_report.txt").read_text()
+                vc = marker_counts(v)
+                self.assertTrue(all(n <= 1 for n in vc.values()), vc)
+                self.assertTrue(v.endswith(f"exit={want_rc}\n"), v[-300:])
+                self.assertEqual(marker_counts(terr), vc, "the terminal shows exactly the host's own marker lines")
+                for f in ("container_stdout.txt", "container_stderr.txt", "vite.log", "chrome.log"):
+                    if f in files:
+                        lines = (out / f).read_text().splitlines()
+                        self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+
+    def test_verify_output_is_sanitized_even_when_verify_report_prints_raw_bytes(self):
+        # Review round 4: G4 (the runner's sanitize of verify.txt, to the published file AND to the terminal) must hold ON
+        # ITS OWN, not only behind G6 (verify_report.py escaping what it prints). With the real verify_report no scenario
+        # reaches G4 with raw bytes, so reviewer mutants RM3 / RM4 survived the injection table; this test breaks G6 in the
+        # COPY (a stand-in verify_report.py that prints the class payload raw on stdout and stderr and exits 0) and asserts
+        # that neither verify_report.txt nor the runner's stderr carries a raw control. Pinning test (passes on the
+        # unmutated runner); its RED is RM3 / RM4 in tests/helixqa_web/mutate_run_web_bank.py.
+        (self.r / "tests/helixqa_web/verify_report.py").write_text(
+            "import sys\n"
+            f"P = {INJ.PAYLOAD!r}\n"
+            "sys.stdout.buffer.write(P.encode()); sys.stdout.flush()\n"
+            "sys.stderr.buffer.write(P.encode()); sys.stderr.flush()\n"
+            "sys.exit(0)\n")
+        p, out, files = self.run_bank("ok", tag="rawverify", binary=True)
+        self.assertEqual(p.returncode, 0, p.stderr.decode(errors="replace")[-2000:])
+        self.assertIsNone(raw_control(p.stderr), f"runner stderr: {raw_control(p.stderr)}")
+        self.assertIn("verify_report.txt", files)
+        b = (out / "verify_report.txt").read_bytes()
+        self.assertIsNone(raw_control(b), f"verify_report.txt: {raw_control(b)}")
+        self.assertTrue(b.endswith(b"exit=0\n"), b[-200:])
+
+    def test_container_text_files_are_published_prefixed(self):
+        p, out, files = self.run_bank("ok")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        for f in ("vite.log", "chrome.log"):
+            self.assertEqual((out / f).read_text(), "[container] " + f.split(".")[0] + "\n", "container-written text is rewritten, prefixed")
+
+    def test_bank_deleted_by_the_container_is_refused(self):
+        # I-R3-3 / reviewer A7: the full report re-verifies, but the mounted bank copy is gone after the run
+        p, out, _ = self.run_bank("bankrm")
+        self.assertEqual(p.returncode, 1, p.stderr)
+        v = (out / "verify_report.txt").read_text()
+        self.assertIn("FAIL the container changed or removed its bank copy", v)
+        self.assertIn(", mounted missing)", v)
+
+    def test_file_outside_the_publish_allow_list_is_refused(self):
+        # I-R3-2 / reviewer A8: a container-authored .html would run its script in the operator's host browser; and a
+        # dot-named agent control file (deny table, refused even without --allow)
+        for mode, name in (("htmldrop", "evil.html"), ("dotctl", ".claude/settings.json")):
+            with self.subTest(mode=mode):
+                p, out, files = self.run_bank(mode)
+                self.assertEqual(p.returncode, 1, p.stderr)
+                self.assertIn("evidence is tainted", p.stderr)
+                self.assertNotIn("verify_report.txt", files)
+                self.assertNotIn("container_proof.json", files)
+
+    def test_other_hrdiso_container_is_refused(self):
+        # I-R3-4: a DIFFERENT hrdiso-* container is running; the fake honours --filter, so a check narrowed to this
+        # runner's own name would miss it
+        p, _, _ = self.run_bank("ok", env_extra={"FAKE_PS_NAMES": "web-dev hrdiso-hrd099-other"}, tag="other")
+        self.assertEqual(p.returncode, 75, p.stderr)
+        self.assertIn("one at a time", p.stderr)
+        self.assertFalse([c for c in self.calls() if c.startswith("fake-podman sub=run ")])
+
+    def test_non_hrdiso_container_is_ignored(self):
+        # golden-FALSE (11.4.201(1)): containers of other projects never block this runner
+        p, _, _ = self.run_bank("ok", env_extra={"FAKE_PS_NAMES": "web-dev postgres-1 hrd038"}, tag="foreign")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_output_layout_outside_shots_is_refused(self):
+        # m-R3-1 / reviewer A3: an image outside shots/, a directory inside shots/, a directory other than shots/, a text
+        # file inside shots/
+        for mode in ("subpng", "outpng", "outdir", "shotstxt"):
+            with self.subTest(mode=mode):
+                p, out, files = self.run_bank(mode)
+                self.assertEqual(p.returncode, 1, p.stderr)
+                self.assertIn("evidence is tainted", p.stderr)
+                self.assertNotIn("verify_report.txt", files)
+
+    def test_screenshots_exchanged_between_steps_are_refused(self):
+        # m-R3-1 / reviewer A1: each PNG cited once and every sha256 matches, but step 1 cites step 2's file
+        p, out, _ = self.run_bank("shotswap")
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn("is not the file of its own step", (out / "verify_report.txt").read_text())
+
+    def test_page_url_off_the_app_is_refused(self):
+        # m-R3-1 / reviewer A2
+        p, out, _ = self.run_bank("urloff")
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn("page_state.url", (out / "verify_report.txt").read_text())
+
+    def test_json_true_is_not_a_pin(self):
+        # m-R3-1 / reviewer A4: for a 1-case / 1-step bank, true == 1 in Python; the control (same bank, honest report) passes
+        import yaml
+        d = yaml.safe_load((self.r / "qa/helixqa/web_banks/helix-web.yaml").read_text())
+        c = [c for c in d["test_cases"] if not c.get("platforms") or "web" in c["platforms"]][0]
+        c["steps"] = c["steps"][:1]; d["test_cases"] = [c]; d["metadata"].update(expected_cases=1, expected_steps=1)
+        bank = self.base / "bank1.yaml"; bank.write_text(yaml.safe_dump(d))
+        p, _, _ = self.run_bank("ok", extra=(str(bank),), tag="bank1-ok")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        p, out, _ = self.run_bank("boolpins", extra=(str(bank),))
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn("expected_cases/expected_steps", (out / "verify_report.txt").read_text())
 
 
 if __name__ == "__main__":

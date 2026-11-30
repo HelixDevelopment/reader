@@ -1,0 +1,105 @@
+HRD-038 / PR #46 review round 4 (STRUCTURAL round, 11.4.276(E)(1)). Class matrix written BEFORE any fix (11.4.276(C)).
+Base of this matrix: head 1c081f9fe3807b7e04d98774dd37f9e180f4eb59 (round 3). Scope and threat boundary unchanged
+(11.4.276(E)(2)): a container that is hostile after it starts (writes anything to its rw /out bind, prints anything,
+tries to change its ro bank mount); an offline forger of the evidence dir is bounded as before (consistent forgery is
+not detectable offline; 11.4.268 chain not built).
+
+Definitions
+  "published file"   a file the runner leaves in $OUT after a run it did NOT refuse as tainted.
+  "terminal"         the runner's own stderr (the runner prints nothing on stdout).
+  "raw control"      any C0 byte except \n and \t, DEL, C1 U+0080..U+009F, the bidi / line-separator / zero-width set of
+                     tools/isolation/sanitize.py (_CTL), or bytes that are not valid UTF-8.
+  "forged line"      a line that starts with a host marker: "verify_report: ", "exit=", a stamp key "<k>_sha256=",
+                     "host_bank_cases_sha256=", "FAIL the container", "verify_report skipped:".
+  Tainted refusal    the runner exits 1 with "evidence is tainted" before anything host-written is published. The
+                     container-written tree then stays under evidence/ (pre-existing behaviour of every runner, n-R3-2,
+                     not changed here); the assertion for such runs is: no host-published file exists and the terminal
+                     is clean.
+
+GUARDS (every guard of run_web_bank.sh and of the evidence checker)
+  G1 publish allow-list      $SIO scan "$OUT" --allow (links, special files, hard links, deny table, name charset, extension)
+  G2 one-at-a-time           podman ps -q --filter name=hrdiso -> exit 75
+  G3 bank copy               host-only $HB (never mounted) read by verify_report; mounted copy -r; sha256 compared after run
+  G4 sanitizer               sanitize.py on stdout.raw, stderr.raw, verify.txt -> file, verify.txt -> terminal
+                             (and run_container.sh's own sanitized echo of both streams)
+  G5 tree policy (NEW)       publish_web.py: layout (only shots/ as a directory, no subdirectory in it, images only as
+                             shots/*.png), host-reserved names refused, every container-written text file rewritten through
+                             sanitize (prefix "[container] "), report.json refused when it holds a raw control
+  G6 verify_report.py        structure vs host bank, closed key sets, strict int types, url origin, screenshot bound to
+                             (case, step), PNG magic, every shots/ entry accounted for, container values escaped when printed
+  G7 WEB-META checker        tests/test_helixqa_banks.live_evidence_problems: no symlink anywhere below the evidence root,
+                             strict SHA256SUMS lines (no empty / dot / absolute component, no duplicate), every file sealed,
+                             five stamps compared, host_bank_sha256 informational (format only), proof, re-verify
+  G8 control flow            ISO_WORK check before any delete, exit codes propagated, pipefail
+
+CHANNELS x GUARDS x ATTACK (E = terminal escapes + forged verdict lines payload; L = layout; S = symlink / special file;
+D = delete; M = modify; T = type confusion). "test" = the test that pins the cell after round 4.
+  K1  container stdout          E  G4  test_container_bytes_never_reach_host_raw[stdout] + test_container_stdout_is_published_sanitized; mutant N9
+  K2  container stderr          E  G4  ...[stderr]; mutant RM2 (adopted)
+  K3  report.json values that verify_report prints (case id, case name, step name, step action, screenshot name,
+      pin_errors as string and as list, excluded_by_platform, totals, page_state.url, bank)
+                                E  G6 escaping + G4 on verify.txt -> verify_report.txt and -> terminal
+                                       ...[case_id, case_name, step_name, step_action, screenshot_name, pin_errors_str,
+                                       pin_errors_list, nosteps_id, excluded, totals, url, bank_field]; mutants RM3, RM4
+                                       (adopted), VE1 (verify_report escaping removed, own)
+  K3' step.message              E  not printed by any host tool; scope, stated. ...[step_message] pins rc 0 and clean files
+  K4  report.json file bytes    E  G5 (raw control refused) + json strict parse   ...[report_raw_c1, report_raw_esc]
+                                T  G6 closed key sets, strict int (bool refused)  test_verify_report key/bool tests, runner boolpins
+                                M  G6 structure / G7 seal                          existing round-2/3 tests
+  K5  screenshot PNG bytes      M  G6 sha256 + PNG magic                          test_verify_report png magic + existing sha tests
+                                E  binary image evidence, never echoed or parsed as text by any host tool: scope, stated
+  K5' screenshot NAME           M  G6 bound to safe_name(case id) + step index    runner shotswap + verify_report binding tests
+                                E  G1 charset + G6 SAFE                           ...[screenshot_name]
+  K6  other container text files in /out (vite.log, chrome.log, cdp-version.json, any allow-listed text)
+                                E  G5 rewrite through sanitize                    ...[vite_log, cdp_json, extra_txt]; mutant PW1 (own)
+  K7  path components in /out   E  G1 name charset (message escaped)              ...[name_esc]
+                                L  G5 layout: dir other than shots/, subdir of shots/, image outside shots/
+                                       runner subpng / outdir tests; verify_report stray-entry tests; mutant PW2 (own)
+  K8  types in /out             S  G1 (links, fifos, hard links)                  test_symlink_in_output_is_refused...
+                                T  G1 extension allow-list                         test_htmldrop..., dot-named control file test; mutant RM1 (adopted)
+  K9  host-reserved names planted by the container (verify_report.txt, container_proof.json, container_stdout.txt,
+      container_stderr.txt; SHA256SUMS*)
+                                M  G5 refused (G1 refuses SHA256SUMS*)            ...[reserved_verify, reserved_stderr]; mutant PW3 (own)
+  K10 container_proof.json      E  host-written by container_proof.py from podman inspect, json.dumps ensure_ascii
+                                       (every non-ASCII and control escaped); image labels are the only image-chosen text
+                                       ...[proof_label]
+  K11 verify.txt stamps         M  host-computed hex of host files and of container files; cannot carry container text
+                                       (sha256sum output is hex): impossible, stated; pinned by test_ok_run stamp equality
+  K12 SHA256SUMS lines          M  written by seal_evidence.sh over names G1 already restricted; checker side G7
+                                       test_W_seal_line_absolute_path, test_W_seal_line_duplicate, test_W_unsealed_file
+  K13 container exit status     M  G8 RC propagation                              test_container_failure_propagates...; V2
+  K14 mounted bank copy         M  G3 sha after run                               banktouch, bankescape tests
+                                D  G3 (MOUNTED_SHA=missing)                       test_bank_deleted_by_the_container_is_refused; RM5 (adopted)
+  K15 evidence path below root  S  G7 walk of the whole evidence dir              test_W_symlink_below_evidence_root
+  K16 other hrdiso-* containers (not container bytes; host-safety precondition)
+                                G2 with a fake that honours --filter              test_other_hrdiso_container_is_refused,
+                                                                                  test_non_hrdiso_container_is_ignored; RM8 (adopted)
+
+report.json fields: every field is checked or declared scope (G6)
+  bank                      == /work/banks/bank.yaml (the path the runner passes)              checked (new)
+  pass / fail / skip        int (not bool), == step verdict counts                               checked (bool new)
+  cases[]                   objects, ids/order/names/step count vs host bank                     checked
+  excluded_by_platform      == bank's non-selected ids                                           checked
+  expected_cases / _steps   int (not bool), == real counts == host counts                        checked
+  pin_errors                absent or empty                                                      checked
+  any other top-level key   refused (closed key set)                                             checked (new)
+  case.id/name/verdict/steps vs bank / from steps; other case keys refused                       checked (closed set new)
+  step.name/action          vs bank                                                              checked
+  step.verdict              PASS required (FAIL/SKIP counted and refused)                       checked
+  step.attempts             int >= 1, not bool                                                   checked
+  step.screenshot           == safe_name(case id)-stepNN.png for its own index; regular file     checked (binding new)
+  step.screenshot_sha256    == sha256 of the file; file starts with the PNG signature            checked (magic new)
+  step.page_state.url       str starting with the app origin http://127.0.0.1:4173/             checked (new)
+  step.page_state.viewport_width/height == pinned viewport                                       checked
+  step.page_state.dom_text_sha256  64 lowercase hex                                              checked (format new)
+  other page_state keys     refused                                                              checked (new)
+  step.message              free text; never printed by a host tool                              SCOPE
+  other step keys           refused                                                              checked (new)
+  shots/ entries            only report.json + the referenced PNGs (no other file, no directory) checked (new)
+
+Impossible cells, with reasoning
+  K11 E   stamps are sha256sum output of files: 64 hex characters, no container text can pass through.
+  K10 M   container_proof.json is written by the host from podman inspect after the container started; the container
+          has no write path to the -p file (run_container.sh refuses -p inside any -w source).
+  K16 E   podman ps output is host podman state; the container cannot write to it.
+  K5 E    PNG bytes are never decoded as text by the runner, verify_report or WEB-META (sha256 and signature only).

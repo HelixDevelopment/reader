@@ -1,0 +1,11 @@
+# 2026-11-30T20:06:40Z static checks, round-4 tree on base 1c081f9
+tests/helixqa_web/run_web_bank.sh bash -n: ok
+tests/helixqa_web/inside_web_bank.sh bash -n: ok
+tests/helixqa_web/unit_fakes/podman bash -n: ok
+tests/helixqa_web/unit_fakes/start_server_stub.sh bash -n: ok
+inside_web_bank.sh sh -n: ok
+shellcheck (all severities) exit=0
+py_compile ok
+gofmt -l (expect empty): []
+go vet: ok
+mutlib.py sha256 b27a9a06b7922aad54dedd7c7cdce4264e0e9b868b12e42fc156e6c53e2de80f (PR #47 head dcc126d copy: b27a9a06b7922aad54dedd7c7cdce4264e0e9b868b12e42fc156e6c53e2de80f)
