@@ -1,0 +1,41 @@
+$ env -u GOFLAGS GOTOOLCHAIN=auto GOMODCACHE=/mnt/DATA1TB/claude-work/gomodcache python3 tests/helixqa_web/mutate_runner.py
+# 2026-11-30T16:05:46Z head=7d0efb56936dbc3c0c96cda1c928a43dcede2fa0 (uncommitted round-2 tree)
+baseline on the copy: GREEN
+M1 OK ignores skips: KILLED
+M2 _skip step executes: KILLED
+M3 non-playwright step not skipped: KILLED
+M4 executor Blocked counts as FAIL not SKIP: KILLED
+M5 FAIL does not stop the case: KILLED
+M6 every verb retried: KILLED
+M7 retry window unbounded: KILLED
+M8 OK ignores passes: KILLED
+M9 no retry at all: KILLED
+M10 skip counted as pass: KILLED
+M11 screenshot capture error ignored: KILLED
+M12 screenshot save error ignored: KILLED
+M13 missing shooter allowed: KILLED
+M14 pins ignored (bank shrink): KILLED
+M15 step pin ignored: KILLED
+M16 pass pin ignored: KILLED
+M17 unpinned bank allowed: KILLED
+M18 PinErrors ignored by OK: KILLED
+M19 platform filter ignored: KILLED
+M20 attempts not recorded: KILLED
+M21 viewport not enforced: KILLED
+M22 page-state failure ignored: KILLED
+M24 duplicate case ids allowed: KILLED
+M25 sanitised-id collision allowed: KILLED
+M26 unsafe names not sanitised: KILLED
+M27 dotdot allowed: KILLED
+M28 empty name allowed: KILLED
+M29 pins not carried into the report: KILLED
+M23 page state not recorded: KILLED
+M30 (RG1) viewport width only: KILLED
+M31 bank steps counted only as run: KILLED
+M32 (RG9) assert-retry default 0: KILLED
+M33 required flags not required: KILLED
+M34 zero viewport accepted: KILLED
+M35 platform default not web: KILLED
+M36 viewport default changed: KILLED
+mutation: 36 mutants, 0 survived/invalid; working tree untouched
+exit=0

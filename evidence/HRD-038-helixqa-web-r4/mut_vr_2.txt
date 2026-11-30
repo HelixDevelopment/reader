@@ -1,0 +1,65 @@
+baseline on the copy: GREEN
+M1 symlinked report allowed: KILLED
+M2 unreadable report ignored: KILLED
+M3 empty cases allowed: KILLED
+M4 duplicate ids allowed: KILLED
+M5 attempts not required: KILLED
+M6 bool accepted as an int (attempts, totals, pins): KILLED
+M7 page state not required: KILLED
+M8 unsafe name allowed: KILLED
+M9 symlink screenshot allowed: KILLED
+M10 sha not compared: KILLED
+M11 totals not compared: KILLED
+M12 FAIL/SKIP tolerated: KILLED
+M13 unpinned allowed: KILLED
+M14 case pin ignored: KILLED
+M15 step pin ignored: KILLED
+M16 pin_errors ignored: KILLED
+M17 stray png reported as a mere unexpected entry: KILLED
+M18 exit always 0: KILLED
+M19 (VR2) dom_text_sha256 not required: KILLED
+M20 (VR4) SAFE accepts any png name: KILLED
+M21 screenshot shared by steps allowed: KILLED
+M22 zero-step case allowed: KILLED
+M23 report pins vs host ignored: KILLED
+M25 --bank optional: KILLED
+M26 bank platform filter dropped: KILLED
+M27 bank metadata pins not compared: KILLED
+M28 unreadable host bank passes: KILLED
+M29 non-object report crashes or passes: KILLED
+M30 malformed host bank yaml crashes: KILLED
+M31 structure check not run: KILLED
+M32 case order ignored (ids compared as a set): KILLED
+M33 case name ignored: KILLED
+M34 per-case step count ignored: KILLED
+M35 step name/action ignored: KILLED
+M36 excluded_by_platform ignored: KILLED
+M37 main does not pass the bank selection: KILLED
+M38 case verdict not checked: KILLED
+M39 non-object step accepted: KILLED
+M40 SAFE prefix match instead of whole name: KILLED
+M41 SAFE accepts Unicode digits: KILLED
+M42 bank digest depends on key order: KILLED
+M43 bank digest not printed: KILLED
+M44 bank selection ignores the platform filter: KILLED
+VE1 printed defects not escaped: KILLED
+VE2 escape function is a no-op: KILLED
+M45 totals type not checked: KILLED
+M46 unknown report keys accepted: KILLED
+M47 unknown case keys accepted: KILLED
+M48 unknown step keys accepted: KILLED
+M49 unknown page_state keys accepted: KILLED
+M50 report bank field not checked: KILLED
+M51 page url not checked: KILLED
+M52 screenshot not bound to its (case, step): KILLED
+M53 step index counted from 0: KILLED
+M54 safe_name keeps "..": KILLED
+M55 PNG signature not checked: KILLED
+M56 raw control in report.json accepted: KILLED
+M57 duplicate JSON key accepted: KILLED
+M58 NaN / Infinity accepted: KILLED
+M59 invalid UTF-8 replaced instead of refused: KILLED
+M60 unexpected shots entries ignored: KILLED
+M62 viewport accepted as a bool or float: KILLED
+mutation: 62 mutants, 0 survived/invalid; working tree untouched
+rc=0

@@ -1,0 +1,8 @@
+tests/helixqa_web/run_web_bank.sh bash -n: ok
+tests/helixqa_web/run_web_bank.sh sh -n: ok
+tests/helixqa_web/inside_web_bank.sh bash -n: ok
+tests/helixqa_web/inside_web_bank.sh sh -n: ok
+shellcheck exit=0
+py_compile ok
+gofmt -l tests/helixqa_web (expect empty): []
+go vet: ok

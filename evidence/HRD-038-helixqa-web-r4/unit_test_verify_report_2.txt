@@ -1,0 +1,65 @@
+test_bool_is_not_an_int (tests.test_verify_report.Round4.test_bool_is_not_an_int) ... ok
+test_dom_text_hash_is_a_sha256 (tests.test_verify_report.Round4.test_dom_text_hash_is_a_sha256) ... ok
+test_duplicate_json_key (tests.test_verify_report.Round4.test_duplicate_json_key) ... ok
+test_every_shots_entry_is_accounted_for (tests.test_verify_report.Round4.test_every_shots_entry_is_accounted_for) ... ok
+test_green (tests.test_verify_report.Round4.test_green) ... ok
+test_invalid_utf8_report (tests.test_verify_report.Round4.test_invalid_utf8_report) ... ok
+test_non_json_constant (tests.test_verify_report.Round4.test_non_json_constant) ... ok
+test_page_url_must_be_the_app (tests.test_verify_report.Round4.test_page_url_must_be_the_app) ... ok
+test_page_url_route_of_the_app_is_fine (tests.test_verify_report.Round4.test_page_url_route_of_the_app_is_fine) ... ok
+test_printed_values_are_escaped (tests.test_verify_report.Round4.test_printed_values_are_escaped) ... ok
+test_raw_control_in_report_file (tests.test_verify_report.Round4.test_raw_control_in_report_file) ... ok
+test_report_bank_field (tests.test_verify_report.Round4.test_report_bank_field) ... ok
+test_safe_name_matches_the_go_runner (tests.test_verify_report.Round4.test_safe_name_matches_the_go_runner) ... ok
+test_screenshot_bound_to_its_case_and_step (tests.test_verify_report.Round4.test_screenshot_bound_to_its_case_and_step) ... ok
+test_screenshot_must_be_a_png (tests.test_verify_report.Round4.test_screenshot_must_be_a_png) ... ok
+test_screenshot_of_another_case (tests.test_verify_report.Round4.test_screenshot_of_another_case) ... ok
+test_unknown_keys_are_refused (tests.test_verify_report.Round4.test_unknown_keys_are_refused) ... ok
+test_viewport_must_be_integers (tests.test_verify_report.Round4.test_viewport_must_be_integers) ... ok
+test_bank_cases_digest (tests.test_verify_report.Structure.test_bank_cases_digest) ... ok
+test_bank_selection_is_ordered_and_lists_excluded (tests.test_verify_report.Structure.test_bank_selection_is_ordered_and_lists_excluded) ... ok
+test_case_name_differs (tests.test_verify_report.Structure.test_case_name_differs) ... ok
+test_case_order_reversed (tests.test_verify_report.Structure.test_case_order_reversed) ... ok
+test_case_verdict_must_follow_its_steps (tests.test_verify_report.Structure.test_case_verdict_must_follow_its_steps) ... ok
+test_excluded_by_platform_must_equal_bank (tests.test_verify_report.Structure.test_excluded_by_platform_must_equal_bank) ... ok
+test_foreign_ids (tests.test_verify_report.Structure.test_foreign_ids) ... ok
+test_ids_swapped (tests.test_verify_report.Structure.test_ids_swapped) ... ok
+test_matching_structure_is_green (tests.test_verify_report.Structure.test_matching_structure_is_green) ... ok
+test_non_object_step (tests.test_verify_report.Structure.test_non_object_step) ... ok
+test_safe_name_is_ascii_and_whole (tests.test_verify_report.Structure.test_safe_name_is_ascii_and_whole) ... ok
+test_step_action_differs (tests.test_verify_report.Structure.test_step_action_differs) ... ok
+test_step_name_differs (tests.test_verify_report.Structure.test_step_name_differs) ... ok
+test_steps_redistributed (tests.test_verify_report.Structure.test_steps_redistributed) ... ok
+test_steps_swapped_within_a_case (tests.test_verify_report.Structure.test_steps_swapped_within_a_case) ... ok
+test_all_steps_one_screenshot (tests.test_verify_report.T.test_all_steps_one_screenshot) ... ok
+test_attempts_page_state_and_viewport (tests.test_verify_report.T.test_attempts_page_state_and_viewport) ... ok
+test_bank_counts_selects_web_cases (tests.test_verify_report.T.test_bank_counts_selects_web_cases) ... ok
+test_bool_attempts_rejected (tests.test_verify_report.T.test_bool_attempts_rejected) ... ok
+test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes) ... ok
+test_dom_text_hash_required (tests.test_verify_report.T.test_dom_text_hash_required) ... ok
+test_duplicate_case_ids (tests.test_verify_report.T.test_duplicate_case_ids) ... ok
+test_fail_or_skip_step (tests.test_verify_report.T.test_fail_or_skip_step) ... ok
+test_green (tests.test_verify_report.T.test_green) ... ok
+test_host_pins_match_is_green (tests.test_verify_report.T.test_host_pins_match_is_green) ... ok
+test_missing_or_symlinked_report (tests.test_verify_report.T.test_missing_or_symlinked_report) ... ok
+test_no_cases (tests.test_verify_report.T.test_no_cases) ... ok
+test_pin_errors_in_report (tests.test_verify_report.T.test_pin_errors_in_report) ... ok
+test_pins_required_and_checked (tests.test_verify_report.T.test_pins_required_and_checked) ... ok
+test_report_not_an_object (tests.test_verify_report.T.test_report_not_an_object) ... ok
+test_report_pins_differ_from_host (tests.test_verify_report.T.test_report_pins_differ_from_host) ... ok
+test_screenshot_cited_by_two_steps (tests.test_verify_report.T.test_screenshot_cited_by_two_steps) ... ok
+test_screenshot_missing_or_tampered (tests.test_verify_report.T.test_screenshot_missing_or_tampered) ... ok
+test_screenshot_name_must_be_step_png (tests.test_verify_report.T.test_screenshot_name_must_be_step_png) ... ok
+test_screenshot_symlink_rejected (tests.test_verify_report.T.test_screenshot_symlink_rejected) ... ok
+test_second_case_with_zero_steps (tests.test_verify_report.T.test_second_case_with_zero_steps) ... ok
+test_totals_must_add_up (tests.test_verify_report.T.test_totals_must_add_up) ... ok
+test_truncated_report_claiming_1_of_1 (tests.test_verify_report.T.test_truncated_report_claiming_1_of_1) ... ok
+test_unreadable_report (tests.test_verify_report.T.test_unreadable_report) ... ok
+test_unreferenced_png (tests.test_verify_report.T.test_unreferenced_png) ... ok
+test_unsafe_screenshot_name (tests.test_verify_report.T.test_unsafe_screenshot_name) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 1.955s
+
+OK
+rc=0

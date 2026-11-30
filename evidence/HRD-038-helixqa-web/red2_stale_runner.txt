@@ -1,0 +1,13 @@
+# RED-2 2026-11-30T15:06:11Z HEAD=52526ca772160969b2f736cc6f25d2e1a023c28a stage: tree copies of tests/helixqa_web (byte-identical to the files PR #10 removed in 46f75ae) added unchanged
+$ python3 -c "validate(qa/helixqa)" (tests/test_helixqa_banks.py)
+WEB-RUNNER-RAW: tests/helixqa_web/run_web_bank.sh parses/stores container output but does not use the raw-capture mode -o (attached mode refuses without a terminal, exit 67)
+WEB-RUNNER-PROOF: tests/helixqa_web/run_web_bank.sh -p $OUT/container_proof.json lies inside a container-writable -w source ['$OUT']
+WEB-RUNNER-REF: tests/helixqa_web/run_web_bank.sh names $R/qa/helixqa/banks/helix-web.yaml, which does not exist
+WEB-RUNNER-BANK: tests/helixqa_web/run_web_bank.sh does not default to $R/qa/helixqa/web_banks/helix-web.yaml
+problems: 4
+$ python3 -m unittest tests.test_helixqa_banks.Real
+----------------------------------------------------------------------
+Ran 3 tests in 0.284s
+
+FAILED (failures=1)
+exit=1

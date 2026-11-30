@@ -1,0 +1,15 @@
+# 2026-11-30T21:29:34Z head ef4e5747781e (merge of github/main 1380cb7 into the round-4 commit)
+$ scripts/check_go_toolchain_pin.sh --list | grep helixqa_web
+tests/helixqa_web/go.mod
+$ scripts/check_go_toolchain_pin.sh .
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+ok   tests/helixqa_web/go.mod: go 1.27.3
+ok   tools/verify/go.mod: go 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 9 declarations against pin 1.27.3; rc=0
+rc=0

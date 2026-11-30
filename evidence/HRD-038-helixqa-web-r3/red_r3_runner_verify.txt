@@ -1,0 +1,363 @@
+RED: runner + verify_report from af33067, suite from WORKTREE (tests/test_run_web_bank.py, tests/test_verify_report.py)
+UNIT-CLASS: fake container (unit_fakes/podman), no container, no browser, no display
+sha256 765eac0126d07512f23f6c9c8708933097e21b3809b02614f9e4c454f64a822f  tests/helixqa_web/run_web_bank.sh
+sha256 c579e5011ae594891e2a71c15e602cc7d30dc4794cdebb644503eac53fba468f  tests/helixqa_web/verify_report.py
+sha256 3ccd180c72fba981fafd6ceef6756938355d232470ab0b3f6a032c2e76fbb81e  tests/test_run_web_bank.py
+sha256 80b3fee58d544c6af22043e95ab4b9546426a079214a40b52183fd320b4544b3  tests/test_verify_report.py
+test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete) ... ok
+test_bank_changed_by_the_container_is_refused (tests.test_run_web_bank.RunWebBank.test_bank_changed_by_the_container_is_refused) ... FAIL
+test_bank_mount_is_read_only_and_verify_uses_the_host_copy (tests.test_run_web_bank.RunWebBank.test_bank_mount_is_read_only_and_verify_uses_the_host_copy) ... ok
+test_bank_touched_by_the_container_fails_even_when_verify_passes (tests.test_run_web_bank.RunWebBank.test_bank_touched_by_the_container_fails_even_when_verify_passes) ... FAIL
+test_container_failure_propagates_and_skips_verify (tests.test_run_web_bank.RunWebBank.test_container_failure_propagates_and_skips_verify) ... ok
+test_container_stdout_is_published_sanitized (tests.test_run_web_bank.RunWebBank.test_container_stdout_is_published_sanitized) ... ok
+test_failing_sanitize_stops_the_run (tests.test_run_web_bank.RunWebBank.test_failing_sanitize_stops_the_run) ... ok
+test_missing_image_propagates (tests.test_run_web_bank.RunWebBank.test_missing_image_propagates) ... ok
+test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails) ... ok
+test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence) ... ERROR
+test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused) ... ok
+test_running_hrdiso_container_is_refused (tests.test_run_web_bank.RunWebBank.test_running_hrdiso_container_is_refused) ... ok
+test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) ... 
+  test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='ids_swapped') ... FAIL
+  test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='foreign_ids') ... FAIL
+  test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='redistrib_16_1') ... FAIL
+  test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='order_rev') ... FAIL
+test_symlink_in_output_is_refused_and_nothing_published (tests.test_run_web_bank.RunWebBank.test_symlink_in_output_is_refused_and_nothing_published) ... ok
+test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins) ... ok
+test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused) ... ok
+test_bank_cases_digest (tests.test_verify_report.Structure.test_bank_cases_digest) ... ERROR
+test_bank_selection_is_ordered_and_lists_excluded (tests.test_verify_report.Structure.test_bank_selection_is_ordered_and_lists_excluded) ... ERROR
+test_case_name_differs (tests.test_verify_report.Structure.test_case_name_differs) ... ERROR
+test_case_order_reversed (tests.test_verify_report.Structure.test_case_order_reversed) ... ERROR
+test_case_verdict_must_follow_its_steps (tests.test_verify_report.Structure.test_case_verdict_must_follow_its_steps) ... ERROR
+test_excluded_by_platform_must_equal_bank (tests.test_verify_report.Structure.test_excluded_by_platform_must_equal_bank) ... ERROR
+test_foreign_ids (tests.test_verify_report.Structure.test_foreign_ids) ... ERROR
+test_ids_swapped (tests.test_verify_report.Structure.test_ids_swapped) ... ERROR
+test_matching_structure_is_green (tests.test_verify_report.Structure.test_matching_structure_is_green) ... ERROR
+test_non_object_step (tests.test_verify_report.Structure.test_non_object_step) ... ERROR
+test_safe_name_is_ascii_and_whole (tests.test_verify_report.Structure.test_safe_name_is_ascii_and_whole) ... ERROR
+test_step_action_differs (tests.test_verify_report.Structure.test_step_action_differs) ... ERROR
+test_step_name_differs (tests.test_verify_report.Structure.test_step_name_differs) ... ERROR
+test_steps_redistributed (tests.test_verify_report.Structure.test_steps_redistributed) ... ERROR
+test_steps_swapped_within_a_case (tests.test_verify_report.Structure.test_steps_swapped_within_a_case) ... ERROR
+test_all_steps_one_screenshot (tests.test_verify_report.T.test_all_steps_one_screenshot) ... ok
+test_attempts_page_state_and_viewport (tests.test_verify_report.T.test_attempts_page_state_and_viewport) ... ok
+test_bank_counts_selects_web_cases (tests.test_verify_report.T.test_bank_counts_selects_web_cases) ... ok
+test_bool_attempts_rejected (tests.test_verify_report.T.test_bool_attempts_rejected) ... ok
+test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes) ... ERROR
+test_dom_text_hash_required (tests.test_verify_report.T.test_dom_text_hash_required) ... ok
+test_duplicate_case_ids (tests.test_verify_report.T.test_duplicate_case_ids) ... ok
+test_fail_or_skip_step (tests.test_verify_report.T.test_fail_or_skip_step) ... ok
+test_green (tests.test_verify_report.T.test_green) ... ok
+test_host_pins_match_is_green (tests.test_verify_report.T.test_host_pins_match_is_green) ... ok
+test_missing_or_symlinked_report (tests.test_verify_report.T.test_missing_or_symlinked_report) ... ok
+test_no_cases (tests.test_verify_report.T.test_no_cases) ... ok
+test_pin_errors_in_report (tests.test_verify_report.T.test_pin_errors_in_report) ... ok
+test_pins_required_and_checked (tests.test_verify_report.T.test_pins_required_and_checked) ... ok
+test_report_not_an_object (tests.test_verify_report.T.test_report_not_an_object) ... ok
+test_report_pins_differ_from_host (tests.test_verify_report.T.test_report_pins_differ_from_host) ... ok
+test_screenshot_cited_by_two_steps (tests.test_verify_report.T.test_screenshot_cited_by_two_steps) ... ok
+test_screenshot_missing_or_tampered (tests.test_verify_report.T.test_screenshot_missing_or_tampered) ... ok
+test_screenshot_name_must_be_step_png (tests.test_verify_report.T.test_screenshot_name_must_be_step_png) ... ok
+test_screenshot_symlink_rejected (tests.test_verify_report.T.test_screenshot_symlink_rejected) ... ok
+test_second_case_with_zero_steps (tests.test_verify_report.T.test_second_case_with_zero_steps) ... ok
+test_totals_must_add_up (tests.test_verify_report.T.test_totals_must_add_up) ... ok
+test_truncated_report_claiming_1_of_1 (tests.test_verify_report.T.test_truncated_report_claiming_1_of_1) ... ok
+test_unreadable_report (tests.test_verify_report.T.test_unreadable_report) ... ok
+test_unreferenced_png (tests.test_verify_report.T.test_unreferenced_png) ... ok
+test_unsafe_screenshot_name (tests.test_verify_report.T.test_unsafe_screenshot_name) ... ok
+
+======================================================================
+ERROR: test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 90, in test_ok_run_exits_0_and_publishes_the_evidence
+    self.assertEqual(stamps["runner_sha256"], hashlib.sha256(self.runner.read_bytes()).hexdigest())
+                     ~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'runner_sha256'
+
+======================================================================
+ERROR: test_bank_cases_digest (tests.test_verify_report.Structure.test_bank_cases_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 263, in test_bank_cases_digest
+    p = Path(self.d) / "b1.yaml"; p.write_text(yaml.safe_dump(doc)); h = V.bank_cases_sha256(str(p))
+                                                                         ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'verify_report' has no attribute 'bank_cases_sha256'
+
+======================================================================
+ERROR: test_bank_selection_is_ordered_and_lists_excluded (tests.test_verify_report.Structure.test_bank_selection_is_ordered_and_lists_excluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 258, in test_bank_selection_is_ordered_and_lists_excluded
+    self.assertEqual(V.bank_selection(str(p)), ([("B", "b", [("1", "playwright: 1")]), ("A", "a", [("3", "playwright: 3"), ("4", "playwright: 4")])], ["Z"]))
+                     ^^^^^^^^^^^^^^^^
+AttributeError: module 'verify_report' has no attribute 'bank_selection'
+
+======================================================================
+ERROR: test_case_name_differs (tests.test_verify_report.Structure.test_case_name_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 231, in test_case_name_differs
+    r = copy.deepcopy(self.rep); r["cases"][1]["name"] = "other"; self.has("case B name 'other' != host bank 'case B'", r)
+                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_case_order_reversed (tests.test_verify_report.Structure.test_case_order_reversed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 228, in test_case_order_reversed
+    r = copy.deepcopy(self.rep); r["cases"].reverse(); self.has("(same ids, same order)", r)
+                                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_case_verdict_must_follow_its_steps (tests.test_verify_report.Structure.test_case_verdict_must_follow_its_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 247, in test_case_verdict_must_follow_its_steps
+    r = copy.deepcopy(self.rep); r["cases"][0]["verdict"] = "FAIL"; self.has("case A verdict 'FAIL' != 'PASS'", r)
+                                                                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_excluded_by_platform_must_equal_bank (tests.test_verify_report.Structure.test_excluded_by_platform_must_equal_bank)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 243, in test_excluded_by_platform_must_equal_bank
+    self.sel = (self.sel[0], ["Z"]); self.has("excluded_by_platform None != host bank ['Z']")
+                                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_foreign_ids (tests.test_verify_report.Structure.test_foreign_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 219, in test_foreign_ids
+    self.has("report case ids ['X', 'Y'] != host bank selection ['A', 'B']")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_ids_swapped (tests.test_verify_report.Structure.test_ids_swapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 215, in test_ids_swapped
+    self.has("report case ids ['B', 'A'] != host bank selection ['A', 'B']")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_matching_structure_is_green (tests.test_verify_report.Structure.test_matching_structure_is_green)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 210, in test_matching_structure_is_green
+    def test_matching_structure_is_green(self): self.assertEqual(self.errs(), [])
+                                                                 ~~~~~~~~~^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_non_object_step (tests.test_verify_report.Structure.test_non_object_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 250, in test_non_object_step
+    r = copy.deepcopy(self.rep); r["cases"][1]["steps"][1] = "x"; self.has("case B has a step that is not an object", r)
+                                                                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_safe_name_is_ascii_and_whole (tests.test_verify_report.Structure.test_safe_name_is_ascii_and_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 271, in test_safe_name_is_ascii_and_whole
+    r = copy.deepcopy(self.rep); r["cases"][0]["steps"][0]["screenshot"] = bad; self.has("unsafe or missing screenshot name", r)
+                                                                                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_step_action_differs (tests.test_verify_report.Structure.test_step_action_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 237, in test_step_action_differs
+    r = copy.deepcopy(self.rep); r["cases"][1]["steps"][0]["action"] = "playwright: other"; self.has("case B step 1 (name, action)", r)
+                                                                                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_step_name_differs (tests.test_verify_report.Structure.test_step_name_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 234, in test_step_name_differs
+    r = copy.deepcopy(self.rep); r["cases"][0]["steps"][2]["name"] = "renamed"; self.has("case A step 3 (name, action)", r)
+                                                                                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_steps_redistributed (tests.test_verify_report.Structure.test_steps_redistributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 225, in test_steps_redistributed
+    self.has("case A has 4 steps != host bank 3"); self.has("case B has 1 steps != host bank 2")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_steps_swapped_within_a_case (tests.test_verify_report.Structure.test_steps_swapped_within_a_case)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 240, in test_steps_swapped_within_a_case
+    r = copy.deepcopy(self.rep); s = r["cases"][0]["steps"]; s[0], s[1] = s[1], s[0]; self.has("case A step 1 (name, action)", r)
+                                                                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 208, in has
+    e = self.errs(rep); self.assertTrue(any(s in x for x in e), e)
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 205, in errs
+    return V.verify(self.d, expect=(2, 5), sel=self.sel)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: verify() got an unexpected keyword argument 'sel'
+
+======================================================================
+ERROR: test_cli_exit_codes (tests.test_verify_report.T.test_cli_exit_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_verify_report.py", line 173, in test_cli_exit_codes
+    self.assertIn(f"host_bank_cases_sha256={V.bank_cases_sha256(bank)}\n", r.stdout)
+                                            ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'verify_report' has no attribute 'bank_cases_sha256'
+
+======================================================================
+FAIL: test_bank_changed_by_the_container_is_refused (tests.test_run_web_bank.RunWebBank.test_bank_changed_by_the_container_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 134, in test_bank_changed_by_the_container_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_bank_touched_by_the_container_fails_even_when_verify_passes (tests.test_run_web_bank.RunWebBank.test_bank_touched_by_the_container_fails_even_when_verify_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 144, in test_bank_touched_by_the_container_fails_even_when_verify_passes
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='ids_swapped')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 118, in test_structure_differing_from_the_bank_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='foreign_ids')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 118, in test_structure_differing_from_the_bank_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='redistrib_16_1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 118, in test_structure_differing_from_the_bank_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) (mode='order_rev')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-red-kiP8GD/tests/test_run_web_bank.py", line 118, in test_structure_differing_from_the_bank_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+verify_report: 0 defect(s)
+exit=0
+
+
+----------------------------------------------------------------------
+Ran 57 tests in 70.382s
+
+FAILED (failures=6, errors=17)
+unittest exit=1

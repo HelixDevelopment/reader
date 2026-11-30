@@ -1,0 +1,49 @@
+baseline on the copy: GREEN
+WEB-RUNNER                   sites=1 KILLED
+WEB-RUNNER-ISOLATION         sites=1 KILLED
+WEB-RUNNER-RAW               sites=1 KILLED
+WEB-RUNNER-PROOF             sites=2 KILLED
+WEB-HOST-LEAK                sites=2 KILLED
+WEB-HOST-BROWSER             sites=1 KILLED
+WEB-RUNNER-REF               sites=2 KILLED
+WEB-RUNNER-BANK              sites=1 KILLED
+WEB-RUNNER-VERIFY            sites=2 KILLED
+WEB-RUNNER-INSIDE            sites=1 KILLED
+WEB-SELECTOR                 sites=6 KILLED
+WEB-FIXTURE                  sites=1 KILLED
+WEB-META                     sites=7 KILLED
+WEB-ACTION                   sites=1 KILLED
+WEB-URL                      sites=1 KILLED
+WEB-FILL                     sites=1 KILLED
+CRED-FILL                    sites=1 KILLED
+WEB-PLATFORM                 sites=1 KILLED
+WEB-ORACLE                   sites=1 KILLED
+WEB-PIN                      sites=1 KILLED
+WEB-PIN-LOCK                 sites=1 KILLED
+WEB-RUNNER-DIRECT-CONTAINER  sites=1 KILLED
+WEB-RUNNER-PIPEFAIL          sites=1 KILLED
+WEB-RUNNER-ISO               sites=1 KILLED
+WEB-RUNNER-TAINT             sites=1 KILLED
+WEB-RUNNER-BANK-RO           sites=2 KILLED
+WEB-RUNNER-PUBLISH           sites=1 KILLED
+CHECK owed item must exist/be open: KILLED
+CHECK register unreadable tolerated: KILLED
+CHECK true + OWED tolerated: KILLED
+CHECK symlink on the evidence path tolerated: KILLED
+CHECK required file missing: KILLED
+CHECK SHA256SUMS not verified: KILLED
+CHECK verdict substring instead of final lines: KILLED
+CHECK stamps optional: KILLED
+CHECK stamp values not compared: KILLED
+CHECK container proof not checked: KILLED
+CHECK report not re-verified: KILLED
+CHECK bank mount mode not checked: KILLED
+CHECK host copy under a bind tolerated: KILLED
+CHECK verify may read any bank: KILLED
+CHECK symlink below the evidence root tolerated: KILLED
+CHECK seal line may hold an empty / dot / absolute component: KILLED
+CHECK seal line may repeat a path (last wins): KILLED
+CHECK a file may stay unsealed: KILLED
+CHECK publish policy may follow a publication: KILLED
+meta-mutation: 27 rules + 19 checks, 0 survived/invalid
+rc=0

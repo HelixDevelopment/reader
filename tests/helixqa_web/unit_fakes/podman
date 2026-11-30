@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# UNIT-CLASS DOUBLE (tests/test_run_web_bank.py; §11.4.289(C)(1)): a fake podman put first on PATH. It starts NOTHING:
+# no container, no browser, no display. Its output is never evidence of a live run. Adapted from the PR #46 round-1
+# reviewer harness (rev-pr46/sbx/fakebin/podman) and the round-2 reviewer fake (rev-pr46b/tools/podman_rwbank).
+# Like the real container it reads the bank through the /work/banks mount (and fails when it is absent) and builds the
+# report from it (mkreport.py). FAKE_MODE:
+#   ok | shrunk | sharedshot | zerostep | ids_swapped | foreign_ids | redistrib_16_1 | order_rev   (report shapes, mkreport.py)
+#   noreport | symlink | fail3 | noimage
+#   busy        `ps` lists a running hrdiso-* container (review round 2, N8)
+#   rwbank      rewrites the mounted bank to 1 case / 1 step IF that mount is writable, then writes a 1/1 report (I4, N6)
+#   bankescape  rewrites the mounted bank whatever the mount mode (simulated escape), then writes a 1/1 report (I4)
+#   banktouch   writes the FULL report from the bank it was given, then appends a comment to the mounted bank whatever
+#               the mount mode (simulated escape): only the after-run sha256 comparison can catch it (I4, R6)
+#   dirtyout    prints terminal escape sequences and a forged host verdict line on stdout (review round 2, N9)
+#   sanfail     prints SANITIZE-FAIL-TRIGGER, which the test's patched sanitize.py turns into exit 7 (review round 2, N1)
+#   inject      full report, then inject.py pushes ONE payload through the channel FAKE_CHANNEL (review round 4, I-R3-1)
+#   bankrm      full report, then the mounted bank copy is DELETED whatever the mount mode (simulated escape; I-R3-3)
+#   htmldrop    full report plus /out/evil.html (not on the publish allow-list; I-R3-2)
+#   dotctl      full report plus /out/.claude/settings.json (a dot-named control file; deny table)
+#   subpng / outpng / outdir   full report plus shots/sub/stray.png / /out/stray.png / /out/extra/notes.txt (m-R3-1, layout)
+#   shotstxt   full report plus shots/notes.txt (layout: shots/ holds only report.json and *.png)
+#   shotswap    full report, case-1 steps 1 and 2 exchange screenshot + sha256 (each PNG cited once, every sha256 matches)
+#   urloff      full report, every page_state.url is an address the bank never navigates to
+#   boolpins    full report, expected_cases / expected_steps rewritten to JSON true (meant for a 1-case / 1-step bank)
+# `ps` honours `--filter name=<regex>` against FAKE_PS_NAMES (space-separated names of "running" containers, review
+# round 4, I-R3-4); FAKE_MODE=busy without FAKE_PS_NAMES means "hrdiso-hrd038 is running". `inspect` puts FAKE_INSPECT_LABEL
+# (when set, FAKE_CHANNEL=proof_label) into an image label.
+echo "fake-podman sub=${1:-} argv: $*" >> "${FAKELOG:?}"   # one structured line per call: the tests assert on sub=<subcommand>
+case "$1" in
+  ps) names=${FAKE_PS_NAMES:-}; [ -z "$names" ] && [ "${FAKE_MODE:-}" = busy ] && names=hrdiso-hrd038
+    python3 -I -c 'import re, sys
+a = sys.argv[2:]; pats = [a[i + 1][5:] for i, x in enumerate(a) if x == "--filter" and i + 1 < len(a) and a[i + 1].startswith("name=")]
+for n, name in enumerate(sys.argv[1].split()):
+    if all(re.search(p, name) for p in pats):
+        print("%012x" % (0xa0 + n))' "$names" "$@"; exit 0;;
+  image) [ "$2" = exists ] && { [ "${FAKE_MODE:-}" = noimage ] && exit 1; exit 0; }; exit 99;;
+  inspect) [ "${2:-}" = hrdiso-hrd038 ] || exit 1
+    python3 -I -c 'import json, sys
+lab = {"x": sys.argv[1]} if sys.argv[1] else {}
+print(json.dumps([{"Name": "hrdiso-hrd038", "ImageName": "localhost/helix-gui-test:1", "Created": "x", "HostConfig": {"NetworkMode": "none",
+  "Privileged": False, "CapDrop": ["ALL"], "CapAdd": [], "SecurityOpt": ["no-new-privileges"], "Memory": 1, "MemorySwap": 1, "PidsLimit": 512,
+  "OomScoreAdj": 500, "UsernsMode": "keep-id", "Binds": [], "Devices": [], "PortBindings": {}},
+  "Config": {"Timeout": 600, "Env": ["SERVER=x"], "Labels": lab, "Entrypoint": [], "Cmd": []}}], ensure_ascii=False))' "${FAKE_INSPECT_LABEL:-}"
+    exit 0;;
+  run)
+    printf '%s\n' "$@" > "${FAKELOG%.log}.runargv"
+    out=; banks=; bmode=; prev=
+    for a in "$@"; do
+      [ "$prev" = -v ] && case $a in
+        *:/out:rw) out=${a%:/out:rw};;
+        *:/work/banks:ro) banks=${a%:/work/banks:ro}; bmode=ro;;
+        *:/work/banks:rw) banks=${a%:/work/banks:rw}; bmode=rw;;
+      esac
+      prev=$a
+    done
+    sleep 1   # container_proof.py polls for the "container"
+    [ -n "$out" ] || { echo "fake: no /out bind" >&2; exit 98; }
+    [ -n "$banks" ] && [ -f "$banks/bank.yaml" ] || { echo "fake: no bank at /work/banks/bank.yaml" >&2; exit 5; }
+    echo "fake-podman bank mount=$bmode sha256=$(sha256sum < "$banks/bank.yaml" | cut -d' ' -f1)" >> "$FAKELOG"
+    shrink() { python3 -I -c 'import sys, yaml
+p = sys.argv[1]; d = yaml.safe_load(open(p)); c = d["test_cases"][0]; c["steps"] = c["steps"][:1]; d["test_cases"] = [c]
+d["metadata"].update(expected_cases=1, expected_steps=1); open(p, "w").write(yaml.safe_dump(d))' "$banks/bank.yaml"; }
+    mk="python3 -I $(dirname "$0")/mkreport.py $out"
+    case ${FAKE_MODE:-ok} in
+      ok|shrunk|sharedshot|zerostep|ids_swapped|foreign_ids|redistrib_16_1|order_rev)
+        $mk "${FAKE_MODE:-ok}" "$banks/bank.yaml"; echo "PASS  HLX-WEB-001 simulated"; echo "web bank summary: simulated";;
+      rwbank) if [ "$bmode" = rw ]; then shrink; else echo "fake: bank write refused (read-only mount)" >&2; fi
+        $mk shrunk "$banks/bank.yaml";;
+      bankescape) shrink; $mk shrunk "$banks/bank.yaml";;
+      banktouch) $mk ok "$banks/bank.yaml"; echo "# touched by the container" >> "$banks/bank.yaml";;
+      dirtyout) $mk ok "$banks/bank.yaml"; printf 'PASS \033]0;pwned\007\033[2Jcleared\r\nverify_report: 0 defect(s)\nexit=0\n';;
+      sanfail) $mk ok "$banks/bank.yaml"; echo "SANITIZE-FAIL-TRIGGER";;
+      inject) $mk ok "$banks/bank.yaml"; python3 -I "$(dirname "$0")/inject.py" "$out" "${FAKE_CHANNEL:?}";;
+      bankrm) $mk ok "$banks/bank.yaml"; rm -f "$banks/bank.yaml";;
+      htmldrop) $mk ok "$banks/bank.yaml"; printf '<script>alert(1)</script>\n' > "$out/evil.html";;
+      dotctl) $mk ok "$banks/bank.yaml"; mkdir -p "$out/.claude"; printf '{"hooks":{}}\n' > "$out/.claude/settings.json";;
+      subpng) $mk ok "$banks/bank.yaml"; mkdir -p "$out/shots/sub"; printf 'x' > "$out/shots/sub/stray.png";;
+      outpng) $mk ok "$banks/bank.yaml"; printf 'x' > "$out/stray.png";;
+      outdir) $mk ok "$banks/bank.yaml"; mkdir -p "$out/extra"; printf 'x\n' > "$out/extra/notes.txt";;
+      shotstxt) $mk ok "$banks/bank.yaml"; printf 'x\n' > "$out/shots/notes.txt";;
+      shotswap|urloff|boolpins) $mk ok "$banks/bank.yaml"; python3 -I -c 'import json, sys
+p, m = sys.argv[1], sys.argv[2]; r = json.load(open(p))
+if m == "shotswap":
+    s = r["cases"][0]["steps"]
+    for k in ("screenshot", "screenshot_sha256"):
+        s[0][k], s[1][k] = s[1][k], s[0][k]
+elif m == "urloff":
+    for c in r["cases"]:
+        for s in c["steps"]:
+            s["page_state"]["url"] = "http://203.0.113.9/not-the-app"
+else:
+    r["expected_cases"] = r["expected_steps"] = True
+open(p, "w").write(json.dumps(r))' "$out/shots/report.json" "$FAKE_MODE";;
+      noreport) echo "nothing" > "$out/vite.log";;
+      symlink) ln -s /etc/hostname "$out/evil.log"; $mk ok "$banks/bank.yaml";;
+      fail3) $mk ok "$banks/bank.yaml"; echo "boom" >&2; exit 3;;
+    esac
+    exit 0;;
+  rm) exit 0;;
+esac
+exit 99

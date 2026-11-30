@@ -1,0 +1,27 @@
+# PR #44 (HRD-125, OPEN, head 98101cd5ddca3f6fbaa10d24342d9f829c4e5b0b) check_go_toolchain_pin.sh run read-only against a plain-dir copy of this branch's covered files + PR44 pin
+pin: 1.27.3
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+ok   tests/helixqa_web/go.mod: go 1.27.3
+FAIL tools/verify/go.mod: go 1.26, want 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 8 declarations against pin 1.27.3; rc=1
+exit=1
+--- control: same check with tests/helixqa_web/go.mod set back to 'go 1.26' (must FAIL)
+ok   core/go.mod: go 1.27.3
+ok   server/go.mod: go 1.27.3
+FAIL tests/helixqa_web/go.mod: go 1.26, want 1.27.3
+FAIL tools/verify/go.mod: go 1.26, want 1.27.3
+ok   server/Dockerfile: line 1: golang 1.27.3-alpine
+ok   README.md: Go 1.27.3
+ok   docs/user_guide.md: Go 1.27.3
+ok   docs/developer_guide.md: Go 1.27.3
+ok   docs/formats.md: Go 1.27.3
+checked 7 declarations against pin 1.27.3; rc=1
+exit=1
+# reading: tests/helixqa_web/go.mod (this PR) is 'ok' at 1.27.3 and FAILs in the control, so the check sees it.
+# tools/verify/go.mod FAIL is pre-existing on github/main (tracked, go 1.26) and out of this PR's scope; PR #44 itself changes it to 1.27.3 (git show pr44:tools/verify/go.mod).

@@ -1,0 +1,437 @@
+test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete) ... ok
+test_bank_changed_by_the_container_is_refused (tests.test_run_web_bank.RunWebBank.test_bank_changed_by_the_container_is_refused) ... ok
+test_bank_deleted_by_the_container_is_refused (tests.test_run_web_bank.RunWebBank.test_bank_deleted_by_the_container_is_refused) ... ok
+test_bank_mount_is_read_only_and_verify_uses_the_host_copy (tests.test_run_web_bank.RunWebBank.test_bank_mount_is_read_only_and_verify_uses_the_host_copy) ... ok
+test_bank_touched_by_the_container_fails_even_when_verify_passes (tests.test_run_web_bank.RunWebBank.test_bank_touched_by_the_container_fails_even_when_verify_passes) ... ok
+test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) ... 
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='stdout') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='stderr') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='case_id') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='case_name') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_name') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_action') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_message') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='screenshot_name') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='pin_errors_str') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='pin_errors_list') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='nosteps_id') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='excluded') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='totals') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='url') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='bank_field') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='dom_hash') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='report_raw_c1') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='report_raw_esc') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='vite_log') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='cdp_json') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='extra_txt') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='reserved_verify') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='reserved_stderr') ... FAIL
+  test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='proof_label') ... FAIL
+test_container_failure_propagates_and_skips_verify (tests.test_run_web_bank.RunWebBank.test_container_failure_propagates_and_skips_verify) ... ok
+test_container_stdout_is_published_sanitized (tests.test_run_web_bank.RunWebBank.test_container_stdout_is_published_sanitized) ... ok
+test_container_text_files_are_published_prefixed (tests.test_run_web_bank.RunWebBank.test_container_text_files_are_published_prefixed) ... FAIL
+test_failing_sanitize_stops_the_run (tests.test_run_web_bank.RunWebBank.test_failing_sanitize_stops_the_run) ... ok
+test_file_outside_the_publish_allow_list_is_refused (tests.test_run_web_bank.RunWebBank.test_file_outside_the_publish_allow_list_is_refused) ... ok
+test_json_true_is_not_a_pin (tests.test_run_web_bank.RunWebBank.test_json_true_is_not_a_pin) ... FAIL
+test_missing_image_propagates (tests.test_run_web_bank.RunWebBank.test_missing_image_propagates) ... ok
+test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails) ... ok
+test_non_hrdiso_container_is_ignored (tests.test_run_web_bank.RunWebBank.test_non_hrdiso_container_is_ignored) ... ok
+test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence) ... ok
+test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused) ... ok
+test_other_hrdiso_container_is_refused (tests.test_run_web_bank.RunWebBank.test_other_hrdiso_container_is_refused) ... ok
+test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) ... 
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='subpng') ... FAIL
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outpng') ... FAIL
+  test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outdir') ... FAIL
+test_page_url_off_the_app_is_refused (tests.test_run_web_bank.RunWebBank.test_page_url_off_the_app_is_refused) ... FAIL
+test_running_hrdiso_container_is_refused (tests.test_run_web_bank.RunWebBank.test_running_hrdiso_container_is_refused) ... ok
+test_screenshots_exchanged_between_steps_are_refused (tests.test_run_web_bank.RunWebBank.test_screenshots_exchanged_between_steps_are_refused) ... FAIL
+test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) ... ok
+test_symlink_in_output_is_refused_and_nothing_published (tests.test_run_web_bank.RunWebBank.test_symlink_in_output_is_refused_and_nothing_published) ... ok
+test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins) ... ok
+test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused) ... ok
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='stdout')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='stderr')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='case_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='case_name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_action')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='step_message')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='screenshot_name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='pin_errors_str')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 275, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(n <= 1 for n in vc.values()), vc)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'verify_report: ': 2, 'exit=': 2, 'runner_sha256=': 2, 'verify_report_sha256=': 1, 'host_bank_sha256=': 1, 'host_bank_cases_sha256=': 1, 'report_sha256=': 1, 'proof_sha256=': 1, 'FAIL the container': 0, 'verify_report skipped': 0}
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='pin_errors_list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='nosteps_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 275, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(n <= 1 for n in vc.values()), vc)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'verify_report: ': 2, 'exit=': 2, 'runner_sha256=': 2, 'verify_report_sha256=': 1, 'host_bank_sha256=': 1, 'host_bank_cases_sha256=': 1, 'report_sha256=': 1, 'proof_sha256=': 1, 'FAIL the container': 0, 'verify_report skipped': 0}
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='excluded')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='totals')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='url')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=e230437c632e412146e3155b73d00e807d6ffe5223c4852c853c7ac3c5631865
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='bank_field')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b71699fb97213bef6cbd059e6aceb4b245c12547993c8af537969ac9ed9c68bb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='dom_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b69104c030cf2d13afb663a0762ac5db82e4a331ff7f7e74902955c957538fb6
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='report_raw_c1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=9f48ae7c24d306d16e4929376e3dc0d4f4e93d50d67902955096737e06ad88fa
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='report_raw_esc')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 260, in test_container_bytes_never_reach_host_raw
+    self.assertIn("evidence is tainted", terr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'evidence is tainted' not found in 'runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0\nverify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad\nhost_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44\nreport_sha256=4a4044bd4cfacf27511ff003c1c57e6179b72263962061fe83bedc8cfb20a31a\nproof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb\nhost_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b\nFAIL report.json unreadable: Extra data: line 1 column 8060 (char 8059)\nverify_report: 1 defect(s)\nexit=1\n'
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='vite_log')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 270, in test_container_bytes_never_reach_host_raw
+    self.assertIsNone(raw_control(b), f"{f}: {raw_control(b)}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'raw U+001B at 0' is not None : vite.log: raw U+001B at 0
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='cdp_json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 270, in test_container_bytes_never_reach_host_raw
+    self.assertIsNone(raw_control(b), f"{f}: {raw_control(b)}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'raw U+001B at 0' is not None : cdp-version.json: raw U+001B at 0
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='extra_txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 270, in test_container_bytes_never_reach_host_raw
+    self.assertIsNone(raw_control(b), f"{f}: {raw_control(b)}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'raw U+001B at 0' is not None : notes.txt: raw U+001B at 0
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='reserved_verify')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='reserved_stderr')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 256, in test_container_bytes_never_reach_host_raw
+    self.assertEqual(p.returncode, want_rc, err.decode(errors="replace")[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_container_bytes_never_reach_host_raw (tests.test_run_web_bank.RunWebBank.test_container_bytes_never_reach_host_raw) (channel='proof_label')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 281, in test_container_bytes_never_reach_host_raw
+    self.assertTrue(all(l.startswith("[container") for l in lines), (f, lines[:3]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('vite.log', ['vite'])
+
+======================================================================
+FAIL: test_container_text_files_are_published_prefixed (tests.test_run_web_bank.RunWebBank.test_container_text_files_are_published_prefixed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 287, in test_container_text_files_are_published_prefixed
+    self.assertEqual((out / f).read_text(), "[container] " + f.split(".")[0] + "\n", "container-written text is rewritten, prefixed")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'vite\n' != '[container] vite\n'
+- vite
++ [container] vite
+ : container-written text is rewritten, prefixed
+
+======================================================================
+FAIL: test_json_true_is_not_a_pin (tests.test_run_web_bank.RunWebBank.test_json_true_is_not_a_pin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 352, in test_json_true_is_not_a_pin
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=bca901d29fcefc456e6fdf06c4ef1c519ca146985ba1b7d1c6256d3d05aa87bf
+report_sha256=d574fea11b05e5bce72f659c6975b00ea622b68f753cb6c08092484e54590cd2
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=b782c976cbd4743aff32898c9ef53696b3f1324525fc4371bcdd790cbbaaea14
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='subpng')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 326, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outpng')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 326, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_output_layout_outside_shots_is_refused (tests.test_run_web_bank.RunWebBank.test_output_layout_outside_shots_is_refused) (mode='outdir')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 326, in test_output_layout_outside_shots_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=b9773a235cda25fd8c47222c67b8deda207b4d3279060f1bd24ceba89c2664fb
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_page_url_off_the_app_is_refused (tests.test_run_web_bank.RunWebBank.test_page_url_off_the_app_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 339, in test_page_url_off_the_app_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=ea5b75830ce8dfe4a8632bf1a8a39ae69b932ad717f041aadea907f4f1e93d4d
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+======================================================================
+FAIL: test_screenshots_exchanged_between_steps_are_refused (tests.test_run_web_bank.RunWebBank.test_screenshots_exchanged_between_steps_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/hrd038-r4/redsnap/tests/test_run_web_bank.py", line 333, in test_screenshots_exchanged_between_steps_are_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : runner_sha256=2cb89052de09b94d871a0765222788e7db861f75cc96089334a5ec1b73ed81b0
+verify_report_sha256=e3d231783b7ccc09731c2d7e61311465f93f1058ad75deeb914059cff7dc4aad
+host_bank_sha256=f5324a252e37c1cf47ac75ec2d82105e19002ec8adaa15438e4fec2f3ede4c44
+report_sha256=90a3b16b1c3bbda127a651c8601f092e78984ca7cbdbe69efcb5f373fd75fdf8
+proof_sha256=7caad467479aed347ab573a5a36fc5e2a5673a38764c96dd1ea0df40ec8b6efb
+host_bank_cases_sha256=4dcfaed83cf6d8c14c3d7899ea965c594ef5118744b839c7a98e2aedc30e7d8b
+verify_report: 0 defect(s)
+exit=0
+
+
+----------------------------------------------------------------------
+Ran 26 tests in 239.941s
+
+FAILED (failures=31)
+rc=1

@@ -1,0 +1,9 @@
+tests/helixqa_web/run_web_bank.sh bash -n: ok
+tests/helixqa_web/inside_web_bank.sh bash -n: ok
+tests/helixqa_web/unit_fakes/podman bash -n: ok
+tests/helixqa_web/unit_fakes/start_server_stub.sh bash -n: ok
+inside_web_bank.sh sh -n: ok
+shellcheck (all severities) exit=0
+py_compile ok
+gofmt -l (expect empty): []
+go vet: ok

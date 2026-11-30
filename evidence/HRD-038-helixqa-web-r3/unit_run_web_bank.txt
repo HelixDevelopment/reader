@@ -1,0 +1,24 @@
+$ python3 -m unittest -v tests.test_run_web_bank
+# 2026-11-30T17:35:11Z head=af33067044b7ec4d03bb4cfb0605e2411e3ad151 (uncommitted round-3 tree)
+test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete) ... ok
+test_bank_changed_by_the_container_is_refused (tests.test_run_web_bank.RunWebBank.test_bank_changed_by_the_container_is_refused) ... ok
+test_bank_mount_is_read_only_and_verify_uses_the_host_copy (tests.test_run_web_bank.RunWebBank.test_bank_mount_is_read_only_and_verify_uses_the_host_copy) ... ok
+test_bank_touched_by_the_container_fails_even_when_verify_passes (tests.test_run_web_bank.RunWebBank.test_bank_touched_by_the_container_fails_even_when_verify_passes) ... ok
+test_container_failure_propagates_and_skips_verify (tests.test_run_web_bank.RunWebBank.test_container_failure_propagates_and_skips_verify) ... ok
+test_container_stdout_is_published_sanitized (tests.test_run_web_bank.RunWebBank.test_container_stdout_is_published_sanitized) ... ok
+test_failing_sanitize_stops_the_run (tests.test_run_web_bank.RunWebBank.test_failing_sanitize_stops_the_run) ... ok
+test_missing_image_propagates (tests.test_run_web_bank.RunWebBank.test_missing_image_propagates) ... ok
+test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails) ... ok
+test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence) ... ok
+test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused) ... ok
+test_running_hrdiso_container_is_refused (tests.test_run_web_bank.RunWebBank.test_running_hrdiso_container_is_refused) ... ok
+test_structure_differing_from_the_bank_is_refused (tests.test_run_web_bank.RunWebBank.test_structure_differing_from_the_bank_is_refused) ... ok
+test_symlink_in_output_is_refused_and_nothing_published (tests.test_run_web_bank.RunWebBank.test_symlink_in_output_is_refused_and_nothing_published) ... ok
+test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins) ... ok
+test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 72.916s
+
+OK
+exit=0

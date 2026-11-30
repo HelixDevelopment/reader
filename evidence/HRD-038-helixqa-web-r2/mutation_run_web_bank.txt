@@ -1,0 +1,11 @@
+$ python3 tests/helixqa_web/mutate_run_web_bank.py
+# 2026-11-30T16:03:46Z head=7d0efb56936dbc3c0c96cda1c928a43dcede2fa0 (uncommitted round-2 tree)
+baseline on the copy: GREEN
+V1 verify `|| RC=$?` -> `|| true` (failed check still exit 0): KILLED
+V2 container `|| RC=$?` -> `|| true` (container failure swallowed): KILLED
+V20 `exit 0` inserted after RC=0 (early exit 0, empty evidence): KILLED
+R1 ISO_WORK check removed: KILLED
+R2 --bank dropped from verify_report: KILLED
+R3 exit code forced to 0: KILLED
+mutation: 6 mutants, 0 survived/invalid; working tree untouched
+exit=0

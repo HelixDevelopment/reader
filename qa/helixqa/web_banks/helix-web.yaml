@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Helix Reader HelixQA bank: web client (clients/web), HRD-038 / GAP-002. PROVISIONAL: metadata.executed is false until
+# the current runner revision has run live in-container; it may only become true with live_evidence + runner_sha256
+# (tests/test_helixqa_banks.py WEB-META). The earlier live run (previous_live_run) used the previous runner.
+# `helixqa http` never runs playwright: steps (it prints "SKIP (no http: steps)" and exits 0, upstream
+# cmd/helixqa/http.go; HRD-082) and the upstream LLM-driven `autonomous` pipeline is not available here, so
+# this bank is run by tests/helixqa_web/run_web_bank.sh: the SAME upstream autonomous.PlaywrightExecutor,
+# over CDP to a headless Chromium INSIDE a rootless container (tools/isolation/run_container.sh, --network none),
+# with a screenshot + sha256 per step. No step is _skip.
+# It lives in qa/helixqa/web_banks/, NOT qa/helixqa/banks/: qa/isolation/run_helixqa_container.sh hands the whole
+# banks/ directory to `helixqa http`, which would report these two cases as SKIP with exit 0.
+# Validated offline by tests/test_helixqa_banks.py (WEB-* rules).
+# Selector rules forced by upstream splitSelectorValue (fill splits <selector> <value> at the FIRST
+# whitespace): fill selectors contain no spaces. Selectors are the real accessible names from
+# clients/web/src/components (Library.tsx h1 "Library", searchbox, cards "Open <title>"; Settings.tsx).
+version: "1.0"
+name: "Helix Reader web client"
+description: "Library view lists catalog titles and search narrows them (designed to run in-container via CDP; the live run is OWED, see metadata.live_run)"
+metadata: {app: "helix-web", executed: false, live_run: "OWED: HRD-038 acceptance - the live in-container run of THIS runner revision is UNCONFIRMED (quiet-host window)", previous_live_run: "evidence/campaign-2026-11-23/gap-fix/hrd038/ (previous runner revision; not evidence for this one)", expected_cases: 2, expected_steps: 17, runner: "tests/helixqa_web/run_web_bank.sh", vision_validation: "UNVERIFIED (11.4.277 vision model unavailable)"}
+test_cases:
+  - id: HLX-WEB-001
+    name: "Library view lists the fixture titles from the live server"
+    category: functional
+    priority: high
+    platforms: [web]
+    steps:
+      - {name: "open client", action: "playwright: navigate http://127.0.0.1:4173/", expected: "client loads; unauthenticated API call answers 401 and the alert shows"}
+      - {name: "401 state shown", action: "playwright: waitFor role=alert", expected: "alert visible without credentials"}
+      - {name: "open settings", action: "playwright: click role=button[name='Settings']", expected: "settings form"}
+      - {name: "enter username", action: "playwright: fill input[autocomplete=username] hq-reader", expected: "username entered"}
+      - {name: "enter password", action: "playwright: fill input[type=password] hq-password", expected: "password entered"}
+      - {name: "save", action: "playwright: click role=button[name='Save']", expected: "library reloads with credentials"}
+      - {name: "library heading", action: "playwright: waitFor role=heading[name='Library']", expected: "Library heading visible"}
+      - {name: "comic card", action: "playwright: waitFor role=button[name='Open hq-comic']", expected: "hq-comic card visible"}
+      - {name: "comic visible", action: "playwright: assertVisible role=button[name='Open hq-comic']", expected: "hq-comic visible"}
+      - {name: "novel visible", action: "playwright: assertVisible role=button[name='Open hq-novel']", expected: "hq-novel visible"}
+      - {name: "mixed visible", action: "playwright: assertVisible role=button[name='Open hq-mixed']", expected: "hq-mixed visible"}
+      - {name: "notes visible", action: "playwright: assertVisible role=button[name='Open hq-notes']", expected: "hq-notes visible"}
+    expected_result: "four fixture titles listed"
+  - id: HLX-WEB-002
+    name: "Search narrows the library to the matching title"
+    category: functional
+    priority: medium
+    platforms: [web]
+    steps:
+      # Runs after HLX-WEB-001 in the same browser: the client keeps credentials in sessionStorage for the
+      # tab, so a fresh navigate is already signed in (no 401 alert, no login steps).
+      - {name: "open client", action: "playwright: navigate http://127.0.0.1:4173/", expected: "client reloads signed in"}
+      - {name: "comic card", action: "playwright: waitFor role=button[name='Open hq-comic']", expected: "library loaded"}
+      - {name: "type query", action: "playwright: fill input[type=search] hq-comic", expected: "query entered"}
+      - {name: "other titles gone", action: "playwright: assertNotVisible role=button[name='Open hq-novel']", expected: "novel hidden"}
+      - {name: "match remains", action: "playwright: assertVisible role=button[name='Open hq-comic']", expected: "comic still visible"}
+    expected_result: "only hq-comic remains"

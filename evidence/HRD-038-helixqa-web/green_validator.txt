@@ -1,0 +1,9 @@
+# GREEN 2026-11-30T15:07:09Z HEAD=52526ca772160969b2f736cc6f25d2e1a023c28a stage: run_web_bank.sh adapted to the run_container.sh contract (-o raw, -p host-only, fresh_out, safe_io scan/put); bank default qa/helixqa/web_banks/helix-web.yaml
+$ python3 -c "validate(qa/helixqa)" (tests/test_helixqa_banks.py)
+problems: 0
+$ python3 -m unittest tests.test_helixqa_banks.Real
+----------------------------------------------------------------------
+Ran 3 tests in 0.251s
+
+OK
+exit=0

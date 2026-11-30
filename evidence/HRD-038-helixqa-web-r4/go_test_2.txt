@@ -1,0 +1,63 @@
+=== RUN   TestAllPassIsOK
+--- PASS: TestAllPassIsOK (0.00s)
+=== RUN   TestSkipStepIsNeverPass
+--- PASS: TestSkipStepIsNeverPass (0.00s)
+=== RUN   TestOnePassPlusOneSkipIsNotOK
+--- PASS: TestOnePassPlusOneSkipIsNotOK (0.00s)
+=== RUN   TestNonPlaywrightStepIsSkipNotPass
+--- PASS: TestNonPlaywrightStepIsSkipNotPass (0.00s)
+=== RUN   TestExecutorSkippedOrBlockedIsSkip
+--- PASS: TestExecutorSkippedOrBlockedIsSkip (0.00s)
+=== RUN   TestFailStopsCaseAndIsNotOK
+--- PASS: TestFailStopsCaseAndIsNotOK (0.00s)
+=== RUN   TestEmptyBankIsNotOK
+--- PASS: TestEmptyBankIsNotOK (0.00s)
+=== RUN   TestAssertRetriesUntilTrueAndRecordsAttempts
+--- PASS: TestAssertRetriesUntilTrueAndRecordsAttempts (0.40s)
+=== RUN   TestAssertRetryIsBounded
+--- PASS: TestAssertRetryIsBounded (0.60s)
+=== RUN   TestScreenshotRecordedPerPassedStep
+--- PASS: TestScreenshotRecordedPerPassedStep (0.00s)
+=== RUN   TestScreenshotFailureWithholdsPass
+--- PASS: TestScreenshotFailureWithholdsPass (0.00s)
+=== RUN   TestPinnedCounts
+--- PASS: TestPinnedCounts (0.00s)
+=== RUN   TestEachPinFiresIndependently
+--- PASS: TestEachPinFiresIndependently (0.00s)
+=== RUN   TestFailEarlyDoesNotMisreportBankSteps
+--- PASS: TestFailEarlyDoesNotMisreportBankSteps (0.00s)
+=== RUN   TestScreenshotNamesAreSanitised
+--- PASS: TestScreenshotNamesAreSanitised (0.00s)
+=== RUN   TestDuplicateCaseIDsRejected
+--- PASS: TestDuplicateCaseIDsRejected (0.00s)
+=== RUN   TestReportCarriesPins
+--- PASS: TestReportCarriesPins (0.00s)
+=== RUN   TestPlatformFilterHonoured
+--- PASS: TestPlatformFilterHonoured (0.00s)
+=== RUN   TestPageStateRecordedAndViewportEnforced
+--- PASS: TestPageStateRecordedAndViewportEnforced (0.00s)
+=== RUN   TestCheckedInBankHasNoSkipAndOnlyPlaywright
+--- PASS: TestCheckedInBankHasNoSkipAndOnlyPlaywright (0.00s)
+=== RUN   TestParseFlagsDefaults
+--- PASS: TestParseFlagsDefaults (0.00s)
+=== RUN   TestParseFlagsRefusals
+flag provided but not defined: -headful
+Usage of webrunner:
+  -allow-unpinned
+    	do not require expected_cases/expected_steps in the bank metadata
+  -assert-retry duration
+    	retry window for assertVisible/assertNotVisible (default 6s)
+  -bank string
+    	bank YAML
+  -cdp string
+    	CDP endpoint (http://host:port)
+  -expect-viewport string
+    	viewport every step must report (WxH). Upstream Initialize asks for 1920x1080 but applies it to a NEW context the later steps never use (they use contexts()[0].pages()[0]); the real viewport is the headless window 1920x1080 minus 143px of browser chrome = 1920x937, pinned here so drift is caught (default "1920x937")
+  -out string
+    	output dir (report.json + PNGs)
+  -platform string
+    	run only cases whose platforms are empty or include this one (default "web")
+--- PASS: TestParseFlagsRefusals (0.00s)
+PASS
+ok  	helixreader/webrunner	1.015s
+rc=0
