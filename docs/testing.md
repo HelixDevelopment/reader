@@ -133,3 +133,14 @@ The suite checks visible sample-data disclosure, horizontal overflow, console er
 ## Remaining release gates
 
 Before a production-ready claim, the project still needs the open items in `docs/Issues.md` to reach evidence-backed closure, including complete research and manual license decisions, HelixQA execution, full format fulfillment, native applications and device runs, external OPDS/KOReader/provider interoperability, actual container and Firebase deployment, enterprise-load qualification, verified HelixTrack synchronization, and final secret scanning plus clean archive extraction/build/test.
+
+## Go toolchain pin check (HRD-125)
+
+`config/go_toolchain.txt` is the single declared Go version. `scripts/check_go_toolchain_pin.sh` (local gate 8,
+with its self-test as gate 9) asserts that every declaration in its covered class agrees with it; the covered
+class, the scope-outs and the exit codes are in the script header. In a git work tree the check reads tracked
+and untracked-not-ignored files only, so gitignored scratch such as `.helix-verify/` is never read. Consequence:
+a new, untracked `go.mod` or Dockerfile (for example a module under `tests/` that has not been committed yet)
+is read, and gate 8 fails until its `go` line equals the pin. This is expected: whoever lands such a module
+bumps it to the pinned version in the same change. Note that `go X.Y.Z` in a go.mod is a minimum; use
+`scripts/check_go_toolchain_pin.sh --runtime` to compare the Go version the `go` command actually selects.

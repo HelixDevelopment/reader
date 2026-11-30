@@ -13,6 +13,8 @@ bash "$chk" "$here" >/dev/null || { echo "FAIL real tree check"; exit 1; }
 case_() {
   local id="$1" erc="$2" eg="$3" snip="$4" t="$base/case_$1"; total=$((total+1))
   cp -r "$base/master" "$t"; ( cd "$t" && eval "$snip" ) >/dev/null 2>&1
+  # the edit must have applied (a probe whose sed stops matching would pass vacuously)
+  if [ "$id" != C0 ] && diff -rq "$base/master" "$t" >/dev/null 2>&1; then echo "FAIL $id: edit did not change the tree"; bad=$((bad+1)); return; fi
   local out rc; out="$(bash "$chk" "$t" 2>&1)"; rc=$?
   if [ "$rc" != "$erc" ]; then echo "FAIL $id: rc=$rc want $erc"; bad=$((bad+1)); return; fi
   if [ "$eg" != - ] && ! printf '%s\n' "$out" | grep -qE "$eg"; then echo "FAIL $id: output lacks /$eg/: $(printf '%s' "$out" | grep FAIL | head -2)"; bad=$((bad+1)); return; fi
@@ -51,10 +53,34 @@ case_ P29 0 - "sed -i 's/^go .*/go 1.27.3 /' core/go.mod"
 case_ P20 0 - "sed -i '/^go /i // go 1.26.8' core/go.mod"
 case_ P24 0 - "sed -i 's/^FROM golang:[^ ]*/FROM golang:1.27.3-alpine@sha256:0000000000000000000000000000000000000000000000000000000000000000/' server/Dockerfile"
 case_ P31 0 - "printf '\ntoolchain go1.27.3\n' >> core/go.mod"
+# m1 parser forms (round 2 survivors N03, N11-N14, N31 plus refused N02)
+case_ N02 0 - "sed -i 's/^go /  go /' core/go.mod"
+case_ N03 1 '^FAIL core/go.mod: toolchain go1.28.0' "printf '\n  toolchain go1.28.0\n' >> core/go.mod"
+case_ N11 1 '^FAIL server/Dockerfile' "printf 'FROM \\\\\ngolang:1.26.8-alpine AS t\n' >> server/Dockerfile"
+case_ N12 1 '^FAIL server/Dockerfile' "printf 'FROM docker.io/golang:1.26.8-alpine\n' >> server/Dockerfile"
+case_ N13 1 '^FAIL server/Dockerfile' "printf 'FROM mirror.gcr.io/library/golang:1.26.8-alpine\n' >> server/Dockerfile"
+case_ N14 1 '^FAIL server/Dockerfile' "printf '   FROM golang:1.26.8-alpine\n' >> server/Dockerfile"
+case_ N31 1 '^FAIL README.md' "printf '\nGO 1.26.8 needed\n' >> README.md"
+case_ N40 1 '^FAIL x.dockerfile' "printf 'FROM golang:1.26.8\n' > x.dockerfile"
 # the --runtime mode must fail when the selected Go differs (fake go on PATH), pass when it matches
 total=$((total+1)); mkdir -p "$base/fakebin"; printf '#!/bin/sh\necho go1.26.8\n' > "$base/fakebin/go"; chmod +x "$base/fakebin/go"
 if PATH="$base/fakebin:$PATH" bash "$chk" --runtime "$base/master" >/dev/null 2>&1; then echo "FAIL R01 runtime mismatch passed"; bad=$((bad+1)); else echo "PASS R01 runtime mismatch fails"; fi
 total=$((total+1)); printf '#!/bin/sh\necho go1.27.3\n' > "$base/fakebin/go"
 if PATH="$base/fakebin:$PATH" bash "$chk" --runtime "$base/master" >/dev/null 2>&1; then echo "PASS R02 runtime match passes"; else echo "FAIL R02 runtime match refused"; bad=$((bad+1)); fi
+# I1 (round 2 review): in a git work tree, gitignored dirs are not read; untracked-not-ignored files are
+gitcase() { # id expect-rc grep snippet(run after git init + .gitignore '.helix-verify/')
+  local id="$1" erc="$2" eg="$3" snip="$4" t="$base/git_$1"; total=$((total+1)); cp -r "$base/master" "$t"
+  ( cd "$t" && git init -q . && printf '.helix-verify/\n' > .gitignore && eval "$snip" ) >/dev/null 2>&1
+  local out rc; out="$(bash "$chk" "$t" 2>&1)"; rc=$?
+  if [ "$rc" != "$erc" ] || { [ "$eg" != - ] && ! printf '%s\n' "$out" | grep -qE "$eg"; }; then echo "FAIL $id: rc=$rc want $erc /$eg/"; bad=$((bad+1)); return; fi
+  echo "PASS $id (rc=$rc)"; rm -rf "${t:?}"
+}
+IGN="mkdir -p .helix-verify/g/x && printf 'module x\n\ngo 1.16\n' > .helix-verify/g/x/go.mod && printf 'FROM golang:1.16\n' > .helix-verify/g/x/Dockerfile"
+gitcase G01 0 - "$IGN"
+gitcase G02 1 '^FAIL tests/helixqa_web/go.mod' "$IGN; mkdir -p tests/helixqa_web && printf 'module w\n\ngo 1.26\n' > tests/helixqa_web/go.mod"
+gitcase G03 1 '^FAIL core/go.mod' "$IGN; git add -A; sed -i 's/^go .*/go 1.26.8/' core/go.mod"
+# the same ignored files in a NON-git copy ARE read (find fallback), proving the cases above test the git branch
+total=$((total+1)); cp -r "$base/master" "$base/nogit"; mkdir -p "$base/nogit/.helix-verify/g" && printf 'module x\n\ngo 1.16\n' > "$base/nogit/.helix-verify/g/go.mod"
+if bash "$chk" "$base/nogit" >/dev/null 2>&1; then echo "FAIL G04 non-git fallback ignored extra go.mod"; bad=$((bad+1)); else echo "PASS G04 non-git fallback reads it"; fi
 echo "== $((total-bad))/$total cases as expected"
 [ $bad = 0 ]

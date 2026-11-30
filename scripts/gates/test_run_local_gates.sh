@@ -10,7 +10,7 @@ HDR=$'id\tcapability\tbluff_type\tseverity\tclaim_status\tlayer\tsource\tevidenc
 mk() { d="$1"; mkdir -p "$d/docs/evidence" "$d/evidence" "$d/core"
   mkdir -p "$d/config"; cp "$repo/config/delivery.conf" "$d/config/delivery.conf"
   while read -r pf; do mkdir -p "$d/$(dirname "$pf")"; cp "$repo/$pf" "$d/$pf"; done < <(bash "$repo/scripts/check_go_toolchain_pin.sh" --list "$repo")
-  printf 'l1\nl2\nl3\n' >> "$d/README.md"; echo ok > "$d/evidence/a.log"; printf 'package x\n\nfunc F() int { return 1 }\n' > "$d/core/a.go"
+  { printf 'l1\nl2\nl3\n'; cat "$d/README.md"; } > "$d/README.md.new" && mv "$d/README.md.new" "$d/README.md"; echo ok > "$d/evidence/a.log"; printf 'package x\n\nfunc F() int { return 1 }\n' > "$d/core/a.go"
   { echo "$HDR"; printf 'LED-001\tcap\tdoc-vs-code-drift\thigh\tVERIFIED\tSOURCE\tREADME.md:2\tevidence/a.log\tnone\tcmd\t2026-11-23\tn\n'; } > "$d/docs/claim_reality_ledger.tsv"
   ( cd "$d" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm i ) >/dev/null 2>&1
   "$here/build_evidence_manifest.sh" --root "$d" >/dev/null 2>&1; }
@@ -45,6 +45,12 @@ out="$("$g" --root "$d" --constitution "$base/dirtyconst" 2>&1)"; rc=$?
 # HRD-125: gate 8 (go_toolchain_pin_check) must fail the run when a declaration drifts in the tree under test
 d="$base/m15"; mk "$d"; sed -i 's/^go .*/go 1.26.8/' "$d/server/go.mod"; out="$("$g" --root "$d" 2>&1)"; rc=$?
 { [ $rc != 0 ] && echo "$out" | grep -q '^GATE go_toolchain_pin_check FAIL'; } && ok "Go version drift fails the run (gate 8)" || bad "gate 8 wiring rc=$rc: $(echo "$out" | grep '^GATE' | tr '\n' '|')"
+# HRD-125 gate 9 wiring: a fake repo whose tests/test_go_toolchain_pin.sh fails must make the run fail on gate 9
+# (a gate 9 replaced by `true` would leave this at 9/9 and fail here)
+fr="$base/fakerepo"; mkdir -p "$fr/tests" "$fr/submodules"; cp -r "$repo/scripts" "$fr/scripts"; ln -s "$repo/submodules/constitution" "$fr/submodules/constitution"
+printf '#!/usr/bin/env bash\necho forced failure\nexit 1\n' > "$fr/tests/test_go_toolchain_pin.sh"
+d="$base/m16"; mk "$d"; out="$("$fr/scripts/gates/run_local_gates.sh" --root "$d" 2>&1)"; rc=$?
+{ [ $rc != 0 ] && echo "$out" | grep -q '^GATE go_toolchain_pin_selftest FAIL'; } && ok "failing Go pin self-test fails the run (gate 9)" || bad "gate 9 wiring rc=$rc: $(echo "$out" | grep '^GATE' | tr '\n' '|')"
 # installer
 i="$here/install_hooks.sh"; [ -x "$i" ] || { bad "install_hooks.sh missing"; echo "== $pass passed, $fail failed"; exit 1; }
 rh="$(git -C "$repo" rev-parse --git-path hooks)"; case "$rh" in /*) ;; *) rh="$repo/$rh";; esac
