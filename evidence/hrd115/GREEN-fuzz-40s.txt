@@ -1,0 +1,10 @@
+== FuzzParseLicense
+fuzz: elapsed: 39s, execs: 1052853 (28807/sec), new interesting: 20 (total: 796)
+fuzz: elapsed: 41s, execs: 1083876 (14587/sec), new interesting: 20 (total: 796)
+PASS
+ok  	github.com/helixreader/helix/core/pkg/lcpfuzz	41.319s
+== FuzzParseStatusDocument
+fuzz: elapsed: 39s, execs: 1125170 (0/sec), new interesting: 4 (total: 809)
+fuzz: elapsed: 41s, execs: 1125170 (0/sec), new interesting: 4 (total: 809)
+PASS
+ok  	github.com/helixreader/helix/core/pkg/lcpfuzz	41.240s
