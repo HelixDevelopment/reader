@@ -1,16 +1,7 @@
-# AFTER (with fix)
-BenchmarkHRD115Parse/License-16         	   20000	    107669 ns/op	   24014 B/op	     325 allocs/op
-BenchmarkHRD115Parse/License-16         	   20000	    116495 ns/op	   24017 B/op	     325 allocs/op
-BenchmarkHRD115Parse/License-16         	   20000	    132268 ns/op	   24019 B/op	     325 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     49755 ns/op	    8488 B/op	     124 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     51664 ns/op	    8485 B/op	     124 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     53542 ns/op	    8485 B/op	     124 allocs/op
-ok  	github.com/helixreader/helix/core/pkg/lcp	10.244s
-# BEFORE (unmodified main license.go/lsd.go)
-BenchmarkHRD115Parse/License-16         	   20000	     30039 ns/op	    3958 B/op	      50 allocs/op
-BenchmarkHRD115Parse/License-16         	   20000	     33288 ns/op	    3958 B/op	      50 allocs/op
-BenchmarkHRD115Parse/License-16         	   20000	     32042 ns/op	    3958 B/op	      50 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     13561 ns/op	    2253 B/op	      33 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     13510 ns/op	    2253 B/op	      33 allocs/op
-BenchmarkHRD115Parse/Status-16          	   20000	     16115 ns/op	    2253 B/op	      33 allocs/op
-ok  	github.com/helixreader/helix/core/pkg/lcp	2.786s
+BenchmarkHRD115Parse/License-16         	    7227	    176218 ns/op	   24038 B/op	     325 allocs/op
+BenchmarkHRD115Parse/License-16         	    7942	    140701 ns/op	   24023 B/op	     325 allocs/op
+BenchmarkHRD115Parse/License-16         	    9669	    161695 ns/op	   24030 B/op	     325 allocs/op
+BenchmarkHRD115Parse/Status-16          	   18915	     63714 ns/op	    8498 B/op	     124 allocs/op
+BenchmarkHRD115Parse/Status-16          	   19945	     58234 ns/op	    8495 B/op	     124 allocs/op
+BenchmarkHRD115Parse/Status-16          	   21528	     58298 ns/op	    8493 B/op	     124 allocs/op
+ok  	github.com/helixreader/helix/core/pkg/lcp	9.551s
