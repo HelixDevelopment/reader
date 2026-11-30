@@ -1,0 +1,6 @@
+[NONE|NONE] -> OK
+[if item["created_by"] not in CREATED_BY_VOCABULARY:|if False:] -> FAILED (failures=1)
+[if created_by not in CREATED_BY_VOCABULARY:|if False:] -> OK
+[require_item(db, ident)  # an unknown id|pass  # an unknown id] -> FAILED (failures=1)
+[if len(set(ids)) != len(ids):|if False:] -> FAILED (failures=1)
+NOTE: mutant 2 (update-time created_by check) survives by design: commit_write re-validates the registry and the validator rule (mutant 1) rejects the same value; the update-time check only gives an earlier, clearer message.

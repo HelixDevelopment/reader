@@ -1,0 +1,45 @@
+VERDICT: GO
+HEAD: 29ebfd51a02302b86e34fd57f745adfdcdf16b6a
+QUALIFIER: GO-with-follow-ups (§11.4.276(G)); no open Important findings
+REVIEW: independent delta review (§11.4.142/§11.4.209), PR #40 (HRD-056), from round-2 GO at d5b762ac1f070019e5983a7cbd17915f2fba8f2d.
+Reviewer substrate: Opus 5.5 (claude-opus-5-5); effort set by the dispatcher, not readable from inside the run (§11.4.231(F.2)).
+
+== Head and merge integrity ==
+- I fetched github task/HRD-056-security-headers: it resolves to 29ebfd51a02302b86e34fd57f745adfdcdf16b6a. I checked out that
+  commit and `git rev-parse HEAD` matches. github main is 6fda4d25af5f8746f71dd20a953ca21ca6ab68d6 (git ls-remote).
+- The merge commit has exactly two parents, d5b762ac... and 6fda4d25...
+- Its tree is e950e268405f70e193c9889e9a707ea9642c4c6b, identical to `git merge-tree --write-tree d5b762a 6fda4d25`. The merge
+  added no manual edits.
+- d5b762a is an ancestor of the head, so this was a fast-forward update with no force-push.
+- `git diff --name-only d5b762a HEAD` touches only core/pkg/lcp/, core/pkg/lcpfuzz/ and evidence/hrd115/ (19 files). It touches
+  nothing in server/, qa/, docs/security-headers.md or evidence/hrd056/.
+- The merge message has exactly one "Roadmap-Item: HRD-056" trailer, on the line directly before Co-Authored-By.
+
+== Re-run on the merged head (own clone, Go 1.27.3) ==
+- go vet: core and server both clean.
+- core: go test -p 4 -count=1 ./... all ok, including pkg/lcp (18.4s) and pkg/lcpfuzz.
+- server: go test -p 4 -count=1 ./... all ok.
+- go test -race -count=1 on the header tests plus the LCP/license tests: httpapi ok (60.3s).
+- evidence/hrd056/r2 SHA256SUMS and evidence/hrd115 SHA256SUMS both verify.
+
+== Interaction of HRD-115 with the headers/Router change ==
+- HRD-115 makes member-name matching in license JSON case-sensitive (jsoncase.go, plus changes in license.go and lsd.go). The only
+  server use is lcp.OpenContainer: in the license handler (httpapi/lcp.go:81) and in ingest.
+- A license with a wrongly cased member now fails to parse. The license route then answers through Error() with 409, a route
+  class the headers code already handles: it gets "private, no-cache", and cacheGuard and SecurityHandler are unaffected.
+  The header oracle and TestLCPRoutesCarryHeadersOnSuccessAndNetHTTPErrors pass on the merged head.
+- No conflict with Router() returning http.Handler: HRD-115 does not touch server/.
+
+== Open findings, carried from round 2 (unchanged) ==
+N1  minor  test-instrumentation: no test asserts Alt-Svc is absent when HTTP/3 is off (mutant X7 survived).
+N2  nit    test-instrumentation: cacheGuard.WriteString and WriteHeaderNow are not exercised by tests (equivalent today);
+    cacheGuard drops gin's Unwrap().
+N3  nit    process-doc: the r2 race log does not record its command line.
+No new findings in the delta.
+
+== Counts of open findings ==
+important 0, minor 1, nit 2.
+
+== UNCONFIRMED (carried) ==
+- Browser CSP compatibility.
+- Headers/HSTS on a live HTTP/3 (QUIC) response.

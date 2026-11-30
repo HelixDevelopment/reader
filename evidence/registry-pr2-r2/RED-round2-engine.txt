@@ -1,0 +1,41 @@
+.....F.....................................F.........s.......................F......F.....
+======================================================================
+FAIL: test_add_cli_refuses_created_by_outside_the_vocabulary (tests.test_workable_items.WorkableItemsTest.test_add_cli_refuses_created_by_outside_the_vocabulary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 816, in test_add_cli_refuses_created_by_outside_the_vocabulary
+    self.assertIn("invalid choice", bad.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'invalid choice' not found in "error: refused; the change would leave the registry invalid: HRD-001: created_by is not in the vocabulary ['AI', 'User']\n"
+
+======================================================================
+FAIL: test_markdown_database_markdown_round_trip (tests.test_workable_items.WorkableItemsTest.test_markdown_database_markdown_round_trip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 1651, in test_markdown_database_markdown_round_trip
+    self.assertIn("core/formats", documents["Fixed.md"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'core/formats' not found in '# Helix Closed Workable Items\n\nGenerated from `docs/workable_items.db`; do not edit directly.\n\n## [HRD-001] Registry behaviour under test\n\n**Status:** Fixed (→ Fixed.md)\n\n**Type:** Bug\n\n**Severity:** High\n\n**Reopens:** 0\n\n**Description:** A complete registry description with enough words and characters to satisfy validation.\n\n**Affected scope:** The registry tooling and its generated documents.\n\n**Reproduction / current observation:** Add an item and inspect the lifecycle tables.\n\n**Acceptance:** Lifecycle transitions validate and are recorded in history.\n\n**Closure criteria:** Lifecycle transitions validate and are recorded in history.\n\n**Evidence:** evidence/workable-items\n\n**Forensic anchor:** tests/test_workable_items.py\n\n**Composes with:** None recorded\n\n**Attribution:** created by User; assigned to Reviewer\n\n**Created / modified:** 2026-11-30T14:13:22Z / 2026-11-30T14:13:22Z\n\n**History:**\n\n- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded\n- 2026-11-30 — Fixed by AI: verified; evidence: evidence/workable-items\n\n## [HRD-002] Registry behaviour under test\n\n**Status:** Implemented (→ Fixed.md)\n\n**Type:** Feature\n\n**Severity:** High\n\n**Reopens:** 0\n\n**Description:** A complete registry description with enough words and characters to satisfy validation.\n\n**Affected scope:** The registry tooling and its generated documents.\n\n**Reproduction / current observation:** Add an item and inspect the lifecycle tables.\n\n**Acceptance:** Lifecycle transitions validate and are recorded in history.\n\n**Closure criteria:** Lifecycle transitions validate and are recorded in history.\n\n**Evidence:** evidence/workable-items\n\n**Forensic anchor:** tests/test_workable_items.py\n\n**Composes with:** HRD-001\n\n**Attribution:** created by User; assigned to Reviewer\n\n**Created / modified:** 2026-11-30T14:13:22Z / 2026-11-30T14:13:22Z\n\n**History:**\n\n- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded\n- 2026-11-30 — Implemented by AI: verified; evidence: evidence/workable-items\n\n## [HRD-003] Registry behaviour under test\n\n**Status:** Completed (→ Fixed.md)\n\n**Type:** Task\n\n**Severity:** High\n\n**Reopens:** 0\n\n**Description:** A complete registry description with enough words and characters to satisfy validation.\n\n**Affected scope:** The registry tooling and its generated documents.\n\n**Reproduction / current observation:** Add an item and inspect the lifecycle tables.\n\n**Acceptance:** Lifecycle transitions validate and are recorded in history.\n\n**Closure criteria:** Lifecycle transitions validate and are recorded in history.\n\n**Evidence:** evidence/workable-items\n\n**Forensic anchor:** tests/test_workable_items.py\n\n**Composes with:** None recorded\n\n**Attribution:** created by User; assigned to Reviewer\n\n**Created / modified:** 2026-11-30T14:13:22Z / 2026-11-30T14:13:22Z\n\n**History:**\n\n- 2026-11-30 — Opened by User: new-work-item; evidence: none recorded\n- 2026-11-30 — Completed by AI: verified; evidence: evidence/workable-items\n'
+
+======================================================================
+FAIL: test_update_composes_with_requires_existing_item_ids (tests.test_workable_items.WorkableItemsTest.test_update_composes_with_requires_existing_item_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 785, in test_update_composes_with_requires_existing_item_ids
+    with self.assertRaises(ValueError, msg=bad):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised : HRD-001
+
+======================================================================
+FAIL: test_validate_flags_composes_with_unknown_non_id_or_self (tests.test_workable_items.WorkableItemsTest.test_validate_flags_composes_with_unknown_non_id_or_self)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/registry-pr2/repo/tests/test_workable_items.py", line 832, in test_validate_flags_composes_with_unknown_non_id_or_self
+    self.assertTrue(self.errors_containing("composes_with"), (bad, wi.validate(self.db)))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : (['HRD-999'], [])
+
+----------------------------------------------------------------------
+Ran 90 tests in 20.660s
+
+FAILED (failures=4, skipped=1)

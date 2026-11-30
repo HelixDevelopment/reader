@@ -28,3 +28,5 @@ Generated from the authoritative SQLite registry.
 | HRD-032 | Feature | Critical | Implemented (→ Fixed.md) | 0 | Complete rendering, conversion, and content-AI fulfillment for every required format |
 | HRD-034 | Task | Medium | Completed (→ Fixed.md) | 0 | Verify container distribution against a hosted registry and docker-compose CLI runtime parity |
 | HRD-035 | Bug | High | Fixed (→ Fixed.md) | 0 | Derived HTML and PDF documents omitted history and lifecycle details carried by Markdown |
+| HRD-056 | Task | Medium | Completed (→ Fixed.md) | 0 | Header oracles missing (CSP, X-Content-Type-Options, HSTS, Cache-Control) -- only 1 non-test occurrence in server |
+| HRD-115 | Bug | Medium | Fixed (→ Fixed.md) | 0 | LCP license Parse accepts case-variant member names (ID accepted as id, listed as unknown member too) |
