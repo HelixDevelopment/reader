@@ -366,6 +366,7 @@ def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
                 errors.append(f"rehash_log chain broken at entry {number}")
                 break
             previous = hashlib.sha256(line.encode()).hexdigest()
+    known_ids = {row[0] for row in db.execute("SELECT atm_id FROM items")}
     for item in items(db):
         atm = item["atm_id"]
         match = ID_RE.match(atm)
@@ -380,6 +381,9 @@ def _validate(db: sqlite3.Connection, check_hash: bool) -> list[str]:
         for column in ("created_by", "assigned_to"):
             if ASSIGN_RE.search(item[column] or ""):
                 errors.append(f"{atm}: {column} carries the attribution boundary label")
+        links = item["composes_with"]
+        if len(set(links)) != len(links) or atm in links or any(link not in known_ids for link in links):
+            errors.append(f"{atm}: composes_with must list distinct existing item ids other than the item itself")
         if item["created_by"] not in CREATED_BY_VOCABULARY:
             errors.append(f"{atm}: created_by is not in the vocabulary {sorted(CREATED_BY_VOCABULARY)}")
         if not item["title"].strip():
@@ -918,7 +922,7 @@ def add_item(db: sqlite3.Connection, args: argparse.Namespace) -> str:
             "assigned_to": args.assigned_to, "reopens_count": 0,
         }
         db.execute(f"INSERT INTO items({','.join(ITEM_COLUMNS)}) VALUES({','.join('?' for _ in ITEM_COLUMNS)})", [item[c] for c in ITEM_COLUMNS])
-        db.execute("INSERT INTO item_history(atm_id,event_type,actor,on_date,reason,evidence_path) VALUES(?,?,?,?,?,?)", (atm, "Opened", args.created_by if args.created_by in {"AI", "User"} else "User", now[:10], "new-work-item", ""))
+        db.execute("INSERT INTO item_history(atm_id,event_type,actor,on_date,reason,evidence_path) VALUES(?,?,?,?,?,?)", (atm, "Opened", args.created_by, now[:10], "new-work-item", ""))
         update_meta(db, "add")
         commit_write(db, base)
         return atm
@@ -1186,6 +1190,8 @@ def update_item(db: sqlite3.Connection, args: argparse.Namespace) -> None:
         ids = [part.strip() for part in composes.split(",") if part.strip()]
         if len(set(ids)) != len(ids):
             raise ValueError("composes_with lists an item id twice")
+        if args.atm_id in ids:
+            raise ValueError("composes_with: an item cannot compose with itself")
         for ident in ids:
             if not re.fullmatch(rf"{re.escape(PROJECT_KEY)}-\d+", ident):
                 raise ValueError(f"composes_with: {ident!r} is not an item id")
@@ -1233,7 +1239,7 @@ def main() -> int:
     for name in ("title", "description", "scope", "reproduction", "acceptance"):
         add_parser.add_argument("--" + name, required=True)
     add_parser.add_argument("--anchor", default="User work-item request")
-    add_parser.add_argument("--created-by", default="User")
+    add_parser.add_argument("--created-by", default="User", choices=sorted(CREATED_BY_VOCABULARY))
     add_parser.add_argument("--assigned-to", default="Operator")
     close_parser = sub.add_parser("close")
     close_parser.add_argument("atm_id")

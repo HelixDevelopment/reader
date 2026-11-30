@@ -1,0 +1,6 @@
+Environment of the round-2 checks (PR 43, HRD-133)
+PYTHONPATH=~/.cache/helix-docs-deps provides reportlab (needed by the PDF export and by mutation-pdf-values-unescaped of scripts/verify_workable_items.py).
+Without it verify_workable_items.py reports pass 186 / fail 1 (mutation-pdf-values-unescaped skipped: reportlab unavailable), which is environmental.
+reportlab 5.1.0
+Python 3.14.4
+git: e8e826460540558a2cb3ca73cac88709e3c0562e

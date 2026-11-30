@@ -2,7 +2,7 @@
 
 Generated from the authoritative SQLite registry.
 
-In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testing: 0, Reopened: 0
+In progress: 20, In testing: 0, Operator-blocked: 0, Queued: 91, Ready for testing: 0, Reopened: 0
 
 | ID | Type | Severity | Status | Reopens | Description |
 |---|---|---|---|---:|---|
@@ -112,5 +112,8 @@ In progress: 19, In testing: 0, Operator-blocked: 0, Queued: 89, Ready for testi
 | HRD-130 | Task | High | Queued | 0 | Android release signing keystore: generation and custody, operator keeps the keystore, only the certificate fingerprint is documented |
 | HRD-131 | Task | Low | Queued | 0 | HRD-115 review follow-ups: OPDS feedLink case-insensitivity and optional Parse fast path |
 | HRD-132 | Task | Low | Queued | 0 | HRD-056 review follow-ups N1 to N3 and documentation and deployment items for security headers |
-| HRD-133 | Task | Medium | Queued | 0 | Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record |
+| HRD-133 | Task | Medium | In progress | 0 | Registry follow-ups of the PR 41 review: HRD-124 link, HRD-115 text, created_by vocabulary, composes_with, ownership map, HRD-115 and HRD-056 lifecycle, Go pin decision record |
 | HRD-134 | Task | Medium | Queued | 0 | Registry engine has no reproduction_state and investigation_state columns (constitution section 11.4.294) |
+| HRD-135 | Task | High | Queued | 0 | HelixQA run publish accepts an empty banks directory: no run-level case-count floor in qa/isolation/helixqa_publish.py (0 cases publishes with exit 0); ISOLATION-RUNNER check is a substring proxy |
+| HRD-136 | Task | Medium | Queued | 0 | HRD-021 PR 42 review follow-ups: oracle strength, loader parity, route escaping, header determinism, credential hygiene, builder side writes, gate wiring, docstring, README |
+| HRD-137 | Task | Medium | Queued | 0 | HelixQA banks never run live: run them through qa/isolation/run_helixqa_container.sh; helix-web.yaml held back for the helixqa_web PR |
