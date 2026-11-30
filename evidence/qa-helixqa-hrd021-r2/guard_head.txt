@@ -1,0 +1,40 @@
+tools/verify/internal/uiverify/checks_test.go:206: FORBIDDEN[display-env] "host display":       func(_ *IsolationProbe, env map[string]string) { env["DISPLAY"] = ":0" },
+tools/verify/internal/uiverify/checks_test.go:207: FORBIDDEN[display-env] "wayland":            func(_ *IsolationProbe, env map[string]string) { env["WAYLAND_DISPLAY"] = "wayland-0" },
+tools/verify/internal/uiverify/checks_test.go:207: FORBIDDEN[x11-socket] "wayland":            func(_ *IsolationProbe, env map[string]string) { env["WAYLAND_DISPLAY"] = "wayland-0" },
+tools/verify/internal/uiverify/checks_test.go:217: FORBIDDEN[display-env] // the container-private DISPLAY is allowed
+tools/verify/internal/uiverify/checks_test.go:219: FORBIDDEN[display-env] env["DISPLAY"] = ":99"
+tools/verify/internal/uiverify/fake_test.go:30: FORBIDDEN[browser-launch] return nil, errors.New("chromium failed to start")
+tools/verify/internal/uiverify/driver_chromedp.go:59: FORBIDDEN[display-env] if d := p.Getenv("DISPLAY"); d != "" && d != ":99" {
+tools/verify/internal/uiverify/driver_chromedp.go:62: FORBIDDEN[display-env] if p.Getenv("WAYLAND_DISPLAY") != "" {
+tools/verify/cmd/uiverify/main.go:100: FORBIDDEN[browser-launch] func runFixture(chrome string, timeout time.Duration, out string) int {
+tools/interop/hrd026_server.sh:36: FORBIDDEN[container-outside-isolation] podman container exists "$RC" || podman run -d --rm --name "$RC" -p "127.0.0.1:$rport:6379" "$RIMG" >/dev/null
+tools/interop/hrd026_server.sh:37: FORBIDDEN[container-outside-isolation] for _ in $(seq 1 30); do [ "$(podman exec "$RC" redis-cli ping 2>/dev/null)" = PONG ] && break; sleep 1; done
+tools/interop/hrd026_server.sh:38: FORBIDDEN[container-outside-isolation] podman exec "$RC" redis-cli flushall >/dev/null
+tools/isolation/h3_lab.sh:30: FORBIDDEN[container-escape] podman run -d $(flags) --name "hrdiso-h3-srv-$RID" --network "hrdiso-h3-net-$RID" --network-alias helix-server --memory 1g --memory-swap 1g --cpus 2      -v "$S
+tools/isolation/h3_lab.sh:30: FORBIDDEN[container-outside-isolation] podman run -d $(flags) --name "hrdiso-h3-srv-$RID" --network "hrdiso-h3-net-$RID" --network-alias helix-server --memory 1g --memory-swap 1g --cpus 2      -v "$S
+tools/isolation/h3_lab.sh:45: FORBIDDEN[display-env] case $N in DISPLAY*|*_DISPLAY|WAYLAND*|XAUTHORITY*|ICEAUTHORITY*|*DBUS*|XDG_*|SSH_AUTH_SOCK|SSH_*|PULSE*|PIPEWIRE*|GNOME_*|KDE_*|GTK_*|QT_QPA*|DESKTOP_SESSION|S
+tools/isolation/h3_lab.sh:48: FORBIDDEN[container-escape] exec podman run $(flags) --name "$NAME-$RID" --network "hrdiso-h3-net-$RID" --memory 3g --memory-swap 3g --cpus 2 --shm-size 512m --tmpfs /tmp:rw,size=512m     
+tools/isolation/h3_lab.sh:48: FORBIDDEN[container-outside-isolation] exec podman run $(flags) --name "$NAME-$RID" --network "hrdiso-h3-net-$RID" --memory 3g --memory-swap 3g --cpus 2 --shm-size 512m --tmpfs /tmp:rw,size=512m     
+tools/isolation/tests/test_h3_lab_env.py:28: FORBIDDEN[display-env] for e in ["DISPLAY=:0", "WAYLAND_DISPLAY=w", "DBUS_SESSION_BUS_ADDRESS=x", "SSH_AUTH_SOCK=/s", "XDG_RUNTIME_DIR=/r",
+tools/isolation/tests/test_h3_lab_env.py:29: FORBIDDEN[display-env] "GTK_THEME=x", "XAUTHORITY=/x", "PULSE_SERVER=x"]:
+qa/h3/run_android_h3.sh:42: FORBIDDEN[container-escape] podman run -d --rm --timeout 2400 --name "$EMU" --network "hrdiso-h3-net-$RID" --device /dev/kvm --userns=keep-id --cap-drop ALL --security-opt no-new-privilege
+qa/h3/run_android_h3.sh:42: FORBIDDEN[container-outside-isolation] podman run -d --rm --timeout 2400 --name "$EMU" --network "hrdiso-h3-net-$RID" --device /dev/kvm --userns=keep-id --cap-drop ALL --security-opt no-new-privilege
+qa/h3/run_android_h3.sh:44: FORBIDDEN[container-outside-isolation] b=; for i in $(seq 1 90); do b=$(podman exec "$EMU" adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$b" = 1 ] && break; sleep 5; done
+qa/h3/run_android_h3.sh:46: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell 'getprop ro.build.version.sdk; getprop ro.product.cpu.abi' > "$OUT/device.txt" 2>&1
+qa/h3/run_android_h3.sh:48: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell 'ping -c1 -W3 helix-server' > "$OUT/guest_ping.txt" 2>&1 || true
+qa/h3/run_android_h3.sh:55: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb root > "$OUT/adb_root.txt" 2>&1; sleep 3
+qa/h3/run_android_h3.sh:56: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb push /apk/$H.0 /data/local/tmp/$H.0 >> "$OUT/adb_root.txt" 2>&1
+qa/h3/run_android_h3.sh:57: FORBIDDEN[container-escape] podman exec "$EMU" adb shell "set -e; mkdir -p /data/local/tmp/cac; mount -t tmpfs tmpfs /data/local/tmp/cac; cp /apex/com.android.conscrypt/cacerts/* /data/loc
+qa/h3/run_android_h3.sh:57: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell "set -e; mkdir -p /data/local/tmp/cac; mount -t tmpfs tmpfs /data/local/tmp/cac; cp /apex/com.android.conscrypt/cacerts/* /data/loc
+qa/h3/run_android_h3.sh:58: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell "ls /apex/com.android.conscrypt/cacerts/$H.0" >> "$OUT/system_ca.txt" 2>&1
+qa/h3/run_android_h3.sh:60: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb install -r /apk/app-lab.apk > "$OUT/install_app.txt" 2>&1
+qa/h3/run_android_h3.sh:61: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb install -r /apk/app-lab-androidTest.apk > "$OUT/install_test.txt" 2>&1
+qa/h3/run_android_h3.sh:63: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb logcat -c
+qa/h3/run_android_h3.sh:64: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell am instrument -w -e server https://helix-server:8443 ${EXPECT_H3:+-e expectH3 1} -e forceQuic helix-server:8443 -e netlog /data/dat
+qa/h3/run_android_h3.sh:65: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb logcat -d -s HelixCronet:I > "$OUT/logcat_HelixCronet.txt" 2>&1
+qa/h3/run_android_h3.sh:66: FORBIDDEN[container-outside-isolation] podman exec "$EMU" adb shell run-as org.helixreader.app cat netlog.json > "$OUT/cronet_netlog.json" 2>/dev/null || true
+qa/headers/probe_headers.sh:39: FORBIDDEN[obfuscated-exec] read -r WID EID FID < <(curl -sk -u "$USER_:$PASS_" "$sc://127.0.0.1:$PORT/v1/works" | python3 -c 'import sys,json; w=json.load(sys.stdin)["works"][0]; e=w["edi
+qa/headers/probe_headers.sh:119: FORBIDDEN[dynamic-command-sh] echo "rows=$(($(wc -l < "$OUT")-1))"
+qa/isolation/inside/uiverify_live.sh:0: FORBIDDEN[inside-file-executable] container-only file has the exec bit
+NOTICE pinned waivers active: 39 (self 14, denylist 2, waive 23); third-party script files given the HARD subset only: 0
+assert_host_untouched: FAIL (38 finding(s); files scanned 783, symlinks 0 (outside repo 0))
