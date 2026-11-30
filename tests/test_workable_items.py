@@ -50,6 +50,98 @@ def new_item_args(**overrides) -> argparse.Namespace:
     return ns(**base)
 
 
+# --- the commit gate's scope, derived from the code (HRD-138, PR 45 review round 4, structural round) -------------
+#
+# commit_write (scripts/workable_items.py) compares, for EVERY item of the registry that has offenders after the
+# write (composes_offenders iterates all items, open and closed, in both locations, and new items too), the
+# per-item and per-category offender copies of link_offenders with the same item's baseline (write_baseline).
+# The inputs it can tell apart, and the members of each dimension the mutants of three review rounds targeted:
+#   relation   same (the item already has offenders in the baseline) / other (an existing clean item) /
+#              new (the write creates the item: it has no baseline entry)
+#   state      open / closed with its own type's closure and evidence / closed with a mismatched closure and no
+#              evidence (the item's own validator errors are baseline errors)
+#   position   the target's position among the items still dirty at commit: sole (registry otherwise clean),
+#              sole-repaired (another dirty item is repaired in the same write), first, middle, last
+#   category   unknown / duplicate / self-link
+#   token      unknown only: a non-empty id or the empty id
+#   id         fresh (no other item carries the offender) / shared (another dirty item already carries the
+#              same (category, id) offender in the baseline)
+#   kind       refused: gain a new offender id, gain another copy, trade one offender id for another;
+#              accepted twins: improve, reorder, a valid link (and, for a new item, no links at all)
+# Every cell is generated from these lists; structurally impossible combinations are skipped with the reason
+# below and listed in COMMIT_GATE_IMPOSSIBLE.
+GATE_POSITIONS = {  # position -> (target index, companion indexes); index 5 is always validly closed and free
+    "sole": (2, ()), "sole-repaired": (2, (4,)), "first": (1, (3,)), "middle": (2, (0, 4)), "last": (3, (0, 1)),
+}
+GATE_RELATIONS = ("same", "other", "new")
+GATE_STATES = ("open", "closed-valid", "closed-mismatched")
+GATE_CATEGORIES = ("unknown", "duplicate", "self-link")
+GATE_REFUSED_KINDS = ("gain", "copy", "trade")
+COMMIT_GATE_IMPOSSIBLE = (
+    "new x {first, middle}: the write gives a new item the next id, which sorts after every existing item",
+    "new x closed-mismatched: the new item's own closure error is a new validator error, so the write is refused "
+    "by the closure rule whatever its links are (the gate's composes dimension cannot be isolated)",
+    "new x same: a new item has no baseline offenders",
+    "shared x self-link: a self-link's id is the item's own id, so no other item can carry the same offender",
+    "shared x sole: no other dirty item exists to carry the id",
+    "shared x {copy, trade}: the shared id is gained; a copy or a trade needs the target's own baseline offender",
+    "copy x unknown: an unknown id has one copy; a second copy is a duplicate gain (category duplicate)",
+    "trade x self-link: an item has one own id",
+    "{copy, trade} x {other, new}: the target has no baseline offender to copy or trade",
+    "empty token x {duplicate, self-link}: the empty id is a member of unknown only",
+    "add: stores an empty composes_with, so it cannot gain an offender (it can only resolve a dangling link: "
+    "test_writes_that_improve_a_dirty_composes_with_are_accepted)",
+    "update: checks the edited list itself and rejects unknown, duplicate and self ids before the gate "
+    "(test_update_composes_with_checks_hold_on_a_dirty_baseline), so the item dimension is observable through import",
+    "shape: import parses composes_with into a list of strings, so a write cannot make the list malformed; the "
+    "shape rule is covered by test_validate_composes_with_reports_non_list_shapes_without_a_traceback",
+)
+
+
+def commit_gate_cells() -> list[dict]:
+    """Every cell of the commit gate's scope (see the dimension list above), refused cells and accepted twins."""
+    cells = []
+    for relation in GATE_RELATIONS:
+        for state in GATE_STATES:
+            if relation == "new" and state == "closed-mismatched":
+                continue
+            for position in GATE_POSITIONS:
+                if relation == "new" and position in ("first", "middle"):
+                    continue
+                for category in GATE_CATEGORIES:
+                    base = dict(relation=relation, state=state, position=position, category=category)
+                    tokens = ("id", "empty") if category == "unknown" else ("id",)
+                    for idrel in ("fresh", "shared"):
+                        if idrel == "shared" and (category == "self-link" or position == "sole"):
+                            continue
+                        for kind in GATE_REFUSED_KINDS:
+                            if kind != "gain" and (relation != "same" or idrel == "shared"):
+                                continue
+                            if (kind, category) in (("copy", "unknown"), ("trade", "self-link")):
+                                continue
+                            for token in (tokens if (kind == "gain" and idrel == "fresh") else ("id",)):
+                                cells.append(dict(base, idrel=idrel, kind=kind, token=token, refused=True))
+                    twins = {"same": ("improve", "reorder"), "other": ("valid-link",), "new": ("valid-link", "no-links")}[relation]
+                    for kind in twins:
+                        cells.append(dict(base, idrel="fresh", kind=kind, token="id", refused=False))
+    for cell in cells:
+        cell["label"] = "-".join(str(cell[k]) for k in ("relation", "state", "position", "category", "idrel", "kind", "token"))
+    return cells
+
+
+def oracle_offenders(atm: str, links: list[str], known: set[str]) -> dict[tuple[str, str], int]:
+    """Independent oracle of the offender definition (not the engine's link_offenders)."""
+    out = {}
+    for link in links:
+        if links.count(link) > 1:
+            out[("duplicate", link)] = links.count(link)
+        if link == atm:
+            out[("self-link", link)] = links.count(link)
+        if link not in known:
+            out[("unknown", link)] = 1
+    return out
+
+
 class WorkableItemsTest(unittest.TestCase):
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="helix-wi-test-")
@@ -941,23 +1033,46 @@ class WorkableItemsTest(unittest.TestCase):
         self.assertEqual(wi.require_item(self.db, a)["composes_with"], [b])
         self.assertEqual(wi.validate(self.db), [])
 
-    # --- the commit gate: item scope x category x change kind (HRD-138 round 3, class enumeration) ---------------
+    # --- the commit gate: the whole scope derived from the code (HRD-138, PR 45 review round 4) -------------------
 
-    def fresh_registry(self, tag):
-        """Swap in a new empty registry (own database and docs directory) with six items: A..E open, F closed."""
-        root = self.root / tag
+    def gate_template(self):
+        """A clean six-item registry, built once per test: items 0..4 open Tasks, item 5 closed through the close
+        command (its own type's closure, with evidence). validate() == [] is asserted."""
+        if getattr(self, "_gate_template", None) is None:
+            root = self.root / "gate-template"
+            (root / "docs").mkdir(parents=True)
+            db = wi.connect(root / "workable_items.db")
+            self.addCleanup(db.close)
+            self.db, self.docs = db, root / "docs"
+            ids = [self.add() for _ in range(6)]
+            wi.close_item(db, ns(atm_id=ids[5], status="completed", evidence="evidence/campaign-2026-11-20/core",
+                                 actor="AI", reason="gate matrix fixture: a validly closed item"))
+            closed = wi.require_item(db, ids[5])
+            self.assertEqual((closed["type"], closed["status"], closed["current_location"]), ("Task", wi.CLOSED["Task"], "Fixed"))
+            self.assertTrue(closed["evidence_path"].strip())
+            self.assertEqual(wi.validate(db), [])
+            self._gate_template = (db, ids)
+        return self._gate_template
+
+    def gate_registry(self, label):
+        """A fresh copy of the template (own database and docs directory) as self.db / self.docs."""
+        template, ids = self.gate_template()
+        root = self.root / "gate" / label
         (root / "docs").mkdir(parents=True)
+        copy = sqlite3.connect(root / "workable_items.db")
+        template.backup(copy)
+        copy.close()
         db = wi.connect(root / "workable_items.db")
+        db.execute("PRAGMA synchronous=OFF")  # fixture speed only; the gate does not read it
         self.addCleanup(db.close)
         self.db, self.docs = db, root / "docs"
-        ids = [self.add() for _ in range(6)]
-        self.db.execute("UPDATE items SET status='Implemented (→ Fixed.md)', current_location='Fixed' WHERE atm_id=?", (ids[5],))
-        self.refresh_hash()
-        return ids
+        return list(ids)
 
     def import_edits(self, edits, clones=None):
-        """Export, rewrite the composes line of the named items (and append clones of an item under new ids), import."""
+        """Export, rewrite the composes line of the named items (and append clones of an item under new ids, in the
+        file that holds the source), import. An empty list is written as 'None recorded'."""
         wi.export(self.db, self.docs, include_pdf=False)
+        composes = lambda links: "**Composes with:** " + (", ".join(links) if links else "None recorded")
         for name in ("Issues.md", "Fixed.md"):
             path = self.docs / name
             body = path.read_text()
@@ -966,78 +1081,138 @@ class WorkableItemsTest(unittest.TestCase):
                 if start < 0:
                     continue
                 line = re.compile(r"\*\*Composes with:\*\* [^\n]*").search(body, start)
-                body = body[:line.start()] + "**Composes with:** " + (", ".join(links) if links else "None recorded") + body[line.end():]
-            if name == "Issues.md":
-                for new_id, (source, links) in (clones or {}).items():
-                    begin = body.index(f"## [{source}]")
-                    nxt = body.find("\n## [", begin + 1)
-                    section = body[begin:nxt if nxt > 0 else len(body)].rstrip("\n")
-                    section = section.replace(f"## [{source}]", f"## [{new_id}]", 1)
-                    section = re.sub(r"\*\*Composes with:\*\* [^\n]*", lambda _m: "**Composes with:** " + ", ".join(links), section, count=1)
-                    body = body.rstrip("\n") + "\n\n" + section + "\n"
+                body = body[:line.start()] + composes(links) + body[line.end():]
+            for new_id, (source, links) in (clones or {}).items():
+                begin = body.find(f"## [{source}]")
+                if begin < 0:
+                    continue
+                nxt = body.find("\n## [", begin + 1)
+                section = body[begin:nxt if nxt > 0 else len(body)].rstrip("\n")
+                section = section.replace(f"## [{source}]", f"## [{new_id}]", 1)
+                section = re.sub(r"\*\*Composes with:\*\* [^\n]*", lambda _m: composes(links), section, count=1)
+                body = body.rstrip("\n") + "\n\n" + section + "\n"
             path.write_text(body)
         return wi.import_markdown(self.db, self.docs, allow_overwrite=True, actor="AI", reason="gate matrix")
 
-    def gate_cell(self, label, dirty, edits, refused, clones=None):
-        """One cell of the matrix: dirty = {item index: links}; edits = {item index: links}; links may use ids by index (ints)."""
-        ids = self.fresh_registry(label)
-        resolve = lambda links, me=None: [ids[x] if isinstance(x, int) else (me if x == "SELF" else x) for x in links]
-        for index, links in dirty.items():
-            self.set_links(ids[index], resolve(links, ids[index]))
-        edit_map = {ids[index]: resolve(links, ids[index]) for index, links in edits.items()}
+    def run_gate_cell(self, cell):
+        """Set up one cell, assert that it realises its scope, run the import writer and check the outcome."""
+        label, relation, state, position, category = (cell[k] for k in ("label", "relation", "state", "position", "category"))
+        ids = self.gate_registry(label)
+        target_index, companions = GATE_POSITIONS[position]
         new_id = f"{KEY}-{len(ids) + 1:03d}"
-        clone_map = {new_id: (ids[src], resolve(links, new_id)) for src, links in (clones or {}).items()}
-        before = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
-        if refused:
-            with self.assertRaises(ValueError, msg=label):
-                self.import_edits(edit_map, clone_map)
-            after = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
-            self.assertEqual(after, before, label)
+        target = new_id if relation == "new" else ids[target_index]
+        free = [ids[i] for i in range(6) if i != target_index and i not in companions]
+        dup0, dupx, dups = free[0], free[1], free[2]
+        u0, ux, us = f"{KEY}-997", "" if cell["token"] == "empty" else f"{KEY}-999", f"{KEY}-998"
+        fresh = {"unknown": [ux], "duplicate": [dupx, dupx], "self-link": [target]}[category]
+        shared = {"unknown": [us], "duplicate": [dups, dups]}.get(category)
+        companion_links = lambda atm: shared if shared else [atm]
+        # state of an existing target
+        if relation != "new" and state == "closed-valid":
+            wi.close_item(self.db, ns(atm_id=target, status="completed", evidence="evidence/campaign-2026-11-20/core", actor="AI", reason="gate cell"))
+        elif relation != "new" and state == "closed-mismatched":
+            self.db.execute("UPDATE items SET status='Implemented (→ Fixed.md)', current_location='Fixed', evidence_path='' WHERE atm_id=?", (target,))
+            self.refresh_hash()
+        # baseline links and the write
+        kind, before, after = cell["kind"], {}, {}
+        if relation == "same":
+            before[target], after[target] = {
+                "gain": ([u0], [u0, *(shared if cell["idrel"] == "shared" else fresh)]),
+                "copy": ([dup0, dup0], [dup0, dup0, dup0]) if category == "duplicate" else ([target], [target, target]),
+                "trade": ([u0], [ux]) if category == "unknown" else ([dup0, dup0], [dupx, dupx]),
+                "improve": ([u0, *fresh], [u0]),
+                "reorder": ([u0, dupx], [dupx, u0]),
+            }[kind]
+        elif relation == "other":
+            after[target] = (shared if cell["idrel"] == "shared" else fresh) if cell["refused"] else [dupx]
+        for index in companions:
+            before[ids[index]] = companion_links(ids[index])
+        if position == "sole-repaired":
+            after[ids[companions[0]]] = []
+        for atm, links in before.items():
+            self.set_links(atm, links)
+        clones = {}
+        if relation == "new":
+            source = ids[5] if state == "closed-valid" else next(atm for atm in free if atm != ids[5])
+            links = (shared if cell["idrel"] == "shared" else fresh) if cell["refused"] else ([dupx] if kind == "valid-link" else [])
+            clones[new_id] = (source, links)
+        # --- preconditions: the cell realises its scope -------------------------------------------------------
+        if relation != "new":
+            item = wi.require_item(self.db, target)
+            realised = {"open": item["status"] in wi.ACTIVE and item["current_location"] == "Issues",
+                        "closed-valid": item["status"] == wi.CLOSED[item["type"]] and item["current_location"] == "Fixed" and bool(item["evidence_path"].strip()),
+                        "closed-mismatched": item["status"] in wi.TERMINAL and item["status"] != wi.CLOSED[item["type"]] and not item["evidence_path"].strip()}[state]
+            self.assertTrue(realised, (label, "target state", dict(item)))
+        else:
+            source_item = wi.require_item(self.db, clones[new_id][0])
+            self.assertEqual(source_item["status"] == wi.CLOSED[source_item["type"]], state == "closed-valid", label)
+        known = set(ids)
+        stored = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
+        base_off = {atm: oracle_offenders(atm, links, known) for atm, links in stored.items()}
+        base_dirty = sorted(atm for atm, found in base_off.items() if found)
+        expected_base_dirty = sorted(([target] if relation == "same" else []) + [ids[i] for i in companions])
+        self.assertEqual(base_dirty, expected_base_dirty, (label, "baseline dirty set"))
+        errors = wi.validate(self.db)
+        if not base_dirty and state != "closed-mismatched":
+            self.assertEqual(errors, [], (label, "the registry is clean"))
+        self.assertEqual(sorted({e.split(":")[0] for e in errors if ": composes_with" in e}), base_dirty, (label, errors))
+        final = {**stored, **after, **{new: links for new, (_src, links) in clones.items()}}
+        known_after = known | set(clones)
+        after_off = {atm: oracle_offenders(atm, links, known_after) for atm, links in final.items()}
+        dirty_after = sorted(atm for atm, found in after_off.items() if found)
+        grown = {key: n for key, n in after_off.get(target, {}).items() if n > base_off.get(target, {}).get(key, 0)}
+        if cell["refused"]:
+            self.assertIn(target, dirty_after, label)
+            where = dirty_after.index(target)
+            self.assertTrue({"sole": len(dirty_after) == 1, "sole-repaired": len(dirty_after) == 1,
+                             "first": where == 0 and len(dirty_after) >= 2,
+                             "middle": 0 < where < len(dirty_after) - 1,
+                             "last": where == len(dirty_after) - 1 and len(dirty_after) >= 2}[position], (label, dirty_after))
+            if position == "sole-repaired":
+                self.assertIn(ids[companions[0]], base_dirty, label)
+            gained = [key for key in grown if key[0] == category]
+            self.assertTrue(gained, (label, "the target gains a category offender", grown))
+            if cell["idrel"] == "shared":
+                self.assertTrue(all(any(key in base_off[ids[i]] for i in companions) for key in gained), (label, "shared id"))
+                self.assertTrue(all(key not in base_off.get(target, {}) for key in gained), label)
+            else:
+                self.assertTrue(all(all(key not in base_off[atm] for atm in base_dirty if atm != target) for key in gained), (label, "fresh id"))
+            if cell["token"] == "empty":
+                self.assertIn(("unknown", ""), gained, label)
+        else:
+            self.assertEqual(grown, {}, (label, "accepted twin gains nothing"))
+        # --- the write ---------------------------------------------------------------------------------------
+        snapshot = {atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}
+        if cell["refused"]:
+            with self.assertRaises(ValueError, msg=label) as caught:
+                self.import_edits(after, clones)
+            message = str(caught.exception)
+            self.assertTrue(message.startswith("refused; the change would leave the registry invalid: "), (label, message))
+            segment = next((part for part in message.split(": ", 1)[1].split("; ") if part.startswith(f"{target}: composes_with gained ")), "")
+            self.assertTrue(segment, (label, "the refusal is the gate's own, for the target", message))
+            for gkind, glink in gained:
+                self.assertIn(f"{gkind} {glink!r}", segment, (label, message))
+            self.assertEqual({atm: wi.require_item(self.db, atm)["composes_with"] for atm in ids}, snapshot, label)
             self.assertEqual(self.db.execute("SELECT count(*) FROM items").fetchone()[0], len(ids), label)
         else:
-            self.import_edits(edit_map, clone_map)
-            for index, links in edits.items():
-                self.assertEqual(wi.require_item(self.db, ids[index])["composes_with"], resolve(links, ids[index]), label)
+            self.import_edits(after, clones)
+            for atm, links in {**after, **{new: links for new, (_src, links) in clones.items()}}.items():
+                self.assertEqual(wi.require_item(self.db, atm)["composes_with"], links, label)
+            if relation == "new":
+                self.assertEqual(wi.require_item(self.db, new_id)["current_location"], "Fixed" if state == "closed-valid" else "Issues", label)
 
     def test_commit_gate_matrix_item_scope_category_change_kind(self):
-        """The class 'gate item scope x category x change kind', every cell for the import writer.
-
-        Items: 0..4 open (0 = a, 1 = b, 2 = c ...), 5 closed. Item scope: same (sole dirty), other (a clean item gains an offender),
-        new (the write creates the item), closed (clean and dirty registry), multi-dirty (first or later in sort order, improve one while
-        worsening the other). Category: unknown, duplicate, self-link. Change: gain a new offender id, gain another copy, trade, improve,
-        reorder. Impossible cells (stated): `add` cannot gain an offender (it stores an empty list; it can only resolve a dangling link,
-        covered by test_writes_that_improve_a_dirty_composes_with_are_accepted) and `update` checks the edited list itself (covered by
-        test_update_composes_with_checks_hold_on_a_dirty_baseline), so the gate's own item dimension is observable through import only."""
-        U1, U2 = f"{KEY}-998", f"{KEY}-999"
-        GAIN = {"unknown": [U2], "duplicate": [3, 3], "self-link": ["SELF"]}
-        for category in ("unknown", "duplicate", "self-link"):
-            with self.subTest(category=category):
-                # same item, sole dirty: gain refused
-                self.gate_cell(f"same-{category}", {0: [U1]}, {0: [U1, *GAIN[category]]}, True)
-                # other item: a clean item gains the category offender while another is dirty
-                self.gate_cell(f"other-{category}", {0: [U1]}, {1: GAIN[category]}, True)
-                # new item created by the write carrying the offender
-                self.gate_cell(f"new-{category}", {0: [U1]}, {}, True, clones={1: GAIN[category]})
-                self.gate_cell(f"new-clean-{category}", {}, {}, True, clones={1: GAIN[category]})
-                # closed item gains the offender, clean registry and dirty registry
-                self.gate_cell(f"closed-clean-{category}", {}, {5: GAIN[category]}, True)
-                self.gate_cell(f"closed-dirty-{category}", {0: [U1]}, {5: GAIN[category]}, True)
-                # multi-dirty: improve the first and worsen the later one; worsen only the later one; worsen the first, improve the later
-                self.gate_cell(f"multi-later-{category}", {0: [U1], 2: [U1]}, {0: [], 2: [U1, *GAIN[category]]}, True)
-                self.gate_cell(f"multi-later-only-{category}", {0: [U1], 2: [U1]}, {2: [U1, *GAIN[category]]}, True)
-                self.gate_cell(f"multi-first-{category}", {0: [U1], 2: [U1]}, {0: [U1, *GAIN[category]], 2: []}, True)
-        # the same offender id on a second item (unknown), trade of one offender id for another, extra copies of a duplicated id
-        self.gate_cell("other-same-unknown-id", {0: [U1]}, {1: [U1]}, True)
-        self.gate_cell("trade-unknown", {0: [U1]}, {0: [U2]}, True)
-        self.gate_cell("more-copies", {0: [3, 3]}, {0: [3, 3, 3]}, True)
-        self.gate_cell("new-duplicate-id", {0: [3, 3]}, {0: [3, 3, 4, 4]}, True)
-        # improvements and reorders are accepted, whatever the item scope
-        self.gate_cell("improve-sole", {0: [U1, U2]}, {0: [U1]}, False)
-        self.gate_cell("improve-all", {0: [U1], 2: [U1]}, {0: [], 2: []}, False)
-        self.gate_cell("improve-closed", {5: [U1, U2]}, {5: [U1]}, False)
-        self.gate_cell("improve-duplicate-copies", {0: [3, 3, 3]}, {0: [3, 3]}, False)
-        self.gate_cell("reorder", {0: [U1, U2]}, {0: [U2, U1]}, False)
-        self.gate_cell("clean-registry-valid-links", {}, {0: [1, 2], 5: [0]}, False)
+        """The commit gate's whole scope, generated from the dimensions derived from the code (commit_gate_cells):
+        relation x state x position x category x token x id x change kind, every refused cell with its accepted twin
+        per scope. Each cell asserts that it realises its scope before the write (target state, baseline dirty set,
+        a clean registry where nothing is dirty, the target's position among the items still dirty at commit,
+        fresh or shared id) and that a refusal is the gate's own message naming the target and the gained offender.
+        Impossible combinations: COMMIT_GATE_IMPOSSIBLE."""
+        cells = commit_gate_cells()
+        self.assertEqual(len({cell["label"] for cell in cells}), len(cells))
+        for cell in cells:
+            with self.subTest(cell=cell["label"]):
+                self.run_gate_cell(cell)
 
     def test_update_composes_with_checks_hold_on_a_dirty_baseline(self):
         # m2: with the same offender already in the baseline the validator's error string is unchanged, so

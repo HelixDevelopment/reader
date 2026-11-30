@@ -1,0 +1,231 @@
+VERDICT: NO-GO
+HEAD: 6e51d9599ff9b9bae8f0cc31de71f69d9338aa6e
+
+Independent review, round 3 of at most 5 (§11.4.276), PR 45 (HRD-138), branch task/HRD-138-registry-pr43-followups,
+head 6e51d95 (one commit on a5831ff; base main 52526ca). Reviewer: Opus 5.5 (claude-opus-5-5). The dispatch path does
+not let me read the effort setting (§11.4.231(F.2)), so no effort level is claimed. Fresh clone
+~/.cache/claude-tmp/rev-pr45c/repo; mutants in separate worktrees (mut, mut2, n01, n03, n09); scratch databases only.
+The primary tree and the primary DB were never touched. Nothing was pushed or merged.
+
+SUMMARY
+I2 from round 2 is closed as stated. My own round-2 forms of G03, G04 and G05 are each killed by the new matrix test,
+in two independent runs. M1, M2, M3, n1 and n2 are closed. The engine did not change in this round, and its behaviour
+at this head is correct in every cell and probe I ran.
+
+One Important finding is open: I3. It is the same class as round-1 I1 and round-2 I2: a gate property is claimed, a
+member of the class is not tested, and reviewer mutants of that member pass the whole suite. Three of my new mutants
+survive the full unit suite (a fourth, N11, is the same gap as N01). verify_workable_items runs only its own
+standing mutants, and none of them is one of these:
+  - N01: validly closed items are exempt from the gate. The matrix's closed item is not validly closed.
+  - N03: the duplicate category has a registry-wide baseline. The "other item gains the same id" cell exists for the
+    unknown category only.
+  - N09: only the last dirty item is checked. The matrix's "multi-first" cell cleans the other dirty item in the same
+    write, so the first item is never one of several dirty items when the gate runs.
+Per §11.4.276(E)(3) and the round-2 note, I report I3 as a STRUCTURAL TRIGGER. Hence NO-GO.
+
+======================================================================================================================
+I3 [Important; finding_layer source-defect (§11.4.235(D): a proving guard whose reviewer-authored mutation survives);
+    proof-of-batch evidence, so never minor-class (§11.4.276(G.2)); STRUCTURAL TRIGGER (§11.4.276(E)(3))]
+The gate matrix proves three of its claimed scopes on fixtures that do not exercise them. Reviewer mutants N01, N03 and
+N09 survive the full suite.
+
+(a) Closed scope: the fixture's closed item is malformed.
+    tests/test_workable_items.py:954 closes item F (a Task) with status 'Implemented (→ Fixed.md)' and no evidence.
+    'Implemented' is the Feature closure, not the Task closure (CLOSED, scripts/workable_items.py:32-36). So every
+    registry fresh_registry builds already fails validation with two errors (all 60 cells of my harness record them):
+      'HRD-006: closure vocabulary does not match type'
+      'HRD-006: terminal item lacks evidence'
+    Round 2 asked for Q18b and Q19 with a VALID closure: Task, 'Completed (→ Fixed.md)', with evidence
+    (rev-pr45b/work/probe_r4.py:37-38).
+    Mutant N01 exempts exactly the items whose status equals their own type's closure:
+      found = link_offenders(...) if item["status"] != CLOSED.get(item["type"]) else {}
+    It is applied to composes_offenders, scripts/workable_items.py:367; worktree n01, diff sha256 14401e1a…
+    Result: unit suite 100 tests OK (1 skipped) and 0 matrix cells flip; only my probes Q18b and Q19 flip to
+    ACCEPTED.
+    On the real registry, all 26 closed items are closed with their own type's closure and have evidence (0 mismatched).
+    probe_real_closed.py, on a scratch copy of the committed head DB: the closed item HRD-001 gains HRD-999 by import.
+      base 52526ca, round-2 a5831ff and head: refused (rc 2)
+      N01: accepted (rc 0), and validate exits 1 afterwards
+    So this mutant removes the gate from every real closed item while every test stays green. N11 (skip terminal items
+    that carry evidence) survives the same way.
+    The fixture is also why the matrix has no genuinely clean registry. N07 (the gate is active only when the baseline
+    already has errors) flips 0 matrix cells; it is killed only by an older test
+    (test_clean_registry_import_refuses_non_adjacent_duplicate_late_self_link_and_empty_link, :913-920).
+    HRD-138 (docs/Issues.md:3891) and the matrix docstring (:1005-1006) claim "closed item in a clean registry". That
+    is not what the fixture builds.
+
+(b) "Other item gains the id a dirty item already has" is tested for the unknown category only
+    (:1030, other-same-unknown-id). G03 (registry-wide baseline) is killed only through that one cell.
+    Mutant N03 keeps the per-item baseline, but merges every DUPLICATE offender of every item into it (worktree n03,
+    diff sha256 558f0493…).
+    Result: suite 100 OK. Only my extra cells flip to ACCEPTED: RX-other-same-duplicate-id
+    (item B gains [D, D] while item A already has [D, D]) and RX-new-same-duplicate-id.
+
+(c) "Multi-dirty, first in sort order" is never exercised at the gate.
+    The matrix's multi-first cell (:1028) worsens item A and empties item C in the same write. So at commit time A is
+    the ONLY dirty item.
+    Mutant N09 checks only the last dirty item (sorted(after.items())[-1:], at :948). It is the mirror of round-2 G04,
+    which checked only the first.
+    Result: suite 100 OK, every round-2 probe unchanged. Only my RX-multi-three-dirty-middle flips.
+    cells_n09.py, using the matrix's own gate_cell:
+      "worsen the first dirty item while the later one stays dirty" is REFUSED at head (correct) and ACCEPTED under
+      N09, in all 3 categories.
+      The matrix's own multi-first cell stays REFUSED under N09.
+
+Why this is a structural trigger (§11.4.276(E)(3)). Round-1 I1, round-2 I2 and round-3 I3 are three non-minor findings
+in one class (§11.4.276(C)): "commit-gate property claimed, class member untested, reviewer mutant survives". In each
+round the fix added the cells the reviewer named, and the next reviewer found the next member. In this round the
+dimensions were listed by hand, then filled with fixtures that do not realise them: a closed item that is not validly
+closed, a clean registry that is not clean, a "first of several dirty" that has one dirty item, and a same-id cell for
+one category out of three.
+
+Required fix (tests and standing mutants only; at this head the engine behaviour is correct, no engine change needed):
+ 1. Structural round per (E)(3): a fresh fixer instance, and a whole-scope enumeration of the gate derived from the
+    code, not from the reviewer's list. Derive every input state that composes_offenders and commit_write can tell
+    apart:
+      - item state: open; terminal with its own type's closure and evidence; terminal with a mismatched closure;
+        location Issues or Fixed
+      - item relation: same item; other existing item; item created by the write
+      - id relation, per category: a new offender id; the same id another item already carries
+      - multiplicity at commit: sole dirty item; first, middle or last of at least two that are still dirty
+      - change kind
+    Generate the cells from these lists. Do not hand-pick cells.
+ 2. Make the base registry genuinely clean: close F as a Task with 'Completed (→ Fixed.md)' and an evidence path, and
+    assert wi.validate(db) == [] before each "clean" cell. Keep the mismatched-closure item as a separate scope if
+    you want it covered.
+ 3. Each cell must assert that it realises its scope. Examples: the closed item is validly closed; at least two items
+    are dirty in the after-state for the "first of several" cells; the dirty item really carries the shared id.
+ 4. Adopt N01 (or N11), N03 and N09 as standing mutants in scripts/verify_workable_items.py, aimed at the matrix test.
+ Evidence that these cells are enough and have no false positive. cells_fix.py and cells_n09.py use the matrix's own
+ helpers:
+   - a valid-closure registry gives validate() == []
+   - valid-closed clean and dirty cells for all 3 categories: REFUSED at head, ACCEPTED under N01
+   - other-same-duplicate-id and new-same-duplicate-id: REFUSED at head, ACCEPTED under N03
+   - worsen-first-while-later-stays-dirty, 3 categories: REFUSED at head, ACCEPTED under N09
+   - valid-closed-improve: ACCEPTED at head
+
+======================================================================================================================
+M4 [Minor; process-doc] The HRD-138 round-3 text misstates the matrix (docs/Issues.md:3891; generated from the DB, so
+    fix it in the DB and regenerate).
+    - "x 3 categories refused (24)": the test has 9 scopes (new-clean is missing from the list), so 27 refused cells
+      (:1016-1028).
+    - "every cell has a test": the change kinds are not crossed with the scopes. Trade, more copies and new duplicated
+      id are tested on the same item only, and in one category each (:1031-1033).
+    - "closed item in a clean registry": see I3(a).
+    - "multi-dirty (first ...)": see I3(c).
+
+M5 [Minor; test-instrumentation] A refused cell does not check WHY it was refused.
+    gate_cell (:991-996) accepts any ValueError. A cell refused for an unrelated reason (a malformed import, a helper
+    artefact) would still pass.
+    At head, my harness shows every refused cell refused by the gate's own message ("composes_with gained <category>
+    <id>"), so no current cell is vacuous. The assertion protects against future vacuity.
+    Also, no scope except same, multi, closed and clean has an ACCEPTED twin, so "the gate refuses every new or other
+    item" is not separated from "the gate refuses the offender". My positive controls PC-new-*, PC-other-* and
+    PC-closed-* are all ACCEPTED at head.
+
+n3 [nit] The clone path of import_edits (:976) writes ", ".join(links) with no "None recorded" fallback (compare :969).
+    A new item with an empty list therefore imports as [""]. My control PC-new-clean-empty-list is REFUSED at head
+    with "gained unknown ''". The helper cannot express "new item, no links".
+
+n4 [nit] Naming and labels.
+    - The standing mutant 'commit-gate-new-items-inherit-own-offenders' (scripts/verify_workable_items.py:233) applies
+      to every item that is not in the baseline: clean existing items as well as new ones. It is round-2 G09 under a
+      narrower name.
+    - HRD-138 calls the author's mutants G06-G08. Those labels are already used for different reviewer mutants in the
+      round-2 verdict (evidence/reviews/HRD-138-a5831ff8.txt, mutant table).
+
+n5 [nit] Evidence re-use.
+    - evidence/registry-pr3-r3/reference-check.txt reads missing 43 / NOWHERE 30, because it was taken before the
+      verdict file was committed. The PR body discloses this. My head measurement is 42 / 29, with the same NOWHERE set
+      as a5831ff. Acceptable as disclosed; a re-capture after the commit would have been cleaner.
+    - GREEN-local-gates.txt is byte-identical to the round-2 file (sha256 43a81aa1…), so on its own it cannot show a
+      run at this head. My own run at head: 7/7 PASS.
+
+Observation, no finding (pre-existing, outside this PR): `update --composes-with` drops empty tokens.
+"HRD-002,,HRD-003", "HRD-002," and "  " are accepted as [HRD-002, HRD-003], [HRD-002] and []. The stored list is always
+valid, so the stated impossibility ("update checks the list before the gate") holds.
+
+======================================================================================================================
+CLOSED FROM ROUND 2 (verified first-hand)
+- I2: my own round-2 strings of G03, G04 and G05 are killed by test_commit_gate_matrix_item_scope_category_change_kind.
+  Same results in two runs (cell flips below). Standing mutants for them are at
+  scripts/verify_workable_items.py:230-232.
+- M1: the comment at tests/test_workable_items.py:864 is corrected.
+- M2: the re-aimed validator-duplicate-ids-not-named standing mutant is killed (verify 226/0).
+- M3: the wording on the RED file is corrected in HRD-138.
+- n1: "Test types run" in the PR body lists each test type once.
+- n2: HRD-132 is the single owner of the HRD-056 fingerprint re-run.
+
+STATED IMPOSSIBILITIES, tried to refute (probe_impossible.py), all hold:
+- add has no --composes-with option (rc 2). It stores [] and can only resolve a dangling link (A2: validate rc 0).
+- update rejects unknown, duplicate, self, case, Unicode-digit, Unicode-hyphen and zero-width ids before the gate (rc 2),
+  and normalises empty tokens (see the observation above).
+- The category-blind comparison (N08: max copies of the id over all categories) is equivalent. For one id, the copy
+  counts of the duplicate and self-link categories both equal the number of copies, and unknown is always 1. A
+  difference would need an id to change between known and unknown, and import never deletes an item: I2 removes a
+  section, I3 renames one, and the old item stays in both. N08 survives with 0 cell flips; it is an equivalent mutant.
+- import-md dimensions the matrix does not list: a duplicate section is refused (I1). Full-width, case-variant and
+  zero-width ids, and the text "None recorded" mixed with an id, are all refused by the gate as unknown (I4-I8).
+
+CHECKS RUN AT HEAD (fresh clone, constitution submodule at 7ac2926)
+- unit: tests.test_workable_items + tests.test_helixqa_banks, 128 OK (1 skipped, without reportlab);
+  tests.test_workable_items with reportlab, 100 OK; tests.test_pr_deliver, 55 OK.
+- verify_workable_items.py (PYTHONPATH=~/.cache/helix-docs-deps): 226 pass / 0 fail. Its results.json was restored
+  afterwards.
+- scripts/gates/run_local_gates.sh: 7/7 PASS.
+- validate: PASS, 138 items. diff: PASS.
+- export from the committed DB:
+  - 8 md/html files byte-identical to the tree
+  - 4 PDFs: identical text
+  - helixtrack outbox: no differences
+  The generated docs are not hand-edited.
+- DB diff a5831ff -> head: only HRD-138 changes, and history grows 293 -> 294 (append only).
+- evidence/registry-pr3-r3/SHA256SUMS: 5/5 OK. Every sha256 in the PR body matches the head tree, including
+  evidence/reviews/HRD-138-a5831ff8.txt (1ce99e6e…, byte-identical to my round-2 verdict).
+- The engine scripts/workable_items.py is unchanged from a5831ff to head.
+- Commit: exactly one "Roadmap-Item: HRD-138" line, directly above
+  "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".
+- PR body: has the "Test types run" section and the footer. PR state: OPEN, MERGEABLE, headRefOid = 6e51d95.
+
+MUTANT TABLE
+Harness: mutants_r5.py, two independent runs (worktrees mut and mut2). Each mutant runs against:
+  - the full unit suite tests.test_workable_items (100 tests)
+  - my cell harness cells.py (all matrix cells, 8 positive controls PC-*, 15 extra cells RX-*)
+  - the round-2 probes probe_r4.py and probe_newitem.py
+The engine is restored after each mutant and its sha256 re-checked (restored=True for every mutant).
+"Suite" = failing tests in the unit suite. The two result files are byte-identical (sha256 a21b187d…).
+
+| id  | mutation (anchor)                                              | suite (run1 = run2)      | verdict   | caught by (cells / probes) |
+|-----|----------------------------------------------------------------|--------------------------|-----------|----------------------------|
+| G03 | baseline registry-wide (:949)                                  | matrix FAIL (1)          | KILLED    | other-same-unknown-id; RX x4; Q15, Q25 |
+| G04 | only the first dirty item (:948)                               | matrix FAIL (4)          | KILLED    | 20 cells; Q15-17, Q19, Q25 |
+| G05 | composes_offenders skips TERMINAL (:367)                       | matrix FAIL (3)          | KILLED    | closed-* x6, RX x3; Q18b, Q19 |
+| N01 | skip items closed with their own type's closure (:367)         | 100 OK                   | SURVIVES  | no cell; Q18b, Q19; real-registry probe |
+| N02 | offenders of Issues-location items only (:364)                 | matrix FAIL (3)          | KILLED    | closed-* x6, RX x3; Q18b, Q19 |
+| N03 | duplicate baseline registry-wide (:949)                        | 100 OK                   | SURVIVES  | RX-other/new-same-duplicate-id only |
+| N04 | the gate ignores growth of the empty link (:951)               | clean-import test FAIL   | KILLED    | RX-empty-* x4, PC-new-clean-empty-list; Q08, Q21 |
+| N05 | the gate skips items created by the write (:948)               | matrix FAIL (3)          | KILLED    | new-* x6, RX x3; Q25 x2 |
+| N06 | skip the last of several dirty items (:948)                    | matrix FAIL (4)          | KILLED    | multi-later-only x3 and more |
+| N07 | gate active only when the baseline has errors (:954)           | clean-import test FAIL   | KILLED*   | 0 matrix cells; Q04, Q05, Q08, Q18b, Q25 |
+| N08 | category-blind max copies per id (:951)                        | 100 OK                   | EQUIVALENT| none; see stated impossibilities |
+| N09 | only the last dirty item (:948)                                | 100 OK                   | SURVIVES  | RX-multi-three-dirty-middle only; cells_n09 x3 |
+| N10 | break at the first unchanged item (:952)                       | matrix FAIL (4)          | KILLED    | 20 cells; Q15-17, Q19, Q25 |
+| N11 | skip terminal items that carry evidence (:367)                 | 100 OK                   | SURVIVES  | no cell; Q18b, Q19 |
+| N12 | in a dirty registry, check only already-dirty items (:948)     | matrix FAIL (4)          | KILLED    | 16 cells; Q15, Q19, Q25 |
+* N07 is killed only outside the matrix (the matrix's "clean" registry carries two errors); see I3(a).
+Line numbers refer to scripts/workable_items.py at head.
+The exact mutation strings are in ~/.cache/claude-tmp/rev-pr45c/work/mutants_r5.py.
+The proposed cells that kill N01, N03 and N09 are in work/cells_fix.py and work/cells_n09.py.
+
+FILES (sha256)
+work/mutants_r5.py        2e9e37e364436f3a53c34d1cda9544c6ca62b2c2ea1c03024f2215e04ea7fe2e
+work/cells.py             0cd7889d563a898c9d6b9fd4c626e51ee1807b49f352e15e25babb84a9d0db60
+work/probe_impossible.py  3dced58fd437530c968160fb1831eaed1b053a6b0deacbfb885f20fee210ef5d
+work/probe_real_closed.py 66dc7fa5817f551cb2a9118ea6b6128b388a2b50914db47bfcad549313454b38
+work/cells_n09.py         6fe66a2da0f517f4a04ce6d6c9aab29999efa1045192e64181d75cc605e72b67
+work/cells_fix.py         8d26dfd9e5f94711e276f94136aa0969807976c5706044fcbfdd1dc24ee9d1aa
+work/mutants_r5_run1.txt  a21b187db6a68cbbd18607d961a2d0d5b7513fbb9018c3c31dc691dc89f420c4 (run2 byte-identical)
+N01 diff (worktree n01)   14401e1af16fc455ec53b55b895150cc55ced724b19b6ba2bc06f7237db22622
+N03 diff (worktree n03)   558f04936d0f83e0af61b468f4ee1836303d6451aa627a5819130f7d1c221ba6
+N09 diff (worktree n09)   bd830397cf8d09849beb0494f23cd87e8f44e3b89c53d7b4a88959a4c66e3bfd
+engine at head            d8bd7f6ebe215f75d74cb21b2ab7212d349a7577cbcb99ed56268a213924ab77 (scripts/workable_items.py)

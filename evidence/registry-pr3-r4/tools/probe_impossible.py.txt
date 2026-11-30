@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Probe two stated impossibilities with the test's own helpers: (1) a new item cloned from a closed item with a mismatched
+closure is refused by the closure rule even with valid links (so the gate's composes dimension cannot be isolated);
+(2) a valid-closure clone with valid links is accepted (control)."""
+import importlib.util, sys
+from pathlib import Path
+
+repo = Path(sys.argv[1]).resolve()
+spec = importlib.util.spec_from_file_location("twi", repo / "tests" / "test_workable_items.py")
+t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+wi, KEY = t.wi, t.KEY
+T = t.WorkableItemsTest("test_commit_gate_matrix_item_scope_category_change_kind"); T.setUp()
+for label, mismatched in (("new-closed-mismatched-valid-link", True), ("control-new-closed-valid-valid-link", False)):
+    ids = T.gate_registry(label)
+    if mismatched:
+        T.db.execute("UPDATE items SET status='Implemented (→ Fixed.md)', evidence_path='' WHERE atm_id=?", (ids[5],)); T.refresh_hash()
+    try:
+        T.import_edits({}, {f"{KEY}-007": (ids[5], [ids[1]])})
+        print(label, "=> ACCEPTED")
+    except ValueError as e:
+        print(label, "=> REFUSED:", str(e)[:200])
+T.doCleanups()

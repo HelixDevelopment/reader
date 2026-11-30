@@ -1,0 +1,9 @@
+Round 4 of HRD-138 (PR 45), structural round per section 11.4.276(E)(3); fixer: fresh instance, base head 6e51d95. reportlab from PYTHONPATH=~/.cache/helix-docs-deps for verify_workable_items.py and the second unit run.
+- gate-scope-matrix.txt: the generated scope (431 cells: 260 refused, 171 accepted twins; 108 scopes, each with both) and the 13 stated impossibilities (tools/dump_matrix.py.txt).
+- gate-mutants-run1/run2 (.jsonl, .txt): 18 gate mutants of three review rounds against the matrix test, each in its own sandbox; the two runs are byte-identical (tools/gate_mutants.py.txt). 17 KILLED, r3-N08 SURVIVES (the equivalent mutant stated in round 3); the unmutated control PASSES.
+- probe-impossible.txt: a new item with a mismatched closure is refused by the closure rule even with valid links; a valid-closure clone is accepted (tools/probe_impossible.py.txt).
+- GREEN-verify-workable-items.txt: 231 pass / 0 fail (226 of round 3 + 5 new standing mutants: N01, N11, N03, N09, N07 forms); verify-stdout.txt is the raw output. evidence/workable-items/results.json was restored after the run (not part of this change).
+- GREEN-tests.txt, GREEN-local-gates.txt: captured at this tree (7/7).
+- reference-check.txt: captured with every file of this change staged (the instrument reads the git index).
+- No RED file this round: the engine is unchanged and correct at 6e51d95 (review round 3); the new matrix is proven by the mutant kills above.
+- tools/*.py.txt are the Python scripts that produced these files (stored as .txt: the seal allow-list refuses .py).

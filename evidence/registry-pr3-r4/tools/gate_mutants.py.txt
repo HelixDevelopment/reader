@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""HRD-138 round 4: every commit-gate mutant of three review rounds (reviewer G03-G05 round-2 strings, reviewer N01-N12
+round-3 strings, the author's own gate standing mutants) against the generated matrix test, each in its own sandbox
+copy (engine + tests + seeded evidence). Output is deterministic (no timings, sorted). Usage: gate_mutants.py <repo> <out>."""
+import json, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+REPO = Path(sys.argv[1]).resolve()
+OUT = Path(sys.argv[2])
+TEST = "tests.test_workable_items.WorkableItemsTest.test_commit_gate_matrix_item_scope_category_change_kind"
+GATE = 'if copies > before.get((kind, link), 0)'
+BEFORE = 'before = getattr(baseline, "composes", {}).get(atm, {})'
+COF = '            found = link_offenders(item["atm_id"], links, known_ids)\n            if found:'
+LOOP = 'for atm, found in sorted(after.items()):'
+ITEMS = 'for item in items(db):\n        links = item["composes_with"]\n        if isinstance(links, list)'
+INTRO = '    introduced = [e for e in _validate(db, False)'
+GROWN = '        if grown:\n            worse.append'
+WB = 'baseline.composes = composes_offenders(db)'
+MUTANTS = [
+    ("r2-G03-baseline-registry-wide", [(BEFORE, 'before = {key: n for offenders in getattr(baseline, "composes", {}).values() for key, n in offenders.items()}')]),
+    ("r2-G04-first-dirty-item-only", [(LOOP, "for atm, found in sorted(after.items())[:1]:")]),
+    ("r2-G05-closed-items-skipped", [(COF, '            found = link_offenders(item["atm_id"], links, known_ids) if item["status"] not in TERMINAL else {}\n            if found:')]),
+    ("r3-N01-skip-items-closed-with-their-type-closure", [(COF, '            found = link_offenders(item["atm_id"], links, known_ids) if item["status"] != CLOSED.get(item["type"]) else {}\n            if found:')]),
+    ("r3-N02-offenders-of-Issues-location-only", [(ITEMS, ITEMS.replace("items(db)", 'items(db, "Issues")', 1))]),
+    ("r3-N03-duplicate-baseline-registry-wide", [(BEFORE, BEFORE + '; [before.setdefault(k, n) for o in getattr(baseline, "composes", {}).values() for k, n in o.items() if k[0] == "duplicate"]')]),
+    ("r3-N04-gate-ignores-empty-link-growth", [(GATE, GATE + ' and link != ""')]),
+    ("r3-N05-gate-skips-items-created-by-the-write", [(WB, WB + '; baseline.ids = {r[0] for r in db.execute("SELECT atm_id FROM items")}'),
+                                                      (LOOP, 'for atm, found in sorted((k, v) for k, v in after.items() if k in getattr(baseline, "ids", {k})):')]),
+    ("r3-N06-gate-skips-last-of-several-dirty", [(LOOP, "for atm, found in (sorted(after.items())[:-1] if len(after) > 1 else sorted(after.items())):")]),
+    ("r3-N07-gate-only-when-baseline-has-any-error", [(INTRO, '    worse = worse if len(baseline) else []\n' + INTRO)]),
+    ("r3-N08-category-blind-max-copies-per-id", [(GATE, 'if copies > max([n for (k2, l2), n in before.items() if l2 == link] or [0])')]),
+    ("r3-N09-last-dirty-item-only", [(LOOP, "for atm, found in sorted(after.items())[-1:]:")]),
+    ("r3-N10-gate-breaks-at-first-unchanged-item", [(GROWN, '        if not grown:\n            break\n' + GROWN)]),
+    ("r3-N11-skip-closed-items-with-evidence", [(COF, '            found = link_offenders(item["atm_id"], links, known_ids) if not (item["status"] in TERMINAL and item["evidence_path"].strip()) else {}\n            if found:')]),
+    ("r3-N12-dirty-registry-checks-only-already-dirty-items", [(LOOP, 'for atm, found in sorted((k, v) for k, v in after.items() if k in getattr(baseline, "composes", {}) or not getattr(baseline, "composes", {})):')]),
+    ("author-items-outside-baseline-inherit-own-offenders", [(BEFORE, 'before = getattr(baseline, "composes", {}).get(atm, found)')]),
+    ("author-gate-needs-two-gains-in-one-item", [(GROWN, '        if len(grown) > 1:\n            worse.append')]),
+    ("author-equal-copies-count-as-growth", [(GATE, 'if copies >= before.get((kind, link), 0)')]),
+]
+SEED = ["evidence/campaign-2026-11-20/core", "evidence/workable-items"]
+
+
+def case(root, name):
+    c = root / name
+    (c / "scripts").mkdir(parents=True); (c / "tests").mkdir()
+    shutil.copyfile(REPO / "scripts/workable_items.py", c / "scripts/workable_items.py")
+    shutil.copyfile(REPO / "tests/test_workable_items.py", c / "tests/test_workable_items.py")
+    (c / "tests/__init__.py").write_text("")
+    for d in SEED:
+        (c / d).mkdir(parents=True); (c / d / "seed.txt").write_text("seeded evidence\n")
+    return c
+
+
+def run(c):
+    r = subprocess.run([sys.executable, "-m", "unittest", TEST], cwd=c, capture_output=True, text=True, timeout=3600)
+    failed = sorted({l.split("cell='", 1)[1].split("'", 1)[0] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:")) and "cell='" in l})
+    return r.returncode, failed
+
+
+def main():
+    rows = []
+    with tempfile.TemporaryDirectory(prefix="hrd138-gate-mutants-") as t:
+        root = Path(t)
+        rc, failed = run(case(root, "control"))
+        rows.append({"mutant": "control-unmutated", "rc": rc, "verdict": "PASS" if rc == 0 else "CONTROL-FAILS", "cells_failed": len(failed), "cells": failed})
+        for name, pairs in MUTANTS:
+            c = case(root, name)
+            p = c / "scripts/workable_items.py"
+            text = p.read_text()
+            for old, new in pairs:
+                assert text.count(old) == 1, (name, old)
+                text = text.replace(old, new, 1)
+            p.write_text(text)
+            rc, failed = run(c)
+            rows.append({"mutant": name, "rc": rc, "verdict": "KILLED" if rc != 0 else "SURVIVES", "cells_failed": len(failed), "cells": failed})
+    OUT.write_text("\n".join(json.dumps(r, sort_keys=True) for r in rows) + "\n")
+    for r in rows:
+        print(f'{r["mutant"]:58s} {r["verdict"]:9s} cells_failed={r["cells_failed"]}')
+
+
+if __name__ == "__main__":
+    main()
