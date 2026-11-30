@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"sort"
 	"strconv"
 	"time"
@@ -54,7 +55,7 @@ func (l *Link) UnmarshalJSON(b []byte) error {
 		*plain
 		Length json.RawMessage `json:"length"`
 	}{plain: (*plain)(l)}
-	if err := json.Unmarshal(b, &aux); err != nil {
+	if err := json.Unmarshal(exactMembers(b, reflect.TypeOf(Link{})), &aux); err != nil {
 		return err
 	}
 	l.Length = 0
@@ -179,11 +180,18 @@ type wireLicense struct {
 // reason; decryption then fails with ErrUnsupportedProfile.
 func Parse(doc []byte) (*License, error) {
 	var w wireLicense
-	if err := json.Unmarshal(doc, &w); err != nil {
+	// Member names are case-sensitive (HRD-115): typed decodes read the
+	// exact-members view, UnknownMembers is derived from the received bytes.
+	exact := exactMembers(doc, reflect.TypeOf(wireLicense{}))
+	if err := json.Unmarshal(exact, &w); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrLicenseSyntax, err)
 	}
 	var generic map[string]json.RawMessage
 	if err := json.Unmarshal(doc, &generic); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrLicenseSyntax, err)
+	}
+	var exactGeneric map[string]json.RawMessage
+	if err := json.Unmarshal(exact, &exactGeneric); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrLicenseSyntax, err)
 	}
 	if w.ID == "" {
@@ -227,7 +235,7 @@ func Parse(doc []byte) (*License, error) {
 			TextHint *string `json:"text_hint"`
 		} `json:"user_key"`
 	}
-	if err := json.Unmarshal(generic["encryption"], &hint); err != nil {
+	if err := json.Unmarshal(exactGeneric["encryption"], &hint); err != nil {
 		return nil, fmt.Errorf("%w: encryption: %v", ErrLicenseSyntax, err)
 	}
 	if hint.UserKey.TextHint == nil {
@@ -252,7 +260,7 @@ func Parse(doc []byte) (*License, error) {
 	// Absent rights decode to the zero struct, which is what §3.6 means by an
 	// optional object: every right unset, therefore unrestricted.
 	if len(w.Rights) > 0 {
-		if err := json.Unmarshal(w.Rights, &lic.Rights); err != nil {
+		if err := json.Unmarshal(exactMembers(w.Rights, reflect.TypeOf(Rights{})), &lic.Rights); err != nil {
 			return nil, fmt.Errorf("%w: rights: %v", ErrLicenseSyntax, err)
 		}
 	}

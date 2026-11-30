@@ -27,6 +27,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"time"
 )
@@ -194,12 +195,17 @@ var statusEventTypes = map[string]bool{"register": true, "renew": true, "return"
 // Unknown members are ignored (forward compatibility).
 func ParseStatusDocument(doc []byte) (*StatusDocument, error) {
 	dec := json.NewDecoder(bytes.NewReader(doc))
-	var w wireStatus
-	if err := dec.Decode(&w); err != nil {
+	var raw json.RawMessage
+	if err := dec.Decode(&raw); err != nil {
 		return nil, statusErr("not a JSON object: %v", err)
 	}
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) { // SPEC l.127: a single JSON object
 		return nil, statusErr("trailing data after the JSON object")
+	}
+	// Member names are case-sensitive (HRD-115): decode the exact-members view.
+	var w wireStatus
+	if err := json.Unmarshal(exactMembers(raw, reflect.TypeOf(wireStatus{})), &w); err != nil {
+		return nil, statusErr("not a JSON object: %v", err)
 	}
 	if w.ID == nil || *w.ID == "" {
 		return nil, statusErr("id is required")
@@ -423,7 +429,7 @@ func newLSDProblem(code int, body []byte) *LSDProblem {
 		Title  string `json:"title"`
 		Detail string `json:"detail"`
 	}
-	if json.Unmarshal(body, &w) == nil && (w.Type != "" || w.Title != "") {
+	if json.Unmarshal(exactMembers(body, reflect.TypeOf(w)), &w) == nil && (w.Type != "" || w.Title != "") {
 		p.Type, p.Title, p.Detail, p.parsed = clip(w.Type), clip(w.Title), clip(w.Detail), true
 	}
 	return p

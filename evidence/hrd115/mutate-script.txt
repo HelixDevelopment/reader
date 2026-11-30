@@ -1,0 +1,65 @@
+import subprocess,shutil,os,sys
+base='/home/milosvasic/.cache/claude-tmp/hrd115'
+src=base+'/repo/core'; dst=base+'/mut/core'
+J='jsoncase.go'; L='license.go'; S='lsd.go'
+M=[
+("R1 ASCII-only fold (strings.ToLower equality; drops long-s/Kelvin orbit)",J,"if strings.EqualFold(name, k) {","if strings.ToLower(name) == strings.ToLower(k) {"),
+("R2 byte-wise ASCII fold only",J,"if strings.EqualFold(name, k) {","if asciiFold(name, k) {"),
+("R3 no recursion into JSON arrays",J,"for _, e := range x {\n\t\t\tchanged = fixValue(e, typ.Elem()) || changed\n\t\t}","_ = x"),
+("R4 tag options not stripped (whole tag is the name)",J,'name, _, _ := strings.Cut(tag, ",")',"name := tag"),
+("R5 json:\"-\" not skipped",J,'if tag == "-" {\n\t\t\tcontinue\n\t\t}',''),
+("R6 pointer types not dereferenced in fixValue",J,"for typ.Kind() == reflect.Pointer {\n\t\ttyp = typ.Elem()\n\t}",""),
+("R7 always re-marshal (even when nothing renamed)",J,"if !fixValue(v, typ) {\n\t\treturn doc // nothing was renamed: keep the received bytes\n\t}","fixValue(v, typ)"),
+("R8 UnknownMembers read from exact view",L,"for k := range generic {","for k := range exactGeneric {"),
+("R9 rights pass uses a type without print/copy",L,"exactMembers(w.Rights, reflect.TypeOf(Rights{}))","exactMembers(w.Rights, reflect.TypeOf(struct{Start string `json:\"start\"`; End string `json:\"end\"`}{}))"),
+("R10 trailing-data check removed (trailing bytes dropped on re-marshal)",J,'if _, err := dec.Token(); err == nil || err.Error() != "EOF" {\n\t\treturn doc // trailing data: let the caller\'s decode report it\n\t}',''),
+("R11 UseNumber removed (float64 round-trip of numbers)",J,"dec.UseNumber()\n",""),
+("R12 embedded pointer-struct deref removed",J,"for ft.Kind() == reflect.Pointer {\n\t\t\t\tft = ft.Elem()\n\t\t\t}",""),
+("R13 exact member recursion skipped for pointer-typed fields",J,"if ft, exact := fields[k]; exact {\n\t\t\t\tchanged","if ft, exact := fields[k]; exact {\n\t\t\t\tif ft.Kind() == reflect.Pointer { continue }\n\t\t\t\tchanged"),
+("R14 Link only: fix status links not walked (wireStatusLink type swapped to map)",S,"Links           *[]wireStatusLink `json:\"links\"`","Links           *[]wireStatusLink `json:\"links\"`\n\tXLinks          int `json:\"-\"`"),
+("R15 events element type not walked",J,"case []any:\n\t\tif typ.Kind() != reflect.Slice && typ.Kind() != reflect.Array {","case []any:\n\t\tif typ.Kind() != reflect.Slice && typ.Kind() != reflect.Array || typ.Elem().Name() == \"wireStatusEvent\" {"),
+("R16 problem document typed to only type/title",S,"json.Unmarshal(exactMembers(body, reflect.TypeOf(w)), &w)","json.Unmarshal(exactMembers(body, reflect.TypeOf(struct{Type string `json:\"type\"`; Title string `json:\"title\"`}{})), &w)"),
+("R17 unicode-only: rename only when key has an ASCII upper letter",J,"if strings.EqualFold(name, k) {","if strings.EqualFold(name, k) && strings.ToLower(k) != k {"),
+("N1 variant key not deleted (both kept)",J,'delete(x, k)\n\t\t\t\t\tx["\\x00"+k] = val','x["\\x00"+k] = val'),
+("N2 no marker prefix (rename is a no-op)",J,'x["\\x00"+k] = val','x[k] = val'),
+("N3 exact member also run through variant loop",J,"changed = fixValue(val, ft) || changed\n\t\t\t\tcontinue","changed = fixValue(val, ft) || changed"),
+("N4 decode error returns nil",J,"if err := dec.Decode(&v); err != nil {\n\t\treturn doc","if err := dec.Decode(&v); err != nil {\n\t\treturn nil"),
+("N5 unexported fields not skipped",J,"if !f.IsExported() {\n\t\t\tcontinue\n\t\t}",""),
+("N6 untagged field name not defaulted",J,"if name == \"\" {\n\t\t\tname = f.Name\n\t\t}",""),
+("N7 array walk short-circuits after first change",J,"changed = fixValue(e, typ.Elem()) || changed","changed = changed || fixValue(e, typ.Elem())"),
+("N8 struct walk short-circuits after first change",J,"changed = fixValue(val, ft) || changed\n\t\t\t\tcontinue","changed = changed || fixValue(val, ft)\n\t\t\t\tcontinue"),
+("N9 tagged embedded struct flattened",J,"if f.Anonymous && name == \"\" {","if f.Anonymous {"),
+("N10 non-struct guard removed (free map walked as struct)",J,"if typ.Kind() != reflect.Struct {\n\t\t\treturn false // free-form map or interface: member names are data\n\t\t}",""),
+("N11 slice type guard removed",J,"if typ.Kind() != reflect.Slice && typ.Kind() != reflect.Array {\n\t\t\treturn false\n\t\t}",""),
+("N12 status top-level not exact",S,"exactMembers(raw, reflect.TypeOf(wireStatus{}))","raw"),
+("C1 CONTROL marker byte changed (equivalent)",J,'"\\x00"+k','"\\x01"+k'),
+]
+asciiFold='''
+func asciiFold(a, b string) bool {
+	if len(a) != len(b) { return false }
+	for i := 0; i < len(a); i++ {
+		x, y := a[i], b[i]
+		if 'A' <= x && x <= 'Z' { x += 32 }
+		if 'A' <= y && y <= 'Z' { y += 32 }
+		if x != y { return false }
+	}
+	return true
+}
+'''
+sel=sys.argv[1:] 
+for n,f,a,b in M:
+    if sel and n.split()[0] not in sel: continue
+    shutil.rmtree(os.path.dirname(dst),ignore_errors=True); os.makedirs(os.path.dirname(dst))
+    shutil.copytree(src,dst)
+    p=dst+'/pkg/lcp/'+f; s=open(p).read()
+    if a not in s: print(n,'=> PATTERN-ABSENT',flush=True); continue
+    s=s.replace(a,b,1)
+    if n.startswith('R2 '): s+=asciiFold
+    open(p,'w').write(s)
+    r=subprocess.run(['go','test','-p','4','-count=1','./pkg/lcp','./pkg/lcpfuzz'],cwd=dst,capture_output=True,text=True)
+    out=r.stdout+r.stderr
+    if 'build failed' in out or '[setup failed]' in out: st='BUILD-ERROR'
+    else: st='KILLED' if r.returncode!=0 else 'SURVIVED'
+    fails=[l.strip() for l in out.splitlines() if l.startswith('--- FAIL')][:3]
+    print(n,'=>',st,fails,flush=True)
+shutil.rmtree(os.path.dirname(dst),ignore_errors=True)
