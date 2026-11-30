@@ -17,19 +17,43 @@ import (
 	"digital.vasic.helixqa/pkg/testbank"
 )
 
+// cliConfig is what main reads from its command line; parseFlags is unit-tested (runner_test.go TestParseFlags*).
+type cliConfig struct {
+	Bank, CDP, Out, Platform string
+	Retry                    time.Duration
+	Viewport                 [2]int
+	Unpinned                 bool
+}
+
+func parseFlags(args []string) (cliConfig, error) {
+	var c cliConfig
+	fs := flag.NewFlagSet("webrunner", flag.ContinueOnError)
+	fs.StringVar(&c.Bank, "bank", "", "bank YAML")
+	fs.StringVar(&c.CDP, "cdp", "", "CDP endpoint (http://host:port)")
+	fs.StringVar(&c.Out, "out", "", "output dir (report.json + PNGs)")
+	fs.DurationVar(&c.Retry, "assert-retry", 6*time.Second, "retry window for assertVisible/assertNotVisible")
+	fs.StringVar(&c.Platform, "platform", "web", "run only cases whose platforms are empty or include this one")
+	vp := fs.String("expect-viewport", "1920x937", "viewport every step must report (WxH). Upstream Initialize asks for 1920x1080 but applies it to a NEW context the later steps never use (they use contexts()[0].pages()[0]); the real viewport is the headless window 1920x1080 minus 143px of browser chrome = 1920x937, pinned here so drift is caught")
+	fs.BoolVar(&c.Unpinned, "allow-unpinned", false, "do not require expected_cases/expected_steps in the bank metadata")
+	if err := fs.Parse(args); err != nil {
+		return c, err
+	}
+	if c.Bank == "" || c.CDP == "" || c.Out == "" {
+		return c, fmt.Errorf("usage: webrunner -bank f.yaml -cdp http://127.0.0.1:9222 -out dir")
+	}
+	if n, err := fmt.Sscanf(*vp, "%dx%d", &c.Viewport[0], &c.Viewport[1]); err != nil || n != 2 || c.Viewport[0] <= 0 || c.Viewport[1] <= 0 {
+		return c, fmt.Errorf("bad -expect-viewport %q", *vp)
+	}
+	return c, nil
+}
+
 func main() {
-	bank := flag.String("bank", "", "bank YAML")
-	cdp := flag.String("cdp", "", "CDP endpoint (http://host:port)")
-	out := flag.String("out", "", "output dir (report.json + PNGs)")
-	retry := flag.Duration("assert-retry", 6*time.Second, "retry window for assertVisible/assertNotVisible")
-	platform := flag.String("platform", "web", "run only cases whose platforms are empty or include this one")
-	vp := flag.String("expect-viewport", "1920x937", "viewport every step must report (WxH). Upstream Initialize asks for 1920x1080 but applies it to a NEW context the later steps never use (they use contexts()[0].pages()[0]); the real viewport is the headless window 1920x1080 minus 143px of browser chrome = 1920x937, pinned here so drift is caught")
-	unpinned := flag.Bool("allow-unpinned", false, "do not require expected_cases/expected_steps in the bank metadata")
-	flag.Parse()
-	if *bank == "" || *cdp == "" || *out == "" {
-		fmt.Fprintln(os.Stderr, "usage: webrunner -bank f.yaml -cdp http://127.0.0.1:9222 -out dir")
+	c, err := parseFlags(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
+	bank, cdp, out, retry, platform, unpinned := &c.Bank, &c.CDP, &c.Out, &c.Retry, &c.Platform, &c.Unpinned
 	bf, err := testbank.LoadFile(*bank)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -75,11 +99,7 @@ func main() {
 		sum := sha256.Sum256([]byte(v.T))
 		return PageState{URL: v.U, Width: v.W, Height: v.H, TextSHA: hex.EncodeToString(sum[:])}, nil
 	}
-	var ev [2]int
-	if _, err := fmt.Sscanf(*vp, "%dx%d", &ev[0], &ev[1]); err != nil {
-		fmt.Fprintln(os.Stderr, "bad -expect-viewport:", err)
-		os.Exit(2)
-	}
+	ev := c.Viewport
 	rep := RunBank(context.Background(), bf, ex, Options{Retry: *retry, Platform: *platform, Shoot: ad.Screenshot, Save: save, State: state, ExpectViewport: ev, AllowUnpinned: *unpinned})
 	b, _ := json.MarshalIndent(rep, "", "  ")
 	_ = os.WriteFile(filepath.Join(*out, "report.json"), b, 0o644)

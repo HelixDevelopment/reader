@@ -26,7 +26,7 @@ residual; it is not what keeps the host safe.
 | KOReader GUI (SDL on private Xvfb, xdotool, screenshots) | no | yes |
 | Electron desktop client e2e | no | yes |
 | HelixQA HTTP banks (`helixqa http`) | no (static binary built on host, executed in container) | yes |
-| HelixQA web bank browser cases (HLX-WEB-001/002) | no | yes, by `tests/helixqa_web/run_web_bank.sh` (HRD-038, separate work, container name `hrd038-web` is outside the `hrdiso-` namespace: reported, not changed) |
+| HelixQA web bank browser cases (HLX-WEB-001/002) | no | yes, by `tests/helixqa_web/run_web_bank.sh` through `tools/isolation/run_container.sh` as `hrdiso-hrd038` with `--network none` (HRD-038; the live run of the current runner revision is owed, see the bank's `metadata.live_run`) |
 | Android emulator | no | NOT covered: the wrapper was removed from this PR (section 6); no isolated Android run exists yet |
 
 The host only ever runs non-GUI processes (server, proxy, redis, `podman`). Drivers such as xdotool, Xvfb, openbox,
@@ -203,7 +203,8 @@ browsers in `~/.cache/ms-playwright`.
   `kosync_bodies.jsonl` and the machine verdict `kosync_proof.json`).
 * Desktop: `qa/isolation/run_desktop_live.sh $ISO_WORK/st <out>` (server as for web).
 * HelixQA HTTP banks: `qa/isolation/run_helixqa_container.sh <out>` (`HELIXQA_BIN` = `CGO_ENABLED=0 go build ./cmd/helixqa`).
-* HelixQA web bank: `tests/helixqa_web/run_web_bank.sh` (HRD-038, not run or modified here).
+* HelixQA web bank: `ISO_WORK=<scratch> WEBRUNNER=<built webrunner> tests/helixqa_web/run_web_bank.sh $HELIX_SERVER_BIN <out below evidence/>`
+  (HRD-038; starts its own server with `MODE=hq`; its control flow is unit-tested with a fake podman by `tests/test_run_web_bank.py`).
 * Android: no runner in this PR (section 6).
 * Evidence manifest: `tools/isolation/seal_evidence.sh <dir>` (atomic `SHA256SUMS`).
 

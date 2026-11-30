@@ -1,0 +1,11 @@
+tools/isolation/guard/assert_host_untouched.py . on the round-2 tree vs base 52526ca (reviewer's guard_base.txt, 38 findings)
+line numbers dropped before the diff; '>' = new on this tree
+round-2 total: 43 (guard exit=1); round-1 head: 45
+19a20,24
+> tests/test_helixqa_banks.py: FORBIDDEN[display-env] HOST_LEAK = re.compile(r"--net(?:work)?[= ]host|\bDISPLAY=|WAYLAND_DISPLAY|XAUTHORITY|\bxhost\b|/tmp/\.X11-unix|--privileged")
+> tests/test_helixqa_banks.py: FORBIDDEN[display-env] self.kills("WEB-HOST-LEAK", self.rtext("tests/helixqa_web/inside_web_bank.sh", "set -eu\n", "set -eu\nexport DISPLAY=:0\n"))
+> tests/test_helixqa_banks.py: FORBIDDEN[display-env] self.kills("WEB-HOST-LEAK", self.rtext(WEB_RUNNER, '-e BANK=/work/banks/bank.yaml', '-e DISPLAY=:0 -e BANK=/work/banks/bank.yaml'))
+> tests/test_helixqa_banks.py: FORBIDDEN[display-env] self.rtext(WEB_RUNNER, "set -euo pipefail\n", "set -euo pipefail\n# never use --network=host or DISPLAY=: chromium runs only in the container\n")()
+> tests/test_helixqa_banks.py: FORBIDDEN[x11-socket] HOST_LEAK = re.compile(r"--net(?:work)?[= ]host|\bDISPLAY=|WAYLAND_DISPLAY|XAUTHORITY|\bxhost\b|/tmp/\.X11-unix|--privileged")
+new run_web_bank.sh findings: 0
+all new findings are carrier strings: the validator's own HOST_LEAK regex and its mutant/comment fixtures (present since round 1).

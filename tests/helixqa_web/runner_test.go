@@ -202,6 +202,18 @@ func TestEachPinFiresIndependently(t *testing.T) {
 	}
 }
 
+// Review round 1 (PR #46) m13: a case that stops at a FAIL still has all its bank steps counted against the step pin,
+// so the only pin error is the honest "steps PASSed" one, never a false "bank has 1 steps".
+func TestFailEarlyDoesNotMisreportBankSteps(t *testing.T) {
+	o := opts(0)
+	o.AllowUnpinned = false
+	f := &fakeEx{results: map[string][]autonomous.ActionResult{"click b": {{Success: false, Message: "boom"}}}}
+	r := run(pinned(1, 3, bank(pw("click b"), pw("click c"), pw("click d"))), f, o)
+	if r.OK() || len(r.PinErrors) != 1 || !strings.Contains(r.PinErrors[0], "0 steps PASSed, bank pins 3") {
+		t.Fatalf("an early FAIL must leave only the pass-count pin error: %+v", r.PinErrors)
+	}
+}
+
 func TestScreenshotNamesAreSanitised(t *testing.T) {
 	saved := []string{}
 	o := opts(0)
@@ -284,6 +296,14 @@ func TestPageStateRecordedAndViewportEnforced(t *testing.T) {
 	if r := run(bank(pw("a b")), &fakeEx{}, o); r.OK() || !strings.Contains(r.Cases[0].Steps[0].Message, "viewport") {
 		t.Fatalf("viewport mismatch must FAIL: %+v", r)
 	}
+	// review round 1 (PR #46) RG1: each axis on its own must fail (a width-only comparison survived the old test)
+	for _, wh := range [][2]int{{1920, 937}, {1280, 1080}} {
+		w, h := wh[0], wh[1]
+		o.State = func(context.Context) (PageState, error) { return PageState{Width: w, Height: h, TextSHA: "t"}, nil }
+		if r := run(bank(pw("a b")), &fakeEx{}, o); r.OK() || !strings.Contains(r.Cases[0].Steps[0].Message, "viewport") {
+			t.Fatalf("viewport %dx%d != 1920x1080 must FAIL: %+v", w, h, r)
+		}
+	}
 	o.State = func(context.Context) (PageState, error) { return PageState{}, errors.New("cdp gone") }
 	if r := run(bank(pw("a b")), &fakeEx{}, o); r.OK() {
 		t.Fatalf("a failing state probe must withhold PASS: %+v", r)
@@ -334,4 +354,38 @@ func bankPath() string {
 		return p
 	}
 	return "../../qa/helixqa/web_banks/helix-web.yaml"
+}
+
+// Review round 1 (PR #46) RG9: main.go's command line, defaults included (an assert-retry default of 0 survived before).
+func TestParseFlagsDefaults(t *testing.T) {
+	c, err := parseFlags([]string{"-bank", "b.yaml", "-cdp", "http://127.0.0.1:9222", "-out", "o"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Retry != 6*time.Second || c.Platform != "web" || c.Viewport != [2]int{1920, 937} || c.Unpinned {
+		t.Fatalf("defaults changed: %+v", c)
+	}
+	if c.Bank != "b.yaml" || c.CDP != "http://127.0.0.1:9222" || c.Out != "o" {
+		t.Fatalf("flags not read: %+v", c)
+	}
+}
+
+func TestParseFlagsRefusals(t *testing.T) {
+	base := []string{"-bank", "b", "-cdp", "c", "-out", "o"}
+	for name, args := range map[string][]string{
+		"no bank":       {"-cdp", "c", "-out", "o"},
+		"no cdp":        {"-bank", "b", "-out", "o"},
+		"no out":        {"-bank", "b", "-cdp", "c"},
+		"bad viewport":  append(append([]string{}, base...), "-expect-viewport", "wide"),
+		"zero viewport": append(append([]string{}, base...), "-expect-viewport", "0x937"),
+		"unknown flag":  append(append([]string{}, base...), "-headful"),
+	} {
+		if _, err := parseFlags(args); err == nil {
+			t.Errorf("%s: must be refused", name)
+		}
+	}
+	c, err := parseFlags(append(append([]string{}, base...), "-assert-retry", "2s", "-platform", "android", "-expect-viewport", "800x600", "-allow-unpinned"))
+	if err != nil || c.Retry != 2*time.Second || c.Platform != "android" || c.Viewport != [2]int{800, 600} || !c.Unpinned {
+		t.Fatalf("explicit flags not honoured: %+v %v", c, err)
+	}
 }

@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Helix Reader HelixQA bank: web client (clients/web). EXECUTABLE (HRD-038 / GAP-002).
+# Helix Reader HelixQA bank: web client (clients/web), HRD-038 / GAP-002. PROVISIONAL: metadata.executed is false until
+# the current runner revision has run live in-container; it may only become true with live_evidence + runner_sha256
+# (tests/test_helixqa_banks.py WEB-META). The earlier live run (previous_live_run) used the previous runner.
 # `helixqa http` never runs playwright: steps (it prints "SKIP (no http: steps)" and exits 0, upstream
 # cmd/helixqa/http.go; HRD-082) and the upstream LLM-driven `autonomous` pipeline is not available here, so
 # this bank is run by tests/helixqa_web/run_web_bank.sh: the SAME upstream autonomous.PlaywrightExecutor,
@@ -14,7 +16,7 @@
 version: "1.0"
 name: "Helix Reader web client"
 description: "Library view lists catalog titles and search narrows them (executed in-container via CDP)"
-metadata: {app: "helix-web", executed: true, expected_cases: 2, expected_steps: 17, runner: "tests/helixqa_web/run_web_bank.sh", vision_validation: "UNVERIFIED (11.4.277 vision model unavailable)"}
+metadata: {app: "helix-web", executed: false, live_run: "OWED: HRD-038 acceptance - the live in-container run of THIS runner revision is UNCONFIRMED (quiet-host window)", previous_live_run: "evidence/campaign-2026-11-23/gap-fix/hrd038/ (previous runner revision; not evidence for this one)", expected_cases: 2, expected_steps: 17, runner: "tests/helixqa_web/run_web_bank.sh", vision_validation: "UNVERIFIED (11.4.277 vision model unavailable)"}
 test_cases:
   - id: HLX-WEB-001
     name: "Library view lists the fixture titles from the live server"

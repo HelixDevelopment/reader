@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Shared mutation-matrix harness: mutants are applied ONLY to a throw-away copy of the listed repo paths; the working tree is
-never written. usage: run(name, repo_paths, mutants, test_argv, test_cwd_rel) -> exit code. mutants = (file_rel, label, old, new)."""
+never written. usage: run(paths, mutants, test_argv, test_cwd_rel=".", env=None, timeout=300, prepare=None, links=())
+-> exit code (0 = every mutant killed and the baseline GREEN). paths are copied (no __pycache__/node_modules/*.png), links are
+symlinked read-only, mutants = (file_rel, label, old, new) where old must occur exactly once."""
 import os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))

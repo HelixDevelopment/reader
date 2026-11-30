@@ -1,0 +1,17 @@
+$ python3 -m unittest -v tests.test_run_web_bank
+# 2026-11-30T16:03:30Z head=7d0efb56936dbc3c0c96cda1c928a43dcede2fa0 (uncommitted round-2 tree)
+test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete) ... ok
+test_container_failure_propagates_and_skips_verify (tests.test_run_web_bank.RunWebBank.test_container_failure_propagates_and_skips_verify) ... ok
+test_missing_image_propagates (tests.test_run_web_bank.RunWebBank.test_missing_image_propagates) ... ok
+test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails) ... ok
+test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence) ... ok
+test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused) ... ok
+test_symlink_in_output_is_refused_and_nothing_published (tests.test_run_web_bank.RunWebBank.test_symlink_in_output_is_refused_and_nothing_published) ... ok
+test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins) ... ok
+test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 16.462s
+
+OK
+exit=0

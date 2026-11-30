@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# UNIT-CLASS DOUBLE (tests/test_run_web_bank.py; §11.4.289(C)(1)): a fake podman put first on PATH. It starts NOTHING:
+# no container, no browser, no display. Its output is never evidence of a live run. Adapted from the PR #46 round-1
+# reviewer harness (rev-pr46/sbx/fakebin/podman).
+# FAKE_MODE: ok | shrunk | sharedshot | zerostep | noreport | symlink | fail3 | noimage
+echo "fake-podman sub=${1:-} argv: $*" >> "${FAKELOG:?}"   # one structured line per call: the tests assert on sub=<subcommand>
+case "$1" in
+  ps) exit 0;;
+  image) [ "$2" = exists ] && { [ "${FAKE_MODE:-}" = noimage ] && exit 1; exit 0; }; exit 99;;
+  inspect) [ "${2:-}" = hrdiso-hrd038 ] || exit 1
+    printf '%s\n' '[{"Name":"hrdiso-hrd038","ImageName":"localhost/helix-gui-test:1","Created":"x","HostConfig":{"NetworkMode":"none","Privileged":false,"CapDrop":["ALL"],"CapAdd":[],"SecurityOpt":["no-new-privileges"],"Memory":1,"MemorySwap":1,"PidsLimit":512,"OomScoreAdj":500,"UsernsMode":"keep-id","Binds":[],"Devices":[],"PortBindings":{}},"Config":{"Timeout":600,"Env":["SERVER=x"],"Labels":{},"Entrypoint":[],"Cmd":[]}}]'
+    exit 0;;
+  run)
+    printf '%s\n' "$@" > "${FAKELOG%.log}.runargv"
+    out=; prev=
+    for a in "$@"; do [ "$prev" = -v ] && case $a in *:/out:rw) out=${a%:/out:rw};; esac; prev=$a; done
+    sleep 1   # container_proof.py polls for the "container"
+    [ -n "$out" ] || { echo "fake: no /out bind" >&2; exit 98; }
+    mk="python3 -I $(dirname "$0")/mkreport.py $out"
+    case ${FAKE_MODE:-ok} in
+      ok|shrunk|sharedshot|zerostep) $mk "${FAKE_MODE:-ok}"; echo "PASS  HLX-WEB-001 simulated"; echo "web bank summary: simulated";;
+      noreport) echo "nothing" > "$out/vite.log";;
+      symlink) ln -s /etc/hostname "$out/evil.log"; $mk ok;;
+      fail3) $mk ok; echo "boom" >&2; exit 3;;
+    esac
+    exit 0;;
+  rm) exit 0;;
+esac
+exit 99

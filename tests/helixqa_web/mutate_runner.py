@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.realpath(os.pa
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import mutlib
 R = "tests/helixqa_web/runner.go"
+MG = "tests/helixqa_web/main.go"
 M = [
  (R, "M1 OK ignores skips", "r.Fail == 0 && r.Skip == 0 &&", "r.Fail == 0 && true &&"),
  (R, "M2 _skip step executes", "case st.Skip:", "case false:"),
@@ -35,6 +36,14 @@ M = [
  (R, "M28 empty name allowed", 'if s == "" || s == "." {', "if false {"),
  (R, "M29 pins not carried into the report", "rep.ExpectedCases, rep.ExpectedSteps = ec, es", ""),
  (R, "M23 page state not recorded", "sr.Page = &ps", "_ = ps"),
+ # review round 1 (PR #46): reviewer mutants RG1 / RG9 adopted, m13 step count, main.go command line
+ (R, "M30 (RG1) viewport width only", "[2]int{ps.Width, ps.Height} != o.ExpectViewport", "ps.Width != o.ExpectViewport[0]"),
+ (R, "M31 bank steps counted only as run", "steps += len(tc.Steps)", "steps += 1"),
+ (MG, "M32 (RG9) assert-retry default 0", '6*time.Second, "retry window', '0, "retry window'),
+ (MG, "M33 required flags not required", 'if c.Bank == "" || c.CDP == "" || c.Out == "" {', "if false {"),
+ (MG, "M34 zero viewport accepted", " || c.Viewport[0] <= 0 || c.Viewport[1] <= 0", ""),
+ (MG, "M35 platform default not web", '"platform", "web",', '"platform", "",'),
+ (MG, "M36 viewport default changed", '"expect-viewport", "1920x937",', '"expect-viewport", "1920x1080",'),
 ]
 
 def prepare(tmp):

@@ -3,11 +3,13 @@
 # Runs INSIDE the gui-test container (tools/isolation/run_container.sh): vite preview of the built web
 # client, a headless Chromium exposing CDP on 127.0.0.1:9222 (container-private), and the HRD-038
 # webrunner driving the HelixQA bank through upstream autonomous.PlaywrightExecutor.
-# env: SERVER (host helix-server via pasta map), BANK (bank path), OUT (/out), WEBRUNNER (binary)
+# env: SERVER (the host helix-server, reached through the run_container.sh -b unix-socket bridge on the container's
+#      127.0.0.1:38191; the container has --network none), BANK (bank path). Output goes to /out; the binary is /work/bin/webrunner.
 set -eu
 cd /work/web
 HELIX_API_PROXY="$SERVER" node node_modules/vite/bin/vite.js preview --configLoader runner --host 127.0.0.1 --port 4173 >/out/vite.log 2>&1 &
 for _ in $(seq 1 50); do curl -fs http://127.0.0.1:4173/ >/dev/null 2>&1 && break; sleep 0.2; done
+# shellcheck disable=SC2012 # the playwright cache path has no unusual characters; one directory listing
 CHROME=$(ls /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)
 # upstream userflow adapter does require('playwright'); only playwright-core is installed -> shim on NODE_PATH.
 mkdir -p /tmp/shim/node_modules/playwright

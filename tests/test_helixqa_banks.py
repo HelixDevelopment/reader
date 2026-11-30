@@ -11,12 +11,19 @@ What it proves (STATIC only; it never starts a server, a container or helixqa):
     qa/isolation/run_helixqa_container.sh, which must exist and consume these paths);
   * the fixture builder's output equals the pinned sha256 values, and the epub pin is the oracle the catalog bank cites.
   * web banks (qa/helixqa/web_banks/*.yaml, HRD-038): only `playwright:` steps with upstream verbs, navigation only to the
-    container-private preview origin, fill selectors without whitespace, fill values from a fixed throwaway allowlist, at least
-    one positive assertVisible per case, pinned expected_cases/expected_steps equal to the real counts, selectors that resolve
-    in clients/web/src and card titles that are fixture titles; the runner named in metadata.runner exists, starts the browser
-    ONLY through tools/isolation/run_container.sh (hrdiso-* name, raw-capture -o, container proof -p outside every rw bind),
-    carries no host display/network leak and no host browser launch, every `$R/` / `$HERE/` path it names exists, its default
-    bank is this bank, its in-container script carries the isolation marker, and it cross-checks report.json (verify_report.py).
+    container-private preview origin, fill selectors without whitespace, fill values from a fixed throwaway allowlist PER FIELD
+    (a credential never goes into the search box), at least one positive assertVisible per case, pinned expected_cases/
+    expected_steps equal to the real counts AND to this validator's own lock (WEB_PINS), selectors that resolve in
+    clients/web/src and card titles that are fixture titles; metadata.executed is false with the live run OWED to a named HRD
+    item, or true only with live_evidence of a clean run of the CURRENT runner (runner_sha256); the runner named in
+    metadata.runner exists, starts the browser ONLY through tools/isolation/run_container.sh (hrdiso-* name, raw-capture -o,
+    container proof -p outside every rw bind after resolving simple variable assignments), names no browser and drives no
+    container engine outside that invocation (except the read-only `podman ps` check), carries no host display/network leak,
+    sets pipefail, validates ISO_WORK (bindcheck.iso_error) before its first recursive delete, refuses a tainted output tree
+    ($SIO scan --allow), every `$R/` / `$HERE/` path it names exists, its default bank is this bank, its in-container script
+    carries the isolation marker, and it cross-checks report.json with verify_report.py against the HOST copy of the bank.
+  These runner rules are lexical (a shell script is not executed here); tests/test_run_web_bank.py executes the runner with
+  a fake podman (UNIT-CLASS).
 It does NOT prove the banks pass against a live server: that needs qa/isolation/run_helixqa_container.sh (http banks) and
 tests/helixqa_web/run_web_bank.sh (web banks), both container runs (UNCONFIRMED here).
 
@@ -72,11 +79,22 @@ WEB_STEP_KEYS = {"name", "action", "expected"}
 # verbs upstream autonomous.PlaywrightExecutor.Execute dispatches on (lower-cased), submodules/helixqa/pkg/autonomous/playwright_executor.go
 WEB_VERBS = {"navigate", "click", "fill", "type", "waitfor", "assertvisible", "assertnotvisible", "press"}
 WEB_ORIGIN = "http://127.0.0.1:4173/"  # vite preview INSIDE the container (tests/helixqa_web/inside_web_bank.sh); never a host or external URL
-FILL_OK = {"hq-reader", "hq-password", "hq-comic"}  # throwaway login of start_server.sh MODE=hq + the search query
+# fill values per selector (review round 1 of PR #46, m2/B1): the throwaway login of start_server.sh MODE=hq goes ONLY into its
+# own field, and the search box only takes the search term, so a credential can never be typed into a search field
+FILL_BY_SELECTOR = {"input[autocomplete=username]": {"hq-reader"}, "input[type=password]": {"hq-password"}, "input[type=search]": {"hq-comic"}}
+# case / step counts per web bank, held HERE and not only in the bank (m2/B5): a bank that drops a step and re-pins its own
+# metadata still fails until this lock is changed too, so every shrink is a visible edit of the validator
+WEB_PINS = {"helix-web.yaml": (2, 17)}
+LIVE_RUN_OWED = re.compile(r"^OWED: .*\bHRD-\d{3,}\b")  # executed: false must name the tracked item that owes the live run
 JSX_ATTR = {"autocomplete": "autoComplete", "type": "type"}
 INSIDE_MARKER = "# isolation: runs-inside-container"
 HOST_LEAK = re.compile(r"--net(?:work)?[= ]host|\bDISPLAY=|WAYLAND_DISPLAY|XAUTHORITY|\bxhost\b|/tmp/\.X11-unix|--privileged")
 HOST_BROWSER = re.compile(r"\b(?:chromium(?:-browser)?|google-chrome\S*|firefox|npx\s+playwright|xvfb-run)\b|--remote-debugging-port", re.I)
+# outside the run_container.sh invocation a runner may not name a browser binary or cache at all, however computed (m1/V4) ...
+BROWSER_TOKEN = re.compile(r"ms-playwright|chrome|chromium|headless_shell|PLAYWRIGHT_BROWSERS_PATH", re.I)
+# ... nor drive a container engine directly (m1/V18); the one read-only exception is the "no other hrdiso-*" check
+CONTAINER_CLI = re.compile(r"\b(?:podman|docker|nerdctl|buildah|crun|runc)\b")
+PODMAN_PS_OK = re.compile(r'^\[ -z "\$\(podman ps -q --filter name=hrdiso\)" \] \|\| \{[^{}]*exit [1-9]\d*; \}$')
 
 
 def routes(root):
@@ -189,16 +207,50 @@ def code_lines(text):
     return [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
 
 
+def statements(code):
+    """[(first_index, last_index, text)]: code lines with backslash continuations joined."""
+    out, i = [], 0
+    while i < len(code):
+        j, parts = i, [code[i]]
+        while parts[-1].rstrip().endswith("\\") and j + 1 < len(code):
+            j += 1
+            parts.append(code[j])
+        out.append((i, j, " ".join(p.rstrip().rstrip("\\") for p in parts)))
+        i = j + 1
+    return out
+
+
+def runner_statement(code):
+    """(first, last, text) of the runner's `run_container.sh` command; None when absent."""
+    for st in statements(code):
+        if re.search(r'"\$R/' + re.escape(CONTAINER_RUNNER) + r'"', st[2]):
+            return st
+    return None
+
+
 def runner_invocation(code):
     """The `run_container.sh` command of the runner, continuation lines joined; None when absent."""
-    for i, l in enumerate(code):
-        if re.search(r'"\$R/' + re.escape(CONTAINER_RUNNER) + r'"', l):
-            parts = [l]
-            while parts[-1].rstrip().endswith("\\") and i + 1 < len(code):
-                i += 1
-                parts.append(code[i])
-            return " ".join(p.rstrip().rstrip("\\") for p in parts)
-    return None
+    st = runner_statement(code)
+    return st[2] if st else None
+
+
+def simple_assignments(code):
+    """{NAME: value} for variables assigned exactly once, to a literal or plain $VAR text (no $( or ${ ); others unresolved."""
+    seen = {}
+    for l in code:
+        for m in re.finditer(r"(?:^|[;\s])([A-Za-z_]\w*)=(\"[^\"]*\"|[^\s;]*)", l.strip()):
+            seen.setdefault(m.group(1), []).append(m.group(2).strip('"'))
+    return {k: v[0] for k, v in seen.items() if len(v) == 1 and "$(" not in v[0] and "${" not in v[0]}
+
+
+def expand(text, env):
+    """Resolve $NAME / ${NAME} from simple_assignments; unknown names stay as written."""
+    for _ in range(8):
+        new = re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda m: env.get(m.group(1), m.group(0)), text)
+        if new == text:
+            return new
+        text = new
+    return text
 
 
 def runner_refs(text):
@@ -214,22 +266,39 @@ def runner_problems(where, rel, root, bank_rel):
     path = root / rel
     text = path.read_text()
     code = code_lines(text)
-    inv = runner_invocation(code)
+    st = runner_statement(code)
+    inv = st[2] if st else None
     if inv is None or not (root / CONTAINER_RUNNER).is_file() or not re.search(r"\s-n\s+hrdiso-[\w-]+", inv):
         return [f"WEB-RUNNER-ISOLATION: {rel} does not start the browser through {CONTAINER_RUNNER} -n hrdiso-*"]
+    first, last = st[0], st[1]
     if not re.search(r"\s-o\s", inv):
         bad.append(f"WEB-RUNNER-RAW: {rel} parses/stores container output but does not use the raw-capture mode -o (attached mode refuses without a terminal, exit 67)")
+    env = simple_assignments(code)  # m1/V3: `HW=$OUT/x` must not move the proof under -w "$OUT" by a rename
     proof = re.search(r'\s-p\s+"([^"]+)"', inv)
-    rw = re.findall(r'\s-w\s+"([^":]+):', inv)
+    rw = [expand(w, env) for w in re.findall(r'\s-w\s+"([^":]+):', inv)]
     if not proof:
         bad.append(f"WEB-RUNNER-PROOF: {rel} writes no container isolation proof (-p)")
-    elif any(proof.group(1) == w or proof.group(1).startswith(w.rstrip("/") + "/") for w in rw):
+    elif any(expand(proof.group(1), env) == w or expand(proof.group(1), env).startswith(w.rstrip("/") + "/") for w in rw):
         bad.append(f"WEB-RUNNER-PROOF: {rel} -p {proof.group(1)} lies inside a container-writable -w source {rw}")
-    for l in code:
+    for i, l in enumerate(code):
         if HOST_LEAK.search(l):
             bad.append(f"WEB-HOST-LEAK: {rel}: {l.strip()[:80]}")
-        if HOST_BROWSER.search(l):
-            bad.append(f"WEB-HOST-BROWSER: {rel} launches a browser on the host: {l.strip()[:80]}")
+        if HOST_BROWSER.search(l) or (not first <= i <= last and BROWSER_TOKEN.search(l)):
+            bad.append(f"WEB-HOST-BROWSER: {rel} names a browser outside the container invocation: {l.strip()[:80]}")
+        if not first <= i <= last and CONTAINER_CLI.search(l) and not PODMAN_PS_OK.match(l.strip()):
+            bad.append(f"WEB-RUNNER-DIRECT-CONTAINER: {rel} drives a container engine outside {CONTAINER_RUNNER}: {l.strip()[:80]}")
+    # m6: a pipeline failure (sanitize | put) must not be masked; m7: ISO_WORK is validated before anything is deleted
+    if not any(re.fullmatch(r"set -(?:eu|ue)o pipefail|set -o pipefail", l.strip()) and i < first for i, l in enumerate(code)):
+        bad.append(f"WEB-RUNNER-PIPEFAIL: {rel} has no `set -o pipefail` before the container run")
+    stmts = statements(code)
+    iso = next((a for a, _, t in stmts if "bindcheck" in t and "iso_error(" in t and re.search(r"\|\|\s*exit [1-9]\d*\s*$", t)), None)
+    rm = next((a for a, _, t in stmts if re.search(r"\brm\s+-\w*r", t)), None)
+    if iso is None or (rm is not None and rm < iso):
+        bad.append(f"WEB-RUNNER-ISO: {rel} must refuse (exit) on bindcheck.iso_error(ISO_WORK) before its first recursive delete")
+    # m1/V11: after the container stopped, $OUT is scanned for links / special / non-allow-listed files and the run refused
+    if not re.search(r'^SIO="python3 -I \$R/tools/isolation/safe_io\.py"(?:;|$)', "\n".join(l.strip() for l in code), re.M) or not any(
+            i > last and re.fullmatch(r'\$SIO scan "\$OUT" --allow \|\| \{[^{}]*exit [1-9]\d*; \}', l.strip()) for i, l in enumerate(code)):
+        bad.append(f"WEB-RUNNER-TAINT: {rel} does not refuse a tainted output tree ($SIO scan \"$OUT\" --allow || {{ ...; exit N; }}) after the container run")
     reps, heres = runner_refs(text)
     for r in reps:
         if not (root / r.rstrip("/")).exists():
@@ -241,6 +310,9 @@ def runner_problems(where, rel, root, bank_rel):
         bad.append(f"WEB-RUNNER-BANK: {rel} does not default to $R/{bank_rel}")
     if "verify_report.py" not in heres:
         bad.append(f"WEB-RUNNER-VERIFY: {rel} does not cross-check report.json with $HERE/verify_report.py")
+    elif not re.search(r'\$HERE/verify_report\.py" "\$OUT/shots" --bank "\$RUN/banks/bank\.yaml"', "\n".join(code)) or \
+            'cp "$BANK" "$RUN/banks/bank.yaml"' not in "\n".join(code):
+        bad.append(f"WEB-RUNNER-VERIFY: {rel} must pass the HOST copy of the bank (--bank \"$RUN/banks/bank.yaml\") to verify_report.py (I1)")
     inner = re.search(r"\s--\s+sh\s+/work/inside/([\w.-]+)", inv)
     if not inner or inner.group(1) not in heres or INSIDE_MARKER not in (path.parent / inner.group(1)).read_text():
         bad.append(f"WEB-RUNNER-INSIDE: {rel} must run one of its own $HERE scripts in the container, carrying '{INSIDE_MARKER}'")
@@ -273,6 +345,28 @@ def selector_problems(where, sel, src, titles):
     return [f"WEB-SELECTOR: {where} unsupported selector form {sel!r}"]
 
 
+def meta_problems(name, meta, pinned, root):
+    """WEB-META (review round 1 of PR #46, I3): `executed` is a claim about THIS runner revision. false is the honest provisional
+    state and must name the tracked item that owes the live run; true must cite live evidence produced by the current runner."""
+    ex = meta.get("executed")
+    if not isinstance(ex, bool) or not pinned:
+        return [f"WEB-META: {name} metadata needs a boolean executed and integer expected_cases/expected_steps"]
+    if ex is False:
+        lr = meta.get("live_run")
+        return [] if isinstance(lr, str) and LIVE_RUN_OWED.match(lr) else [
+            f"WEB-META: {name} executed: false needs live_run: \"OWED: ... HRD-nnn ...\" naming the item that owes the live run"]
+    ev, rs, runner = meta.get("live_evidence"), meta.get("runner_sha256"), meta.get("runner")
+    d = root / ev if isinstance(ev, str) and ev.startswith("evidence/") and ".." not in ev.split("/") else None
+    if d is None or not all((d / f).is_file() for f in ("verify_report.txt", "container_proof.json", "shots/report.json")):
+        return [f"WEB-META: {name} executed: true needs live_evidence: an evidence/ dir with verify_report.txt, container_proof.json, shots/report.json"]
+    v = (d / "verify_report.txt").read_text(errors="replace")
+    if "verify_report: 0 defect(s)" not in v or not re.search(r"^exit=0$", v, re.M):
+        return [f"WEB-META: {name} executed: true but {ev}/verify_report.txt is not a clean run (0 defect(s), exit=0)"]
+    if not isinstance(runner, str) or not (root / runner).is_file() or rs != hashlib.sha256((root / runner).read_bytes()).hexdigest():
+        return [f"WEB-META: {name} executed: true but runner_sha256 does not match the current {runner} (evidence of another revision)"]
+    return []
+
+
 def web_problems(qa, root, seen):
     bad = []
     src = client_source(root)
@@ -296,8 +390,7 @@ def web_problems(qa, root, seen):
         meta = meta if isinstance(meta, dict) else {}
         ec, es = meta.get("expected_cases"), meta.get("expected_steps")
         pinned = all(isinstance(v, int) and not isinstance(v, bool) for v in (ec, es))
-        if meta.get("executed") is not True or not pinned:
-            bad.append(f"WEB-META: {b.name} metadata needs executed: true and integer expected_cases/expected_steps")
+        bad += meta_problems(b.name, meta, pinned, root)
         bad += runner_problems(b.name, meta.get("runner"), root, f"qa/helixqa/web_banks/{b.name}")
         cases = doc["test_cases"]
         if not isinstance(cases, list) or not cases:
@@ -338,8 +431,8 @@ def web_problems(qa, root, seen):
                     if sel.count("[") != sel.count("]") or sel.count("'") % 2 or not val:
                         bad.append(f"WEB-FILL: {where} selector {sel!r} is cut by upstream's first-whitespace split (value {val!r})")
                         continue
-                    if val not in FILL_OK:
-                        bad.append(f"CRED-FILL: {where} fill value not in the fixed throwaway allowlist")
+                    if val not in FILL_BY_SELECTOR.get(sel, set()):
+                        bad.append(f"CRED-FILL: {where} fill value not in the fixed throwaway allowlist for {sel!r}")
                     arg = sel
                 if verb == "press":
                     continue
@@ -349,6 +442,8 @@ def web_problems(qa, root, seen):
                 bad.append(f"WEB-ORACLE: {b.name}:{cid} has no positive assertVisible step")
         if pinned and (len(cases), nsteps) != (ec, es):
             bad.append(f"WEB-PIN: {b.name} has {len(cases)} cases / {nsteps} steps, metadata pins {ec} / {es}")
+        if WEB_PINS.get(b.name) != (len(cases), nsteps):
+            bad.append(f"WEB-PIN-LOCK: {b.name} has {len(cases)} cases / {nsteps} steps; the validator's lock is {WEB_PINS.get(b.name)}")
     return bad
 
 
@@ -568,8 +663,59 @@ class Mutants(unittest.TestCase):
     def test_W_pin_bool(self):
         self.kills("WEB-META", self.text(WEB_BANK, "expected_cases: 2", "expected_cases: true"))
 
-    def test_W_not_executed(self):
-        self.kills("WEB-META", self.text(WEB_BANK, "executed: true", "executed: false"))
+    # I3: executed is a claim about THIS runner revision
+    def test_W_executed_true_without_evidence(self):
+        self.kills("WEB-META", self.wmeta(lambda m: (m.__setitem__("executed", True), m.pop("live_run"))))
+
+    def test_W_executed_not_bool(self):
+        self.kills("WEB-META", self.wmeta(lambda m: m.__setitem__("executed", "yes")))
+
+    def test_W_provisional_without_owed_item(self):
+        self.kills("WEB-META", self.wmeta(lambda m: m.__setitem__("live_run", "OWED: someday")))
+
+    def test_W_provisional_without_live_run(self):
+        self.kills("WEB-META", self.wmeta(lambda m: m.pop("live_run")))
+
+    def live_evidence(self, verify="verify_report: 0 defect(s)\nexit=0\n"):
+        d = self.root / "evidence/HRD-038-live"
+        (d / "shots").mkdir(parents=True)
+        (d / "verify_report.txt").write_text(verify)
+        (d / "container_proof.json").write_text("{}")
+        (d / "shots/report.json").write_text("{}")
+        sha = hashlib.sha256((self.root / WEB_RUNNER).read_bytes()).hexdigest()
+        return lambda m: m.update({"executed": True, "live_evidence": "evidence/HRD-038-live", "runner_sha256": sha})
+
+    def test_W_executed_true_with_current_evidence_is_clean(self):
+        # golden-FALSE (11.4.201(1)): a real claim backed by a clean run of the CURRENT runner passes
+        self.wmeta(self.live_evidence())()
+        self.assertEqual(validate(self.qa, root=self.root), [])
+
+    def test_W_executed_true_old_runner_evidence(self):
+        ok = self.live_evidence()
+        self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("runner_sha256", "0" * 64))))
+
+    def test_W_executed_true_dirty_evidence(self):
+        self.kills("WEB-META", self.wmeta(self.live_evidence("verify_report: 1 defect(s)\nexit=1\n")))
+
+    def test_W_executed_true_evidence_outside_evidence_dir(self):
+        ok = self.live_evidence()
+        self.kills("WEB-META", self.wmeta(lambda m: (ok(m), m.__setitem__("live_evidence", "qa/helixqa"))))
+
+    def wmeta(self, fn):
+        return self.doc(WEB_BANK, lambda d: fn(d["metadata"]))
+
+    # m2/B5 and B1
+    def test_W_shrink_and_repin(self):
+        def f():
+            self.wcase("HLX-WEB-002", lambda c: c["steps"].pop())()
+            self.wmeta(lambda m: m.__setitem__("expected_steps", 16))()
+        self.kills("WEB-PIN-LOCK", f)
+
+    def test_W_credential_in_search_box(self):
+        self.kills("CRED-FILL", self.text(WEB_BANK, "fill input[type=search] hq-comic", "fill input[type=search] hq-reader"))
+
+    def test_W_search_term_in_password_field(self):
+        self.kills("CRED-FILL", self.text(WEB_BANK, "fill input[type=password] hq-password", "fill input[type=password] hq-comic"))
 
     def test_W_title_not_a_fixture(self):
         self.kills("WEB-FIXTURE", self.text(WEB_BANK, "assertVisible role=button[name='Open hq-notes']", "assertVisible role=button[name='Open hq-missing']"))
@@ -637,7 +783,46 @@ class Mutants(unittest.TestCase):
         self.kills("WEB-HOST-LEAK", self.rtext("tests/helixqa_web/inside_web_bank.sh", "set -eu\n", "set -eu\nexport DISPLAY=:0\n"))
 
     def test_W_host_browser(self):
-        self.kills("WEB-HOST-BROWSER", self.rtext(WEB_RUNNER, "set -eu\n", "set -eu\nchromium --headless about:blank &\n"))
+        self.kills("WEB-HOST-BROWSER", self.rtext(WEB_RUNNER, "set -euo pipefail\n", "set -euo pipefail\nchromium --headless about:blank &\n"))
+
+    # m1 lint evasions (reviewer V4, V18, V11, V3) and m6 / m7 / I1 runner hardening
+    def test_W_V4_host_browser_computed_path(self):
+        self.kills("WEB-HOST-BROWSER", self.rtext(WEB_RUNNER, "RC=0\n", 'RC=0\nB=$(ls -d ~/.cache/ms-playwright/*/chrome-linux/chrome | head -1); "$B" --headless &\n'))
+
+    def test_W_V18_direct_podman_run(self):
+        self.kills("WEB-RUNNER-DIRECT-CONTAINER", self.rtext(WEB_RUNNER, "RC=0\n", "RC=0\npodman run --rm -d alpine sleep 1\n"))
+
+    def test_W_V11_taint_scan_removed(self):
+        self.kills("WEB-RUNNER-TAINT", self.rtext(WEB_RUNNER, '$SIO scan "$OUT" --allow || {', 'true || {'))
+
+    def test_W_taint_scan_does_not_exit(self):
+        self.kills("WEB-RUNNER-TAINT", self.rtext(WEB_RUNNER, "evidence is tainted\" >&2; exit 1; }", "evidence is tainted\" >&2; }"))
+
+    def test_W_V3_proof_moved_under_out_by_variable(self):
+        self.kills("WEB-RUNNER-PROOF", self.rtext(WEB_RUNNER, "HW=$RUN/host-proof", "HW=$OUT/host-proof"))
+
+    def test_W_no_pipefail(self):
+        self.kills("WEB-RUNNER-PIPEFAIL", self.rtext(WEB_RUNNER, "set -euo pipefail\n", "set -eu\n"))
+
+    def test_W_iso_check_removed(self):
+        self.kills("WEB-RUNNER-ISO", self.rtext(WEB_RUNNER, '"$R/tools/isolation" "$WORK" "$R" || exit 64', '"$R/tools/isolation" "$WORK" "$R" || true'))
+
+    def test_W_iso_check_after_delete(self):
+        def f():
+            p = self.root / WEB_RUNNER
+            s = p.read_text()
+            line = 'RUN=$WORK/hrd038; rm -rf "${RUN:?}"; mkdir -p "$RUN/lib" "$RUN/bin" "$RUN/banks" "$RUN/inside"\n'
+            self.assertIn(line, s)
+            p.write_text(s.replace(line, "").replace("# ISO_WORK is checked", line + "# ISO_WORK is checked", 1))
+        self.kills("WEB-RUNNER-ISO", f)
+
+    def test_W_verify_without_host_bank(self):
+        self.kills("WEB-RUNNER-VERIFY", self.rtext(WEB_RUNNER, '"$OUT/shots" --bank "$RUN/banks/bank.yaml"', '"$OUT/shots" --bank "$OUT/shots/bank.yaml"'))
+
+    def test_W_podman_ps_check_is_not_a_finding(self):
+        # false-positive guards (11.4.201(1)): the read-only `podman ps` check and the browser cache INSIDE the invocation
+        probs = validate(self.qa, root=self.root)
+        self.assertFalse([p for p in probs if p.startswith(("WEB-RUNNER-DIRECT-CONTAINER", "WEB-HOST-BROWSER"))], probs)
 
     def test_W_dangling_repo_ref(self):
         self.kills("WEB-RUNNER-REF", self.rtext(WEB_RUNNER, '"$R/tools/isolation/start_server.sh" start', '"$R/tools/isolation/no_such_server.sh" start'))
@@ -656,7 +841,7 @@ class Mutants(unittest.TestCase):
 
     def test_W_comment_is_not_code(self):
         # a leak mentioned only in a comment is documentation, never a finding (false-positive guard, 11.4.201(1))
-        self.rtext(WEB_RUNNER, "set -eu\n", "set -eu\n# never use --network=host or DISPLAY=: chromium runs only in the container\n")()
+        self.rtext(WEB_RUNNER, "set -euo pipefail\n", "set -euo pipefail\n# never use --network=host or DISPLAY=: chromium runs only in the container\n")()
         self.assertEqual(validate(self.qa, root=self.root), [])
 
 

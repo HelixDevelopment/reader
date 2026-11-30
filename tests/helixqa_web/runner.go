@@ -155,8 +155,8 @@ func RunBank(ctx context.Context, bf *testbank.BankFile, ex Executor, o Options)
 			continue
 		}
 		cr := CaseReport{ID: tc.ID, Name: tc.Name, Verdict: "PASS"}
+		steps += len(tc.Steps) // the bank's steps for the selected case, run or not (a FAIL stops the case early)
 		for si := range tc.Steps {
-			steps++
 			st := &tc.Steps[si]
 			sr := StepReport{Name: st.Name, Action: st.Action}
 			typ, val := st.ParseAction()

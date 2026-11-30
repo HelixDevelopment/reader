@@ -1,0 +1,80 @@
+RED check: round-1 run_web_bank.sh (head 7d0efb56) under the round-2 UNIT-CLASS suite
+F..FFF.FF
+======================================================================
+FAIL: test_bad_iso_work_is_refused_before_any_delete (tests.test_run_web_bank.RunWebBank.test_bad_iso_work_is_refused_before_any_delete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 127, in test_bad_iso_work_is_refused_before_any_delete
+    self.assertTrue(sentinel.exists(), "the runner deleted below an ISO_WORK it should have refused")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : the runner deleted below an ISO_WORK it should have refused
+
+======================================================================
+FAIL: test_missing_report_fails (tests.test_run_web_bank.RunWebBank.test_missing_report_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 90, in test_missing_report_fails
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : usage: verify_report.py <shots-dir> --bank <host bank yaml> [--viewport WxH]
+exit=2
+
+
+======================================================================
+FAIL: test_ok_run_exits_0_and_publishes_the_evidence (tests.test_run_web_bank.RunWebBank.test_ok_run_exits_0_and_publishes_the_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 69, in test_ok_run_exits_0_and_publishes_the_evidence
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+usage: verify_report.py <shots-dir> --bank <host bank yaml> [--viewport WxH]
+exit=2
+
+
+======================================================================
+FAIL: test_one_screenshot_for_all_steps_is_refused (tests.test_run_web_bank.RunWebBank.test_one_screenshot_for_all_steps_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 107, in test_one_screenshot_for_all_steps_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+usage: verify_report.py <shots-dir> --bank <host bank yaml> [--viewport WxH]
+exit=2
+
+
+======================================================================
+FAIL: test_truncated_report_is_refused_by_host_pins (tests.test_run_web_bank.RunWebBank.test_truncated_report_is_refused_by_host_pins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 102, in test_truncated_report_is_refused_by_host_pins
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+usage: verify_report.py <shots-dir> --bank <host bank yaml> [--viewport WxH]
+exit=2
+
+
+======================================================================
+FAIL: test_zero_step_case_is_refused (tests.test_run_web_bank.RunWebBank.test_zero_step_case_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/.cache/claude-tmp/mut-kkk309p6/tests/test_run_web_bank.py", line 112, in test_zero_step_case_is_refused
+    self.assertEqual(p.returncode, 1, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : [container] PASS  HLX-WEB-001 simulated
+[container] web bank summary: simulated
+usage: verify_report.py <shots-dir> --bank <host bank yaml> [--viewport WxH]
+exit=2
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 18.177s
+
+FAILED (failures=6)
+
+rc 1
