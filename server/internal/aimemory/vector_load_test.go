@@ -982,8 +982,9 @@ func TestLiveLoadVectorSearch(t *testing.T) {
 	}
 
 	// What the recall figures mean, as distinct from what they say. pgvector widens
-	// HNSW search with one knob — ef_search, compile-time default 40 — that nothing in
-	// this product exposes, so a low recall has exactly two candidate explanations: the
+	// HNSW search with one knob — ef_search, compile-time default 40 — that this
+	// benchmark leaves at the default (the product exposes it as
+	// HELIX_AI_MEMORY_EF_SEARCH since HRD-027, 2026-11-30), so a low recall has exactly two candidate explanations: the
 	// harness is comparing nothing against nothing, or the default width is lossy on
 	// this data. Only the second makes recall move when the width does, which is what
 	// this distinguishes. The assertion is directional rather than an absolute bar, so
@@ -1182,7 +1183,7 @@ func TestLiveLoadVectorSearch(t *testing.T) {
 		"table":                   "public.ai_memories' column list, types, index set and index names, rebuilt in schema " + benchSchema + " at this run's dimension; the unqualified production statement resolves to it through search_path",
 		"limits": "synthetic unit vectors uniform on the sphere with a fixed seed, one scope matching every row, no deletes, no concurrent writers during the ladder, " +
 			"no real embedding model in the loop; recall measured against an exhaustive scan of the same fixture, so it bounds the index's approximation error on separable data, not on production embeddings. " +
-			"HNSW search parameters (ef_search, ef_construction, m) are the compiled-in defaults because none is configurable in this product.",
+			"HNSW search parameters (ef_search, ef_construction, m) are the compiled-in defaults: this benchmark sets none of them; the product exposes ef_search as HELIX_AI_MEMORY_EF_SEARCH (unset by default) and does not expose ef_construction or m.",
 	})
 	t.Logf("VECTOR %d rows x %d dims, k=%d | production plan by default: %v | index path p50 %v ms vs released-statement p50 %v ms | index recall@k %v",
 		rows, dim, k, results["production/default"]["plan_class"],

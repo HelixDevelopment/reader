@@ -53,6 +53,7 @@ different setting.
 | `HELIX_AI_MEMORY_POOL_MAX_OPEN_CONNS` | `10` | AI-memory pool ceiling; same rules as the catalog pool. |
 | `HELIX_AI_MEMORY_POOL_MAX_IDLE_CONNS` | `3` | |
 | `HELIX_AI_MEMORY_POOL_LIFETIME_SECONDS` | `1800` | |
+| `HELIX_AI_MEMORY_EF_SEARCH` | unset (pgvector default, 40) | HNSW search width (`hnsw.ef_search`, 1..1000) for AI-memory vector search: wider returns more of the true nearest neighbours at the cost of latency. Applied per search inside a read-only transaction, so it never leaks onto pooled connections. Measured on 50k x 384 uniform vectors: recall@10 about 0.11 to 0.14 at 40 and about 0.56 at 400 (`evidence/campaign-2026-11-30/search-width/`). No recall objective is ratified yet; the value is the operator's choice. |
 
 Two sharp edges worth knowing: `HELIX_KOSYNC_REGISTRATION`, `HELIX_AI_MEMORY`, and
 `HELIX_ALLOW_INSECURE_ADMIN` parse booleans leniently, so an unrecognized value

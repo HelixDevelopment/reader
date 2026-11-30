@@ -1,0 +1,15 @@
+# github.com/helixreader/helix/server/internal/config [github.com/helixreader/helix/server/internal/config.test]
+internal/config/config_test.go:203:78: cfg.AIMemorySearchWidth undefined (type Config has no field or method AIMemorySearchWidth)
+internal/config/config_test.go:213:11: cfg.AIMemorySearchWidth undefined (type Config has no field or method AIMemorySearchWidth)
+internal/config/config_test.go:214:79: cfg.AIMemorySearchWidth undefined (type Config has no field or method AIMemorySearchWidth)
+# github.com/helixreader/helix/server/internal/aimemory [github.com/helixreader/helix/server/internal/aimemory.test]
+internal/aimemory/search_width_test.go:28:83: undefined: WithSearchWidth
+internal/aimemory/search_width_test.go:41:4: undefined: WithSearchWidth
+internal/aimemory/search_width_test.go:45:16: settings.searchWidth undefined (type poolSettings has no field or method searchWidth)
+internal/aimemory/search_width_test.go:46:55: settings.searchWidth undefined (type poolSettings has no field or method searchWidth)
+internal/aimemory/search_width_test.go:126:46: undefined: WithSearchWidth
+internal/aimemory/search_width_test.go:133:74: undefined: WithSearchWidth
+FAIL	github.com/helixreader/helix/server/internal/aimemory [build failed]
+FAIL	github.com/helixreader/helix/server/internal/config [build failed]
+FAIL
+exit=1

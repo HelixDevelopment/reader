@@ -473,3 +473,34 @@ Keyset deep-page p95 per tier: 12.005 / 25.194 / 52.817 / 108.201 ms (p50 10.69 
 
 - No ratified SLO anywhere — the SLO values above are qualified candidate ceilings pending owner ratification.
 - Deployment qualification (HRD-027 report item 6): resource requests/limits — drafted from peaks above; backup objectives (RPO/RTO) — measured boundary now recorded; autoscaling — triggers identified from knees; rollback — measured on podman 5.7.0. Still open: ingress, replicas, WAL/IO interplay at scale, no automatic re-dispatch (process-local pending set), and the KOSync ceiling decision.
+
+## HRD-027 — AI-memory search width made configurable (2026-11-30)
+
+The earlier finding above ("`hnsw.ef_search` ... is not configurable anywhere in the
+product") is resolved as a capability, not as a target. `HELIX_AI_MEMORY_EF_SEARCH`
+(1..1000, unset by default) now sets the pgvector HNSW search width that AI-memory
+`Search` runs with. It is applied with `set_config('hnsw.ef_search', $1, true)` inside a
+read-only transaction around the search statement, so it reverts at commit and never
+reaches another statement on a reused pooled connection. Unset keeps the previous
+behaviour exactly (one statement, no transaction, database default width).
+
+Reproduced first against the real server built from `github/main` 1380cb7, inside a
+rootless pgvector 0.8.7 / PostgreSQL 17.12 container with no network, 50,000 rows x 384
+dimensions seeded and searched over HTTP, 100 queries, recall@10 against an exhaustive
+scan (`evidence/campaign-2026-11-30/search-width/`):
+
+| run | server | HTTP recall@10 | control, width 40 | control, width 400 | verdict |
+| --- | --- | --- | --- | --- | --- |
+| red-1 | before | 0.109 | 0.109 | 0.567 | WIDTH_IGNORED |
+| red-2 | before | 0.136 | 0.136 | 0.559 | WIDTH_IGNORED |
+| green-1 | after | 0.547 | 0.110 | 0.547 | WIDTH_APPLIED |
+| green-2 | after | 0.562 | 0.103 | 0.562 | WIDTH_APPLIED |
+
+All four runs set `HELIX_AI_MEMORY_EF_SEARCH=400`. Recall varies between runs because
+pgvector assigns HNSW levels at random on insert; the verdict does not. The HTTP figure
+equals the matching control to the third decimal in every run.
+
+Still open, and not decided here: which width a deployment should run (that needs the
+recall and latency objective that is not ratified), the latency cost of the wider search
+and of the extra transaction round trips (not measured in this change), and
+`ef_construction` / `m`, which remain pgvector's build defaults.
