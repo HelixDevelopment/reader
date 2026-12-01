@@ -1,0 +1,60 @@
+## inventory printout 2026-11-30T23:13:49Z script_sha256=1d4229b72fff8fa8d4424b675e17209db863960754d735ffcda4060aff22d5c2 tests_sha256=8755620c520abfa136df7ace81a0087e401aa190535af8443cd5cee7df8ad419 inventory_sha256=1bb056434c0df51f04cc993ffbd3da426b4d2ba868ca42e054b10f43cd816b67 HRD_LLMCTL_JUDGE_sha256=b2efc849b2c74fb06d2c9d998bdcba412c5294f44ab0aef76c2a60de4cd65c9d
+## command: cd tests && HRD_INVENTORY_PRINT=1 python3 -W error::ResourceWarning -m unittest -v test_vision_verify_inventory
+test_every_file_system_change_goes_through_a_directory_descriptor (test_vision_verify_inventory.Inventory.test_every_file_system_change_goes_through_a_directory_descriptor) ... ok
+test_every_undetermined_site_is_tested_or_listed (test_vision_verify_inventory.Inventory.test_every_undetermined_site_is_tested_or_listed) ... ok
+test_exit_codes_are_the_closed_set (test_vision_verify_inventory.Inventory.test_exit_codes_are_the_closed_set) ... ok
+test_needle_the_test_literal_check_rejects_an_unasserted_literal (test_vision_verify_inventory.Inventory.test_needle_the_test_literal_check_rejects_an_unasserted_literal) ... ok
+test_reply_contract_matches_llmctl (test_vision_verify_inventory.Inventory.test_reply_contract_matches_llmctl) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.212s
+
+OK
+UNDETERMINED line  122  'usage: {}'  ->  test_usage_error_is_undetermined asserts 'usage:'
+UNDETERMINED line  134  'interrupted by {}'  ->  test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing asserts 'interrupted by '; test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined asserts 'interrupted by SIGINT'
+UNDETERMINED line  148  'interrupted by {}'  ->  test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing asserts 'interrupted by '; test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined asserts 'interrupted by SIGINT'
+UNDETERMINED line  175  'cannot run llmctl {}: {}: {}'  ->  test_undetermined_llmctl_absent asserts 'cannot run llmctl'
+UNDETERMINED line  282  'cannot read image {}: {}'  ->  test_G4_image_unreadable_after_preflight_is_undetermined asserts 'cannot read image'
+UNDETERMINED line  284  'image {} was replaced after the pre-flight check'  ->  test_G4_image_replaced_after_preflight_is_undetermined asserts 'was replaced after the pre-flight check'
+UNDETERMINED line  296  'LLMCTL_VALIDATE_TIMEOUT is not an integer'  ->  test_undetermined_bad_timeout_setting asserts 'not an integer'
+UNDETERMINED line  317  'model call for {} failed: HTTP {}'  ->  test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined asserts 'failed: HTTP 503'
+UNDETERMINED line  319  'model call for {} failed: {}: {}'  ->  test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined asserts 'failed: URLError'
+UNDETERMINED line  321  'model call for {} failed: reply too large (> {} bytes)'  ->  test_R31_reply_larger_than_llmctl_cap_is_undetermined asserts 'too large'
+UNDETERMINED line  325  'model call for {} failed: reply is not JSON: {}'  ->  test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined asserts 'reply is not JSON'
+UNDETERMINED line  327  'model call for {} failed: reply is not a JSON object'  ->  test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined asserts 'reply is not a JSON object'
+UNDETERMINED line  336  'malformed reply for {}: {}'  ->  test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined asserts 'malformed reply for'
+UNDETERMINED line  339  'model answer for {} is not text: {}'  ->  test_G4_non_text_reply_values_name_the_field asserts 'model answer for'
+UNDETERMINED line  342  'finish_reason for {} is not text: {}'  ->  test_G4_non_text_reply_values_name_the_field asserts 'finish_reason for'
+UNDETERMINED line  346  '{} for {} is not text: {}'  ->  test_G4_non_text_reply_values_name_the_field asserts 'reasoning for'; test_R31_reasoning_key_selection_and_typing_follow_llmctl asserts 'reasoning_content for'
+UNDETERMINED line  355  'was cut off (finish_reason length) while reasoning'  ->  test_G4_incomplete_reply_reasons asserts 'while reasoning'
+UNDETERMINED line  357  'is empty but the model produced {} reasoning characters'  ->  test_G4_incomplete_reply_reasons asserts 'is empty but the model produced'
+UNDETERMINED line  395  '--out {} cannot be opened as a directory: {}'  ->  test_G4_out_that_cannot_be_opened_is_undetermined asserts 'cannot be opened as a directory'
+UNDETERMINED line  419  'output directory {} is a link or a file; refusing to write through it'  ->  test_I3_symlinked_output_subdirectory_is_never_followed asserts 'link or a file'
+UNDETERMINED line  434  'output directory {} was replaced while the tool was writing'  ->  test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside asserts 'was replaced while the tool was writing'
+UNDETERMINED line  459  "cannot remove the previous run's output {}: {}"  ->  test_R32_V13_owned_file_that_cannot_be_removed_is_refused_and_the_ledger_kept asserts 'cannot remove'
+UNDETERMINED line  483  "a file at {} is not this tool's and could not be put back ({}); it is kept as {}"  ->  test_G4_mismatched_file_that_cannot_be_put_back_is_kept_under_its_private_name asserts 'could not be put back'
+UNDETERMINED line  498  '{} is not a regular file (link or directory); refusing to use it ({})'  ->  test_G4_ledger_that_is_a_link_or_a_directory_is_refused asserts 'refusing to use it ('
+UNDETERMINED line  501  '{} is not a regular file (link or directory); refusing to use it'  ->  test_G4_ledger_that_is_a_link_or_a_directory_is_refused asserts 'refusing to use it\n'
+UNDETERMINED line  515  '{} ({})'  ->  test_G4_ledger_shapes_name_the_fault asserts 'by hand (JSONDecodeError)'; test_G4_ledger_shapes_name_the_fault asserts 'by hand (UnicodeDecodeError)'
+UNDETERMINED line  518  '<bad>'  ->  test_G4_ledger_shapes_name_the_fault asserts 'remove it by hand\n'
+UNDETERMINED line  524  '{} (entry {})'  ->  test_G4_ledger_shapes_name_the_fault asserts '(entry '
+UNDETERMINED line  526  '{} (duplicate entry {})'  ->  test_G4_ledger_shapes_name_the_fault asserts '(duplicate entry '
+UNDETERMINED line  554  'the ownership ledger changed while it was read ({}); nothing more was removed'  ->  test_G4_ledger_changed_while_it_is_read_removes_nothing_more asserts 'the ownership ledger changed while it was read'
+UNDETERMINED line  568  'output path {} is occupied by a file, link or directory this tool does not own; remove it or choose another --out'  ->  test_I3_unowned_file_at_an_output_name_is_kept_and_refused asserts 'this tool does not own'
+UNDETERMINED line  591  'output path {} was occupied by another writer while the tool was running; it was not overwritten'  ->  test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered asserts 'occupied by another writer'
+UNDETERMINED line  610  'cannot read manifest {}: {}: {}'  ->  test_undetermined_manifest_not_json asserts 'cannot read manifest'
+UNDETERMINED line  618  '--shots {} is not a directory'  ->  test_G4_shots_and_out_that_are_not_directories asserts 'UNDETERMINED - --shots '
+UNDETERMINED line  621  '--out {} exists and is not a directory'  ->  test_G4_shots_and_out_that_are_not_directories asserts 'exists and is not a directory'
+UNDETERMINED line  628  'cannot stat manifest {}: {}'  ->  UNTESTED: defensive: the manifest was opened and parsed a moment earlier in the same call; only a concurrent delete or rename between the two reaches it
+UNDETERMINED line  633  'image {} resolves outside --shots ({}); refusing to read it'  ->  test_mf_image_link_escaping_shots_is_refused asserts 'resolves outside --shots'
+UNDETERMINED line  635  'image {} not found or unreadable under --shots {}'  ->  test_undetermined_missing_image_before_any_model_call asserts 'not found or unreadable'
+UNDETERMINED line  661  "<r['problem']>"  ->  test_G4_non_text_reply_values_name_the_field asserts 'model answer for'
+UNDETERMINED line  664  'image {} changed on disk between two model calls'  ->  test_ma_image_changed_between_two_calls_is_undetermined asserts 'between two model calls'
+UNDETERMINED line  670  'answer for {} {}'  ->  test_G4_incomplete_reply_reasons asserts 'while reasoning'
+UNDETERMINED line  685  "control {} looks vacuous but its golden's answer was cut off or unreadable"  ->  test_I2_control_vacuous_only_because_its_golden_was_cut_is_not_judged_vacuous asserts "golden's answer was cut off"; test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined asserts 'vision_verify: INCOMPLETE - control'
+UNDETERMINED line  689  'answer for {} was cut off (finish_reason length) and would be {}; a cut-off pass is not trusted'  ->  test_G4_incomplete_reply_reasons asserts 'a cut-off pass is not trusted'
+UNDETERMINED line  769  'image {} changed on disk after it was judged'  ->  test_I1_defect_then_image_changed_after_judging_exits_1 asserts 'changed on disk after it was judged'
+UNDETERMINED line  775  'a VISION_SHA256SUMS path would contain a newline or a backslash'  ->  test_V5_backslash_in_the_shots_path_is_undetermined_with_nothing_written asserts 'newline or a backslash'
+UNDETERMINED line  789  'cannot write outputs to {}: {}'  ->  test_undetermined_output_not_writable asserts 'cannot write outputs'
+UNDETERMINED line  830  'usage: --{} must not be empty'  ->  test_mi_empty_arguments_are_refused asserts 'must not be empty'
+## exit=0

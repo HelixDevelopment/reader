@@ -1,0 +1,77 @@
+HRD-039 / PR #47 - convergence assessment, round 4 of R_max 5 (§11.4.276(E))
+
+Fixer: a fresh instance that did not author rounds 1-3 (structural round required by the round-3 review,
+§11.4.276(E)(1)). Model Opus 5.5 (claude-opus-5-5); reasoning effort not readable from inside the session
+(§11.4.231(F.2)), so none is claimed.
+
+1. Why rounds 1-3 did not converge (root cause, not instances)
+   - Wrong-layer ground truth: the reply rules were written from memory of llmctl, not from its source, so the
+     reasoning channel was read under one of llmctl's two keys (R3-1). Fix: rules re-derived from llmctl source,
+     cited by file:line (llmctl_contract.txt), and a test that loads llmctl's own file and compares the reply keys,
+     the size cap and the 400/422 split (test_reply_contract_matches_llmctl, run inside every mutant).
+   - Name-based output safety: deletion and overwrite were decided by file NAME (R3-2, C1-C7). Patched twice, so
+     replaced, not patched again (§11.4.250): ledger v2 records path + sha256 + size; it is written LAST; removal
+     quarantines the file by rename, hashes it through the open fd, then unlinks or puts it back with a no-clobber
+     link; publish is a temp file + os.link (never overwrites); every path below --out is reached through directory
+     fds with O_NOFOLLOW.
+   - Order of checks inside one reply: undetermined properties were tested before determined defects (R3-3, V10).
+     judge_case now evaluates rejected, model mismatch and nondeterminism before any undetermined property.
+
+2. Class inventories (mechanical, control-needled, §11.4.276(C) / §11.4.201(7)(b))
+   - Undetermined sites: tests/test_vision_verify_inventory.py walks the AST of vision_verify.py and finds every
+     `raise Undetermined(...)` and every "problem" string; each must map to a test that asserts its literal, or sit
+     in an explicit UNTESTED list with a reason. Printout: inventory_printout.txt (47 sites, 46 tested, 1 UNTESTED:
+     "cannot stat manifest", reachable only by a concurrent delete or rename of the manifest between its parse and
+     its stat in the same call; follow-up F-7). Needle: test_needle_the_test_literal_check_rejects_an_unasserted_literal.
+   - File-system writes: every open/rename/link/unlink/mkdir in vision_verify.py must take a dir_fd (allowlist:
+     the os.devnull open; one makedirs of --out itself). Test:
+     test_every_file_system_change_goes_through_a_directory_descriptor.
+   - Exit codes: the set of `return N` / `sys.exit(N)` values is exactly {0,1,2,3,4}. Test:
+     test_exit_codes_are_the_closed_set.
+
+3. Mapping of every round-3 finding
+   R3-1 reasoning key         -> test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl,
+                                 test_R31_reasoning_key_selection_and_typing_follow_llmctl, W-mutants; contract test.
+   R3-2 C1                    -> test_R32_C1_replaced_owned_file_is_never_deleted
+        C2, C3                -> test_R32_C2_C3_ledger_listing_a_foreign_file_never_deletes_it
+        C4 (held)             -> test_I3_* (input hard link survives)
+        C5                    -> test_R32_C5_swap_of_an_output_subdirectory_during_removal_never_reaches_outside
+        C6                    -> test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered
+        C7                    -> test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside
+   R3-3 precedence            -> test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply,
+                                 test_R33_mismatch_on_an_image_that_changed_between_calls_is_still_the_defect,
+                                 test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl
+   R3-4 V3..V13               -> adopted verbatim or re-spelled where the code moved (scripts/mutate_vision_verify.py);
+                                 V4 re-spelled as "verify_paths dropped"; all KILLED (mutation_run1/2.txt).
+                                 The first full run left V9 (and own mutants O2, W8, W14) alive; each now has a test,
+                                 W8 was equivalent and was re-spelled (mutation_first_pass_run*.txt,
+                                 survivors_recheck*.txt).
+   m3-a signals               -> test_m3a_signal_* (3 tests); exit stays in {1,2}; handlers restored.
+   m3-b mutlib                -> scripts/mutlib.py byte-identical with PR #46 (sha256 f67513b0...15cb).
+   m3-c follow-ups            -> listed below with the ids they still need; NOT added to the tracker DB (as instructed).
+   m3-d inventory artifact    -> inventory_printout.txt (section 2).
+   m3-e evidence headers      -> README.txt states that files are identified by sha256 and predate the commit.
+   m3-f manuals and guides    -> docs/manuals/{vision_verify,mutate_vision_verify,mutlib}_manual.md and
+                                 docs/guides/*_guide.md, linked from README "Documentation map".
+
+4. Residual risk stated honestly
+   - A ledger forged with the exact sha256 and size of a foreign file makes the tool remove that file (it is then
+     indistinguishable from an own output by content). Documented in the manual.
+   - Everything is UNIT-CLASS (loopback fixture + llmctl stub). Live Vision behaviour: UNCONFIRMED.
+
+5. Follow-ups that need registry ids (m3-c; not filed by this round)
+   F-1 provenance fields of §11.4.278(H) / §11.4.289(D) (model sha256, mmproj, engine, launch fingerprint,
+       validation-record id) are null in every verdict (m1).
+   F-2 determinism by N repeats per image (m2); today only the golden/control pair of one image is compared.
+   F-3 R9: a static test of the checked-in manifest that a bad-control image exists (renamed to a nonexistent file it
+       fails closed only at pre-flight, exit 2).
+   F-4 R10: a static test that a bad-control's control_of pairing is not vacuous (re-pairing is caught only at run
+       time, as VACUOUS-CONTROL).
+   F-5 the live Vision run of HRD-039 itself (STRICT + require-validated on a real profile).
+   F-6 llmctl parity gaps: overall wall-clock deadline per request, bearer key for loopback endpoints, http/https
+       scheme check on the endpoint (llmctl_contract.txt rows 21-23); /v1/models read has no size cap.
+   F-7 the UNTESTED "cannot stat manifest" site.
+
+6. Expectation for round 5 (the last of the budget)
+   No new class is known to be open. If the round-5 review finds a member of a class listed in section 2 or 3, the
+   inventory test for that class is the defect to fix first.

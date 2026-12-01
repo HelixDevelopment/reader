@@ -26,7 +26,8 @@ BC = {"image": "set.png", "role": "bad-control", "control_of": "G-LIB", "must_co
 
 
 def reset():
-    S.clear(); S.update(blind=False, served="fake-vision", models_status=200, post="ok", n=0, bodies=[], ovr={}, swap=None)
+    S.clear(); S.update(blind=False, served="fake-vision", models_status=200, post="ok", n=0, bodies=[], ovr={}, swap=None,
+                        drop=None, block_at=None, entered=threading.Event(), release=threading.Event())
 
 
 class H(BaseHTTPRequestHandler):
@@ -50,6 +51,10 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {"error": "non-deterministic sampling requested"})
         if S["swap"] and S["swap"][2] == S["n"]:
             Path(S["swap"][0]).write_bytes(S["swap"][1])
+        if S["drop"] and S["drop"][2] == S["n"]:  # another writer creates a file at an output name while the run judges
+            Path(S["drop"][0]).write_text(S["drop"][1])
+        if S["block_at"] == S["n"]:  # hold the model call open until the test has signalled the process
+            S["entered"].set(); S["release"].wait(60)
         if S["post"] == "500-on-2nd" and S["n"] >= 2:
             return self._send(500, {"error": "boom"})
         if S["post"] == "null-content":
@@ -63,25 +68,41 @@ class H(BaseHTTPRequestHandler):
         cap = 4 * int(body.get("max_tokens") or 0)  # emulate a token budget: about 4 characters per token
         if len(ans) > cap:
             ans, fr = ans[:cap], "length"
-        o = S["ovr"].get(S["n"])
-        if o:
-            if "status" in o:
-                return self._send(o["status"], {"error": "overridden"})
-            ans, fr, reasoning = o.get("content", ans), o.get("finish", fr), o.get("reasoning", reasoning)
+        o = S["ovr"].get(S["n"]) or {}
+        if "status" in o:
+            return self._send(o["status"], {"error": "overridden"})
+        if "raw" in o:  # round 4: a reply body sent verbatim (bytes), e.g. not JSON / not an object / no choices
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            return self.wfile.write(o["raw"])
+        if "big" in o:  # a reply larger than llmctl's 8 MiB cap
+            return self._send(200, {"model": "fake-vision", "choices": [{"message": {"content": "x" * o["big"]}, "finish_reason": "stop"}]})
+        ans, fr, reasoning = o.get("content", ans), o.get("finish", fr), o.get("reasoning", reasoning)
         msg = {"content": ans}
-        if reasoning is not None:
+        if reasoning is not None:  # "reasoning" in an override = the key reasoning_content (rounds 1-3 spelling)
             msg["reasoning_content"] = reasoning
-        self._send(200, {"model": "fake-vision", "choices": [{"message": msg, "finish_reason": fr}]})
+        if o.get("no_content"):
+            del msg["content"]
+        msg.update(o.get("msg", {}))  # round 4: any message key verbatim, e.g. {"reasoning": "..."} (llmctl's second key)
+        self._send(200, {"model": o.get("model", "fake-vision"), "choices": [{"message": msg, "finish_reason": fr}]})
 
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import vision_verify as V  # noqa: E402
 
 
+class QuietOnDisconnect(HTTPServer):
+    """The signal tests kill the tool mid-request; the client then closes its socket. That one expected error is not
+    printed (it made the test log differ between runs); every other server error is printed as before."""
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class T(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = HTTPServer(("127.0.0.1", 0), H)
+        cls.srv = QuietOnDisconnect(("127.0.0.1", 0), H)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         cls.url = f"http://127.0.0.1:{cls.srv.server_port}"
 
@@ -356,9 +377,18 @@ class T(unittest.TestCase):
         self.assert_undetermined(self.run_v(), reason="model call for")
         self.assertFalse(self.out.exists() and any(self.out.iterdir()))
 
-    def test_undetermined_null_content(self):
+    def test_null_or_missing_content_is_an_empty_answer_as_in_llmctl(self):
+        # llmctl validate_judge.py:1332 reads msg.get("content") or "": a null or missing content is the empty answer,
+        # judged as such (a golden FAILs, a control is EMPTY-ANSWER-CONTROL); only a non-text, non-empty value is 2
         S["post"] = "null-content"
-        self.assert_undetermined(self.run_v(), reason="is not text")
+        r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("FAIL                   golden       lib.png", r.stdout); self.assertIn("EMPTY-ANSWER-CONTROL", r.stdout)
+        reset(); S["ovr"] = {1: {"no_content": True}}; self.write_manifest([G1, BC])
+        r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL ", r.stdout)
+        for bad in (5, ["Library"], {"t": "x"}):
+            with self.subTest(bad=bad):
+                reset(); S["ovr"] = {1: {"content": bad}}
+                self.assert_undetermined(self.run_v(), reason="is not text")
 
     def test_undetermined_llmctl_absent(self):
         self.assert_undetermined(self.run_v(llbin=str(self.d / "no-such-llmctl")), reason="cannot run llmctl")
@@ -421,7 +451,7 @@ class T(unittest.TestCase):
 
     def test_I1_defect_then_model_failure_exits_1(self):
         self.write_manifest(self.FAIL_FIRST)
-        for name, ovr in (("http 500", {"status": 500}), ("null answer", {"content": None}),
+        for name, ovr in (("http 500", {"status": 500}), ("non-text answer", {"content": 5}),
                           ("cut-off pass", {"content": "Server settings", "finish": "length"}),
                           ("reasoning only", {"content": "", "reasoning": "let me think"})):
             with self.subTest(name):
@@ -578,6 +608,7 @@ class T(unittest.TestCase):
     def test_I3_unowned_file_at_an_output_name_is_kept_and_refused(self):
         self.out.mkdir(); f = self.out / "lib.png.golden.vision.json"; f.write_text("mine")
         r = self.run_v(); self.assert_undetermined(r, reason="occupied", keep=[f]); self.assertEqual(f.read_text(), "mine")
+        self.assertIn("this tool does not own", r.stderr)
 
     def test_I3_symlinked_output_subdirectory_is_never_followed(self):
         (self.d / "sub").mkdir(); (self.d / "sub" / "lib.png").write_bytes(PNG_LIB)
@@ -747,6 +778,519 @@ class T(unittest.TestCase):
                                    capture_output=True, text=True, timeout=60, env=dict(os.environ, LLMCTL_BIN=self.llmctl()))
                 self.assert_undetermined(r, reason="must not be empty"); self.assertEqual(S["n"], 0)
 
+    # ================================================================ round 4 (PR #47 review round 3: R3-1, R3-2, R3-3, R3-4, m3-a)
+    # Ground truth for R3-1 / R3-3: llmctl lib/validate_judge.py at llmctl 391d817 (the pin recorded by the constitution
+    # pin 7ac2926); the cited lines are in evidence/HRD-039-vision-verify-r4/llmctl_contract.txt.
+
+    def _inproc(self, argv=None, out=None):
+        """The real main() in this process (for the race tests: a unit-test double of the file system is legal here,
+        §11.4.289(C)(1)). Returns (rc, stdout, stderr)."""
+        import contextlib, io
+        argv = argv or ["--manifest", str(self.manifest), "--shots", str(self.d), "--out", str(out or self.out)]
+        saved = os.environ.get("LLMCTL_BIN")
+        os.environ["LLMCTL_BIN"] = self.llmctl(0)
+        o, e = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e):
+                rc = V.main(argv)
+        finally:
+            if saved is None:
+                os.environ.pop("LLMCTL_BIN", None)
+            else:
+                os.environ["LLMCTL_BIN"] = saved
+        return rc, o.getvalue(), e.getvalue()
+
+    def _hooked(self, hook):
+        """Run main() in-process while every os-level mutating call goes through hook(name, orig, args, kw)."""
+        names = ("unlink", "rename", "link", "replace", "open", "mkdir", "rmdir")
+        orig = {n: getattr(os, n) for n in names}
+        for n in names:
+            setattr(os, n, (lambda n: lambda *a, **k: hook(n, orig, a, k))(n))
+        try:
+            return self._inproc()
+        finally:
+            for n in names:
+                setattr(os, n, orig[n])
+
+    def _swap_on_first_write_inside(self, sub, victim):
+        """A hook that, on the first mutating call aimed INSIDE `sub` (by a path below it or by a directory fd that is
+        sub), renames sub to sub-moved and puts a symlink to `victim` in its place, then lets the call proceed."""
+        sub, moved, done = str(sub), str(sub) + "-moved", []
+        mutating = {"unlink", "rename", "link", "replace", "rmdir", "mkdir"}
+
+        def inside(orig, a, k):
+            for v in a[:2]:
+                if isinstance(v, str) and v.startswith(sub + os.sep):
+                    return True
+            for key in ("dir_fd", "src_dir_fd", "dst_dir_fd"):
+                fd = k.get(key)
+                if isinstance(fd, int):
+                    try:
+                        st, sd = os.fstat(fd), os.lstat(sub)
+                    except OSError:
+                        continue
+                    if stat.S_ISDIR(sd.st_mode) and (st.st_dev, st.st_ino) == (sd.st_dev, sd.st_ino):
+                        return True
+            return False
+
+        def hook(name, orig, a, k):
+            writes = name in mutating or (name == "open" and len(a) > 1 and a[1] & (os.O_CREAT | os.O_WRONLY | os.O_RDWR))
+            if not done and writes and inside(orig, a, k):
+                done.append(name)
+                orig["rename"](sub, moved); os.symlink(str(victim), sub)
+            return orig[name](*a, **k)
+        return hook, done, Path(moved)
+
+    def _sub_manifest(self):
+        (self.d / "sub").mkdir(exist_ok=True)
+        (self.d / "sub" / "lib.png").write_bytes(PNG_LIB); (self.d / "sub" / "set.png").write_bytes(PNG_SET)
+        self.write_manifest([dict(G1, image="sub/lib.png"), dict(BC, image="sub/set.png")])
+
+    def _victim(self, files):
+        v = Path(tempfile.mkdtemp(prefix="vv-test-")); self.addCleanup(self._rm, v)
+        for n, b in files.items():
+            (v / n).write_bytes(b)
+        return v
+
+    def _tree(self, d):
+        return {str(p.relative_to(d)): (p.read_bytes() if p.is_file() and not p.is_symlink() else None)
+                for p in Path(d).rglob("*")}
+
+    # ---- R3-1: llmctl reads reasoning under "reasoning_content" OR "reasoning" (validate_judge.py:1331)
+
+    def test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl(self):
+        allow = [G1, dict(BC, allow_empty_answer=True)]
+        rows = (("B1 golden empty + reasoning", [G1, BC], 1, {"content": ""}, "long thought"),
+                ("B2 control empty + reasoning", [G1, BC], 2, {"content": ""}, "long thought"),
+                ("B3 golden cut + reasoning, wrong", [G1, BC], 1, {"content": "Server settings", "finish": "length"}, "t"),
+                ("B4 allow_empty control empty + reasoning", allow, 2, {"content": ""}, "long thought"),
+                ("V11 golden empty + 1 reasoning char", [G1, BC], 1, {"content": ""}, "x"))
+        for key in ("reasoning_content", "reasoning"):
+            for name, cases, call, ovr, text in rows:
+                with self.subTest(key=key, row=name):
+                    reset(); self.write_manifest(cases); S["ovr"] = {call: dict(ovr, msg={key: text})}
+                    self.assert_undetermined(self.run_v(), reason="reasoning")
+
+    def test_R31_reasoning_key_selection_and_typing_follow_llmctl(self):
+        # llmctl: msg.get("reasoning_content") or msg.get("reasoning") or "" - the first TRUTHY value is used
+        for msg, key, chars in (({"reasoning": "abc"}, "reasoning", 3), ({"reasoning_content": "ab"}, "reasoning_content", 2),
+                                ({"reasoning_content": "", "reasoning": "abcd"}, "reasoning", 4),
+                                ({"reasoning_content": "ab", "reasoning": "abcdef"}, "reasoning_content", 2),
+                                ({"reasoning_content": 0, "reasoning": "abc"}, "reasoning", 3), ({}, None, 0)):
+            with self.subTest(msg=msg):
+                reset(); self.write_manifest([G1, BC]); S["ovr"] = {1: {"msg": msg}}
+                r = self.run_v(); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                v = self.verdict("lib.png.golden.vision.json")
+                self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+        for msg, word in (({"reasoning": 5}, "reasoning for"), ({"reasoning_content": ["x"]}, "reasoning_content for")):
+            with self.subTest(msg=msg):  # stricter than llmctl (which counts 0 chars): a non-text reasoning value is 2
+                reset(); S["ovr"] = {1: {"msg": msg}}
+                self.assert_undetermined(self.run_v(), reason=word)
+
+    def test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined(self):
+        # llmctl http_json (validate_judge.py:1085-1088): HTTP 400 / 422 = Rejected = FAIL; any other HTTP error = NoAnswer
+        for st in (400, 422):
+            with self.subTest(status=st):
+                reset(); self.write_manifest([G1, BC]); S["ovr"] = {1: {"status": st}}
+                # the paired control cannot be judged against a rejected golden (undetermined), so the run stops
+                # INCOMPLETE: the determined defect outranks it (exit 1) and nothing is written
+                r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("FAIL-REJECTED          golden       lib.png", r.stdout)
+                self.assertIn("vision_verify: INCOMPLETE - control", r.stderr); self.assertNotIn("PASS", r.stdout)
+                self.assertNotIn("Traceback", r.stderr); self.assert_no_outputs(self.out)
+        for st in (401, 404, 429, 500, 503):
+            with self.subTest(status=st):
+                reset(); S["ovr"] = {1: {"status": st}}
+                self.assert_undetermined(self.run_v(), reason="model call for")
+
+    def test_R31_reply_larger_than_llmctl_cap_is_undetermined(self):
+        S["ovr"] = {1: {"big": 8 * 1024 * 1024 + 16}}  # llmctl MAX_RESPONSE_BYTES (validate_judge.py:61)
+        self.assert_undetermined(self.run_v(), reason="too large")
+
+    # ---- R3-3: every determined property of a reply is evaluated before any "could not decide"
+
+    def test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply(self):
+        for name, ovr in (("A1 empty + reasoning", {"content": "", "reasoning": "t"}),
+                          ("A1b empty + key reasoning", {"content": "", "msg": {"reasoning": "t"}}),
+                          ("A2 cut + reasoning", {"finish": "length", "reasoning": "t"}),
+                          ("A3 cut, would pass", {"content": "Library\nhq-comic", "finish": "length"}),
+                          ("A3b cut, wrong", {"content": "x", "finish": "length"}),
+                          ("non-text answer", {"content": 5}), ("non-text finish", {"finish": 5}),
+                          ("non-text reasoning", {"reasoning": 5})):
+            with self.subTest(name):
+                reset(); self.write_manifest([G1, BC]); S["ovr"] = {1: dict(ovr, model="other-model")}
+                r = self.run_v(out=self.d / name.replace(" ", "_").replace(",", ""))
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("FAIL-MODEL-MISMATCH    golden       lib.png", r.stdout)
+                self.assertNotIn("Traceback", r.stderr)
+
+    def test_R33_mismatch_on_an_image_that_changed_between_calls_is_still_the_defect(self):
+        self.write_manifest([G1, {"image": "lib.png", "role": "bad-control", "control_of": "G-LIB", "must_contain": ["Library"],
+                                  "must_not_contain": ["hq-comic"]}])
+        S["swap"] = (str(self.d / "lib.png"), PNG_SET, 1); S["ovr"] = {2: {"model": "other-model"}}
+        r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL-MODEL-MISMATCH", r.stdout)
+
+    def test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl(self):
+        # llmctl determinism loop (validate_judge.py:1779-1785): undetermined_reason(a) BEFORE the byte comparison
+        two = [G1, {"image": "lib.png", "role": "bad-control", "control_of": "G-LIB", "must_contain": ["Library"],
+                    "must_not_contain": ["hq-comic"]}]
+        for ovr in ({"content": "", "reasoning": "t"}, {"content": "", "msg": {"reasoning": "t"}},
+                    {"content": "Library\nhq-comic", "finish": "length"}):
+            with self.subTest(ovr=ovr):
+                reset(); self.write_manifest(two); S["ovr"] = {2: ovr}
+                self.assert_undetermined(self.run_v())
+        reset(); self.write_manifest(two); S["ovr"] = {2: {"content": "Library\nhq-comic\nother"}}
+        r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL-NONDETERMINISTIC", r.stdout)
+
+    def test_R33_a_cut_off_FIRST_answer_is_never_the_reference_for_nondeterminism(self):
+        """Mirror of the test above: here the FIRST reply is cut off (finish length, no reasoning, wrong, so it is judged
+        FAIL). It must not become the reference the second, complete reply is compared against (re-spelled mutant W8)."""
+        two = [G1, {"image": "lib.png", "role": "bad-control", "control_of": "G-LIB", "must_contain": ["Library"],
+                    "must_not_contain": ["hq-comic"]}]
+        self.write_manifest(two); S["ovr"] = {1: {"content": "Libr", "finish": "length"}}
+        r = self.run_v()
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("FAIL                   golden       lib.png", r.stdout)
+        self.assertNotIn("FAIL-NONDETERMINISTIC", r.stdout)
+        self.assertIn("vision_verify: INCOMPLETE", r.stderr); self.assertIn("golden's answer was cut off", r.stderr)
+
+    # ---- R3-2: ownership by content, no-clobber publish, no path re-resolution
+
+    def test_R32_C1_replaced_owned_file_is_never_deleted(self):
+        self._first_run()
+        f = self.out / "lib.png.golden.vision.json"; f.unlink(); f.write_text("the operator's own file\n")
+        r = self.run_v(); self.assert_undetermined(r, reason="occupied", keep=[f])  # same manifest: the slot is taken
+        self.assertEqual(f.read_text(), "the operator's own file\n"); self.assertIn("kept", r.stderr)
+        self.write_manifest([dict(G2, id="G-X"), dict(BC, control_of="G-X", image="lib.png", must_contain=["Server settings"])])
+        r = self.run_v(); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)  # not a slot of this run: kept, run goes on
+        self.assertEqual(f.read_text(), "the operator's own file\n")
+
+    def test_R32_C2_C3_ledger_listing_a_foreign_file_never_deletes_it(self):
+        self._first_run()
+        led = self.out / ".vision_verify_owned.json"
+        doc = json.loads(led.read_text())
+        other = self.out / "other-tool.vision.json"; other.write_text("another tool's record\n")
+        entry = doc["files"][0]
+        forged = dict(entry, path="other-tool.vision.json") if isinstance(entry, dict) else "other-tool.vision.json"
+        doc["files"].append(forged); led.write_text(json.dumps(doc))
+        f = self.out / "set.png.bad-control.vision.json"; f.unlink(); f.write_text("written after a crash by someone else\n")
+        self.write_manifest([dict(G2, id="G-X"), dict(BC, control_of="G-X", image="lib.png", must_contain=["Server settings"])])
+        r = self.run_v(); self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(other.read_text(), "another tool's record\n")
+        self.assertEqual(f.read_text(), "written after a crash by someone else\n")
+        if r.returncode == 0:
+            self.assert_sums_valid()
+
+    def test_R32_ledger_of_another_shape_is_refused_and_deletes_nothing(self):
+        self._first_run()
+        led = self.out / ".vision_verify_owned.json"
+        good = json.loads(led.read_text())
+        e0 = good["files"][0]
+        for doc in ({"tool": "vision_verify", "files": ["lib.png.golden.vision.json"]},  # rounds 1-3 shape: no hashes
+                    dict(good, files=[dict(e0, sha256="0" * 63)]), dict(good, files=[dict(e0, size=-1)]),
+                    dict(good, files=[dict(e0, extra=1)]), dict(good, files=[e0, e0]), dict(good, format=1),
+                    dict(good, tool="other"), dict(good, files=[dict(e0, path="../lib.png")])):
+            with self.subTest(doc=doc):
+                led.write_text(json.dumps(doc))
+                before = self._tree(self.out)
+                r = self.run_v(); self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("ownership ledger", r.stderr)
+                self.assertEqual(self._tree(self.out), before)
+
+    def test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered(self):
+        self.out.mkdir()
+        target = self.out / "lib.png.golden.vision.json"
+        S["drop"] = (str(target), "OTHER WRITER\n", 1)
+        r = self.run_v(); self.assert_undetermined(r, reason="occupied", keep=[target])
+        self.assertEqual(target.read_text(), "OTHER WRITER\n")
+        self.assertIn("occupied by another writer", r.stderr)
+
+    def test_R32_C5_swap_of_an_output_subdirectory_during_removal_never_reaches_outside(self):
+        self._sub_manifest(); self._first_run()
+        owned = (self.out / "sub" / "lib.png.golden.vision.json").read_bytes()
+        victim = self._victim({"lib.png.golden.vision.json": owned, "keep.txt": b"k"})  # same bytes: content alone can't tell
+        before = self._tree(victim)
+        hook, done, moved = self._swap_on_first_write_inside(self.out / "sub", victim)
+        rc, out, err = self._hooked(hook)
+        self.assertTrue(done, "the race was not triggered")
+        self.assertEqual(self._tree(victim), before)
+        self.assertEqual(rc, 2, out + err); self.assertNotIn("Traceback", err)
+
+    def test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside(self):
+        self._sub_manifest()
+        victim = self._victim({"lib.png.golden.vision.json": b"victim outside --out\n"})
+        before = self._tree(victim)
+        hook, done, moved = self._swap_on_first_write_inside(self.out / "sub", victim)
+        rc, out, err = self._hooked(hook)
+        self.assertTrue(done, "the race was not triggered")
+        self.assertEqual(self._tree(victim), before)
+        self.assertEqual(rc, 2, out + err); self.assertIn("UNDETERMINED", err); self.assertNotIn("Traceback", err)
+        self.assertIn("was replaced while the tool was writing", err)
+        self.assert_no_outputs(moved); self.assert_no_outputs(self.out, keep=[self.out / "sub"])
+
+    def test_R32_V12_failure_cleanup_keeps_a_file_another_writer_put_in_place(self):
+        self.write_manifest([G1, BC])
+        state = {}
+
+        def hook(name, orig, a, k):
+            dst = a[1] if name in ("link", "replace") and len(a) > 1 else None
+            if isinstance(dst, str) and dst.endswith(V.SUMS):
+                raise OSError(28, "No space left on device (injected)")
+            res = orig[name](*a, **k)
+            if isinstance(dst, str) and dst.endswith("lib.png.golden.vision.json") and not state:
+                p = self.out / "lib.png.golden.vision.json"
+                orig["unlink"](str(p)); p.write_text("foreign\n"); state["swapped"] = True
+            return res
+        rc, out, err = self._hooked(hook)
+        self.assertTrue(state.get("swapped"))
+        self.assertEqual(rc, 2, out + err); self.assertIn("cannot write outputs", err)
+        self.assertEqual((self.out / "lib.png.golden.vision.json").read_text(), "foreign\n")
+        self.assert_no_outputs(self.out, keep=[self.out / "lib.png.golden.vision.json"])
+
+    def test_R32_V13_owned_file_that_cannot_be_removed_is_refused_and_the_ledger_kept(self):
+        self._first_run()
+        self.write_manifest([dict(G2, id="G-X"), dict(BC, control_of="G-X", image="lib.png", must_contain=["Server settings"])])
+        before = self._tree(self.out)
+        os.chmod(self.out, 0o555); self.addCleanup(os.chmod, self.out, 0o755)
+        r = self.run_v(); self.assertEqual(r.returncode, 2, r.stdout + r.stderr); self.assertIn("cannot remove", r.stderr)
+        os.chmod(self.out, 0o755)
+        self.assertEqual(self._tree(self.out), before)
+
+    def test_R32_previous_ledger_is_removed_only_when_its_bytes_are_the_ones_read(self):
+        self._first_run()
+        self.assertEqual(self.run_v().returncode, 0)
+        doc = json.loads((self.out / ".vision_verify_owned.json").read_text())
+        self.assertEqual(doc["tool"], "vision_verify"); self.assertEqual(doc["format"], 2)
+        for e in doc["files"]:
+            p = self.out / e["path"]
+            self.assertEqual((e["sha256"], e["size"]), (hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_size))
+        self.assertEqual(sorted(e["path"] for e in doc["files"]),
+                         sorted(["VISION_SHA256SUMS", "lib.png.golden.vision.json", "set.png.golden.vision.json",
+                                 "set.png.bad-control.vision.json", "lib.png.bad-control.vision.json"]))
+
+    # ---- R3-4: reviewer mutants V3, V5, V6, V8 (behaviour pinned so their mutants die)
+
+    def test_V3_manifest_at_the_ledger_path_is_bad_manifest_and_kept(self):
+        self.out.mkdir()
+        listed = self.out / "lib.png.golden.vision.json"; listed.write_text("someone's file\n")
+        self.manifest = self.out / ".vision_verify_owned.json"
+        self.manifest.write_text(json.dumps({"cases": [G1, BC], "files": ["lib.png.golden.vision.json"]}))
+        before = self._tree(self.out)
+        r = self.run_v(); self.assertEqual(r.returncode, 4, r.stdout + r.stderr); self.assertIn("collide with an input", r.stderr)
+        self.assertEqual(self._tree(self.out), before); self.assertEqual(S["n"], 0)
+
+    def test_V5_backslash_in_the_shots_path_is_undetermined_with_nothing_written(self):
+        sh = self.d / "sh\\ots"; sh.mkdir()
+        (sh / "lib.png").write_bytes(PNG_LIB); (sh / "set.png").write_bytes(PNG_SET)
+        argv = [sys.executable, "-I", "-B", str(SCRIPT), "--manifest", str(self.manifest), "--shots", str(sh), "--out", str(self.out)]
+        self.write_manifest([G1, BC])
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=120, env=dict(os.environ, LLMCTL_BIN=self.llmctl()))
+        self.assert_undetermined(r, reason="newline or a backslash")
+        self.assertFalse(self.out.exists() and any(self.out.iterdir()))
+
+    def test_V6_token_match_treats_hyphen_as_part_of_a_token(self):
+        self.assertFalse(V._has("hq-novel", "novel", "token")); self.assertFalse(V._has("novel-x", "novel", "token"))
+        self.assertFalse(V._has("hq_novel", "novel", "token")); self.assertTrue(V._has("a novel b", "novel", "token"))
+        self.assertTrue(V._has("(novel)", "NOVEL", "token"))
+
+    def test_V8_image_link_into_a_sibling_whose_name_extends_shots_is_refused(self):
+        sh, sh2 = self.d / "sh", self.d / "sh2"; sh.mkdir(); sh2.mkdir()
+        (sh2 / "secret.png").write_bytes(PNG_LIB); (sh / "set.png").write_bytes(PNG_SET)
+        (sh / "lib.png").symlink_to(sh2 / "secret.png")
+        self.write_manifest([G1, BC])
+        argv = [sys.executable, "-I", "-B", str(SCRIPT), "--manifest", str(self.manifest), "--shots", str(sh), "--out", str(self.out)]
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=120, env=dict(os.environ, LLMCTL_BIN=self.llmctl()))
+        self.assert_undetermined(r, reason="resolves outside --shots"); self.assertEqual(S["n"], 0)
+
+    # ---- m3-a: SIGINT / SIGTERM end in the closed exit set, after cleanup
+
+    def _signal_run(self, sig, block_at, manifest_cases):
+        reset(); self.write_manifest(manifest_cases); S["block_at"] = block_at
+        argv = [sys.executable, "-I", "-B", str(SCRIPT), "--manifest", str(self.manifest), "--shots", str(self.d), "--out", str(self.out)]
+        p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             env=dict(os.environ, LLMCTL_BIN=self.llmctl()))
+        try:
+            self.assertTrue(S["entered"].wait(60), "the model call was never reached")
+            p.send_signal(sig)
+            out, err = p.communicate(timeout=60)
+        finally:
+            S["release"].set()
+            if p.poll() is None:
+                p.kill(); p.communicate()
+        return p.returncode, out, err
+
+    def test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing(self):
+        import signal
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(sig=sig.name):
+                rc, out, err = self._signal_run(sig, 2, [G1, BC])
+                self.assertEqual(rc, 2, out + err); self.assertIn(f"interrupted by {sig.name}", err)
+                self.assertNotIn("Traceback", err); self.assertNotIn("PASS", out)
+                self.assert_no_outputs(self.out)
+
+    def test_m3a_signal_after_a_determined_defect_exits_1(self):
+        import signal
+        rc, out, err = self._signal_run(signal.SIGINT, 2, self.FAIL_FIRST)
+        self.assertEqual(rc, 1, out + err); self.assertIn("INCOMPLETE - interrupted by SIGINT", err)
+        self.assertIn("FAIL                   golden       lib.png", out); self.assert_no_outputs(self.out)
+
+    def test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined(self):
+        import signal
+        self.write_manifest([G1, BC])
+        sent = []
+
+        def hook(name, orig, a, k):
+            res = orig[name](*a, **k)
+            dst = a[1] if name in ("link", "replace") and len(a) > 1 else None
+            if isinstance(dst, str) and dst.endswith(".vision.json") and not sent:
+                sent.append(1); os.kill(os.getpid(), signal.SIGINT)
+            return res
+        prev = signal.getsignal(signal.SIGINT)
+        try:
+            rc, out, err = self._hooked(hook)
+            after = signal.getsignal(signal.SIGINT)
+        except KeyboardInterrupt:
+            self.fail("SIGINT escaped main() as KeyboardInterrupt")
+        finally:
+            signal.signal(signal.SIGINT, prev)
+        self.assertTrue(sent)
+        self.assertEqual(rc, 2, out + err); self.assertIn("interrupted by SIGINT", err)
+        self.assert_no_outputs(self.out)
+        self.assertIs(after, prev)  # main() restores the caller's handlers
+
+    # ---- round 4: one test per undetermined site that had no assertion of its own text (see tests/test_vision_verify_inventory.py)
+
+    def _with_preflight(self, after):
+        """Run main() in-process; `after` runs once pre-flight has recorded the images' identities."""
+        orig = V.preflight
+        def wrapped(a):
+            res = orig(a)
+            if not isinstance(res, int):
+                after()
+            return res
+        V.preflight = wrapped
+        try:
+            return self._inproc()
+        finally:
+            V.preflight = orig
+
+    def test_G4_image_replaced_after_preflight_is_undetermined(self):
+        def swap():
+            tmp = self.d / "lib.tmp"; tmp.write_bytes(PNG_LIB); os.rename(tmp, self.d / "lib.png")  # same bytes, new inode
+        rc, out, err = self._with_preflight(swap)
+        self.assertEqual(rc, 2, out + err); self.assertIn("was replaced after the pre-flight check", err)
+        self.assertEqual(S["n"], 0); self.assert_no_outputs(self.out)
+
+    def test_G4_image_unreadable_after_preflight_is_undetermined(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads a mode-000 file")
+        img = self.d / "lib.png"
+        try:
+            rc, out, err = self._with_preflight(lambda: img.chmod(0))
+        finally:
+            img.chmod(0o644)
+        self.assertEqual(rc, 2, out + err); self.assertIn("cannot read image", err); self.assert_no_outputs(self.out)
+
+    def test_G4_http_error_transport_error_and_unreadable_replies_are_undetermined(self):
+        reset(); S["ovr"] = {1: {"status": 503}}
+        self.assert_undetermined(self.run_v(), reason="failed: HTTP 503")
+        for raw, reason in ((b"not json{", "reply is not JSON"), (b"[1, 2]", "reply is not a JSON object"),
+                            (b'{"model": "fake-vision", "choices": []}', "malformed reply for")):
+            with self.subTest(reason=reason):
+                reset(); S["ovr"] = {1: {"raw": raw}}
+                self.assert_undetermined(self.run_v(), reason=reason)
+        reset()
+        import urllib.request
+        orig = urllib.request.urlopen
+        def refuse(req, timeout=None):
+            if getattr(req, "full_url", str(req)).endswith("/v1/chat/completions"):
+                raise urllib.error.URLError("connection refused (injected)")
+            return orig(req, timeout=timeout)
+        urllib.request.urlopen = refuse
+        try:
+            rc, out, err = self._inproc()
+        finally:
+            urllib.request.urlopen = orig
+        self.assertEqual(rc, 2, out + err); self.assertIn("failed: URLError", err)
+
+    def test_G4_non_text_reply_values_name_the_field(self):
+        for ovr, reason in (({"content": 5}, "model answer for"), ({"finish": 5}, "finish_reason for"),
+                            ({"msg": {"reasoning": 5}}, "reasoning for")):
+            with self.subTest(reason=reason):
+                reset(); S["ovr"] = {1: ovr}
+                self.assert_undetermined(self.run_v(), reason=reason)
+
+    def test_G4_incomplete_reply_reasons(self):
+        for ovr, reason in (({"content": "", "reasoning": "thinking"}, "is empty but the model produced"),
+                            ({"content": "Library", "finish": "length", "reasoning": "t"}, "while reasoning"),
+                            ({"content": "Library\nhq-comic", "finish": "length"}, "a cut-off pass is not trusted")):
+            with self.subTest(reason=reason):
+                reset(); S["ovr"] = {1: ovr}
+                self.assert_undetermined(self.run_v(), reason=reason)
+
+    def test_G4_shots_and_out_that_are_not_directories(self):
+        f = self.d / "plain"; f.write_text("x")
+        r = subprocess.run(
+            [sys.executable, "-I", "-B", str(SCRIPT), "--manifest", str(self.manifest), "--shots", str(f)],
+            capture_output=True, text=True, timeout=60, env=dict(os.environ, LLMCTL_BIN=self.llmctl(0)))
+        self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("UNDETERMINED - --shots ", r.stderr)
+        r = self.run_v(out=f); self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("exists and is not a directory", r.stderr)
+        self.assertEqual(f.read_text(), "x")
+
+    def test_G4_out_that_cannot_be_opened_is_undetermined(self):
+        if os.geteuid() == 0:
+            self.skipTest("root opens a mode-000 directory")
+        self.out.mkdir(); self.out.chmod(0)
+        try:
+            r = self.run_v()
+        finally:
+            self.out.chmod(0o755)
+        self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("cannot be opened as a directory", r.stderr)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_G4_ledger_shapes_name_the_fault(self):
+        led = self.out / V.LEDGER
+        good = {"path": "lib.png.golden.vision.json", "sha256": "0" * 64, "size": 1}
+        cases = ((b"\xff not json", "by hand (UnicodeDecodeError)"), (b"{not json", "by hand (JSONDecodeError)"),
+                 (json.dumps({"tool": "vision_verify", "format": 1, "run_id": "x", "files": []}).encode(), "remove it by hand\n"),
+                 (json.dumps({"tool": "vision_verify", "format": 2, "run_id": "x", "files": [dict(good, size=-1)]}).encode(), "(entry "),
+                 (json.dumps({"tool": "vision_verify", "format": 2, "run_id": "x", "files": [good, good]}).encode(), "(duplicate entry "))
+        for raw, reason in cases:
+            with self.subTest(reason=reason):
+                reset(); self.out.mkdir(exist_ok=True); led.write_bytes(raw)
+                r = self.run_v(); self.assertEqual(r.returncode, 2, r.stderr); self.assertIn(reason, r.stderr)
+                self.assertEqual(led.read_bytes(), raw)
+
+    def test_G4_ledger_that_is_a_link_or_a_directory_is_refused(self):
+        self.out.mkdir(); led = self.out / V.LEDGER
+        target = self.d / "elsewhere.json"; target.write_text("{}"); led.symlink_to(target)
+        r = self.run_v(); self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("refusing to use it (", r.stderr)
+        self.assertTrue(led.is_symlink()); led.unlink(); led.mkdir()
+        r = self.run_v(); self.assertEqual(r.returncode, 2, r.stderr); self.assertIn("refusing to use it\n", r.stderr)
+        self.assertTrue(led.is_dir())
+
+    def test_G4_ledger_changed_while_it_is_read_removes_nothing_more(self):
+        self._first_run()
+        led = self.out / V.LEDGER
+        def hook(name, orig, a, k):
+            if name == "rename" and a and a[0] == V.LEDGER:
+                led.write_text(led.read_text() + " ")  # another writer edits the ledger between read and removal
+            return orig[name](*a, **k)
+        rc, out, err = self._hooked(hook)
+        self.assertEqual(rc, 2, out + err); self.assertIn("the ownership ledger changed while it was read", err)
+        self.assertTrue(led.exists())
+
+    def test_G4_mismatched_file_that_cannot_be_put_back_is_kept_under_its_private_name(self):
+        self._first_run()
+        f = self.out / "lib.png.golden.vision.json"; f.unlink(); f.write_text("the operator's own file\n")
+        def hook(name, orig, a, k):
+            if name == "link" and a and str(a[0]).startswith(".vv-del-"):
+                raise PermissionError(1, "injected: link refused")
+            return orig[name](*a, **k)
+        rc, out, err = self._hooked(hook)
+        self.assertEqual(rc, 2, out + err); self.assertIn("could not be put back", err)
+        kept = [p for p in self.out.iterdir() if p.name.startswith(".vv-del-")]
+        self.assertEqual(len(kept), 1); self.assertEqual(kept[0].read_text(), "the operator's own file\n")
+
     def test_checked_in_manifest_shape(self):
         with open(ROOT / "tests" / "vision" / "helixqa_web_manifest.json") as f:
             m = json.load(f)["cases"]
@@ -757,6 +1301,48 @@ class T(unittest.TestCase):
         self.assertTrue(all(c.get("match") == "token" for c in m), "titles must use token matching")
         self.assertEqual(sorted(c["role"] for c in m), ["bad-control", "bad-control", "golden", "golden"])
         self.assertEqual(V.check_manifest({"cases": m}), [])
+
+    # ---- round 4, second pass: mutants O2, V9 and W14 survived the first matrix run; each test below kills one of them
+
+    def test_O2_ledger_entry_that_is_a_hard_link_to_an_input_is_kept_even_when_its_bytes_match(self):
+        """A stale or forged ledger can record the exact bytes of an input; the name is then a hard link to that input.
+        The content check alone would accept it; the input-inode check must keep it."""
+        self.out.mkdir()
+        link = self.out / "lib.png.golden.vision.json"
+        os.link(self.d / "lib.png", link)
+        (self.out / ".vision_verify_owned.json").write_text(json.dumps({
+            "tool": "vision_verify", "format": V.LEDGER_FORMAT, "run_id": "forged",
+            "files": [{"path": link.name, "sha256": hashlib.sha256(PNG_LIB).hexdigest(), "size": len(PNG_LIB)}]}))
+        r = self.run_v()
+        self.assert_undetermined(r, reason="occupied", keep=[link])
+        self.assertIn("it is an input of this run", r.stderr)
+        self.assertTrue(link.is_file()); self.assertEqual(os.stat(link).st_ino, os.stat(self.d / "lib.png").st_ino)
+        self.assertEqual((self.d / "lib.png").read_bytes(), PNG_LIB)
+
+    def test_V9_verdict_hash_is_of_the_bytes_sent_not_a_later_read_of_the_disk(self):
+        """ask() must hash the bytes it sends. Here the file on disk differs from the bytes read (as if it changed right
+        after the read); the recorded sha256 must be that of the bytes sent."""
+        from unittest import mock
+        img = self.d / "lib.png"
+        with mock.patch.object(V, "read_image", lambda path, ident: PNG_SET):
+            rec = V.ask(self.url, str(img), None)
+        self.assertEqual(rec["sha256"], hashlib.sha256(PNG_SET).hexdigest())
+        self.assertNotEqual(rec["sha256"], hashlib.sha256(img.read_bytes()).hexdigest())
+        self.assertIsNone(rec["problem"]); self.assertEqual(S["n"], 1)
+
+    def test_W14_main_restores_the_callers_signal_handlers(self):
+        import contextlib, io, signal
+        def mine(signum, frame):
+            pass
+        old = {s: signal.signal(s, mine) for s in (signal.SIGINT, signal.SIGTERM)}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(V.main(["--help"]), 0)
+            for s in old:
+                self.assertIs(signal.getsignal(s), mine, s)
+        finally:
+            for s, h in old.items():
+                signal.signal(s, h)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,613 @@
+# RED: round-4 tests run against the round-3 script (head dcc126d8), pre-fix
+# script sha256 e84826835f63370ea69ce7c977bc46fb6d5402366a6977e873aebed28a2ab031  tests sha256 2fda3077178d847dcb3df26ad5b2bcdd9e91f438fb08e47d32b235748dedd26a
+# command: cd tests && python3 -B -W error::ResourceWarning -m unittest test_vision_verify ; 2026-11-30T20:20:51Z
+......................FFEEEEFEFFFFFFFFEFFFE.EEFFFFFFFF..................----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56934)
+FTraceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 318, in _handle_request_noblock
+    self.process_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 349, in process_request
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 83, in do_POST
+    self._send(200, {"model": o.get("model", "fake-vision"), "choices": [{"message": msg, "finish_reason": fr}]})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 38, in _send
+    self.send_response(code); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(out)
+                                                                                                        ~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+F----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56964)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 318, in _handle_request_noblock
+    self.process_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 349, in process_request
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 83, in do_POST
+    self._send(200, {"model": o.get("model", "fake-vision"), "choices": [{"message": msg, "finish_reason": fr}]})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 38, in _send
+    self.send_response(code); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(out)
+                                                                                                        ~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FF..................F................
+======================================================================
+ERROR: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning': 'abc'}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 871, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+                      ~^^^^^^^^^^^^^^^^^
+KeyError: 'reasoning_key'
+
+======================================================================
+ERROR: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning_content': 'ab'}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 871, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+                      ~^^^^^^^^^^^^^^^^^
+KeyError: 'reasoning_key'
+
+======================================================================
+ERROR: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning_content': '', 'reasoning': 'abcd'}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 871, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+                      ~^^^^^^^^^^^^^^^^^
+KeyError: 'reasoning_key'
+
+======================================================================
+ERROR: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning_content': 'ab', 'reasoning': 'abcdef'}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 871, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+                      ~^^^^^^^^^^^^^^^^^
+KeyError: 'reasoning_key'
+
+======================================================================
+ERROR: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 871, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assertEqual((v["reasoning_key"], v["reasoning_chars"]), (key, chars))
+                      ~^^^^^^^^^^^^^^^^^
+KeyError: 'reasoning_key'
+
+======================================================================
+ERROR: test_R32_C2_C3_ledger_listing_a_foreign_file_never_deletes_it (test_vision_verify.T.test_R32_C2_C3_ledger_listing_a_foreign_file_never_deletes_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 950, in test_R32_C2_C3_ledger_listing_a_foreign_file_never_deletes_it
+    self.assertEqual(other.read_text(), "another tool's record\n")
+                     ~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/milosvasic/.cache/claude-tmp/vv-test-udw3qb6g/o/other-tool.vision.json'
+
+======================================================================
+ERROR: test_R32_V12_failure_cleanup_keeps_a_file_another_writer_put_in_place (test_vision_verify.T.test_R32_V12_failure_cleanup_keeps_a_file_another_writer_put_in_place)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1015, in test_R32_V12_failure_cleanup_keeps_a_file_another_writer_put_in_place
+    self.assertEqual((self.out / "lib.png.golden.vision.json").read_text(), "foreign\n")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/milosvasic/.cache/claude-tmp/vv-test-ov4n6uur/o/lib.png.golden.vision.json'
+
+======================================================================
+ERROR: test_R32_ledger_of_another_shape_is_refused_and_deletes_nothing (test_vision_verify.T.test_R32_ledger_of_another_shape_is_refused_and_deletes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 961, in test_R32_ledger_of_another_shape_is_refused_and_deletes_nothing
+    dict(good, files=[dict(e0, sha256="0" * 63)]), dict(good, files=[dict(e0, size=-1)]),
+                      ~~~~^^^^^^^^^^^^^^^^^^^^^
+ValueError: dictionary update sequence element #0 has length 1; 2 is required
+
+======================================================================
+ERROR: test_R32_previous_ledger_is_removed_only_when_its_bytes_are_the_ones_read (test_vision_verify.T.test_R32_previous_ledger_is_removed_only_when_its_bytes_are_the_ones_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1031, in test_R32_previous_ledger_is_removed_only_when_its_bytes_are_the_ones_read
+    self.assertEqual(doc["tool"], "vision_verify"); self.assertEqual(doc["format"], 2)
+                                                                     ~~~^^^^^^^^^^
+KeyError: 'format'
+
+======================================================================
+FAIL: test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined (test_vision_verify.T.test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined) (status=400)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 882, in test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined
+    r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL-REJECTED", r.stdout)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - model call for /home/milosvasic/.cache/claude-tmp/vv-test-8ptsikea/lib.png failed: HTTPError: HTTP Error 400: Bad Request
+
+
+======================================================================
+FAIL: test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined (test_vision_verify.T.test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined) (status=422)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 882, in test_R31_http_shape_refusal_is_a_defect_other_http_errors_are_undetermined
+    r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL-REJECTED", r.stdout)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - model call for /home/milosvasic/.cache/claude-tmp/vv-test-8ptsikea/lib.png failed: HTTPError: HTTP Error 422: Unprocessable Content
+
+
+======================================================================
+FAIL: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning_content': 0, 'reasoning': 'abc'}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 869, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    r = self.run_v(); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : vision_verify: UNDETERMINED - reasoning_content for /home/milosvasic/.cache/claude-tmp/vv-test-nrqkcnjw/lib.png is not text: int
+
+
+======================================================================
+FAIL: test_R31_reasoning_key_selection_and_typing_follow_llmctl (test_vision_verify.T.test_R31_reasoning_key_selection_and_typing_follow_llmctl) [{'reasoning': 5}]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 875, in test_R31_reasoning_key_selection_and_typing_follow_llmctl
+    self.assert_undetermined(self.run_v(), reason=word)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : PASS                   golden       lib.png
+REJECTED-AS-EXPECTED   bad-control  set.png
+vision_verify: 2 images, 0 defect(s), run_id e86165d1ca3b4e1390af9cca6bf7eff4
+
+
+======================================================================
+FAIL: test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl (test_vision_verify.T.test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl) (key='reasoning', row='B1 golden empty + reasoning')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 859, in test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl
+    self.assert_undetermined(self.run_v(), reason="reasoning")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : FAIL                   golden       lib.png
+VACUOUS-CONTROL        bad-control  set.png
+vision_verify: 2 images, 2 defect(s), run_id 5586d0f5ba714bff82133a0cbc4499f3
+
+
+======================================================================
+FAIL: test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl (test_vision_verify.T.test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl) (key='reasoning', row='B2 control empty + reasoning')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 859, in test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl
+    self.assert_undetermined(self.run_v(), reason="reasoning")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : PASS                   golden       lib.png
+EMPTY-ANSWER-CONTROL   bad-control  set.png
+vision_verify: 2 images, 1 defect(s), run_id 6353bc207a674d9f8c4467bbe77bffbc
+
+
+======================================================================
+FAIL: test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl (test_vision_verify.T.test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl) (key='reasoning', row='B3 golden cut + reasoning, wrong')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 859, in test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl
+    self.assert_undetermined(self.run_v(), reason="reasoning")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : FAIL                   golden       lib.png
+vision_verify: INCOMPLETE - 1 defect(s) determined before the run stopped; nothing written; run_id 4b265b98c4d842aba581147957360042
+vision_verify: INCOMPLETE - control set.png looks vacuous but its golden's answer was cut off
+
+
+======================================================================
+FAIL: test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl (test_vision_verify.T.test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl) (key='reasoning', row='B4 allow_empty control empty + reasoning')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 859, in test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl
+    self.assert_undetermined(self.run_v(), reason="reasoning")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : PASS                   golden       lib.png
+REJECTED-AS-EXPECTED   bad-control  set.png
+vision_verify: 2 images, 0 defect(s), run_id a7d43f2d4f5448549a2bb96efdb4eca5
+
+
+======================================================================
+FAIL: test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl (test_vision_verify.T.test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl) (key='reasoning', row='V11 golden empty + 1 reasoning char')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 859, in test_R31_reasoning_under_either_llmctl_key_is_undetermined_like_llmctl
+    self.assert_undetermined(self.run_v(), reason="reasoning")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : FAIL                   golden       lib.png
+VACUOUS-CONTROL        bad-control  set.png
+vision_verify: 2 images, 2 defect(s), run_id e48d8645053d4190ba72462829d48564
+
+
+======================================================================
+FAIL: test_R31_reply_larger_than_llmctl_cap_is_undetermined (test_vision_verify.T.test_R31_reply_larger_than_llmctl_cap_is_undetermined)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 891, in test_R31_reply_larger_than_llmctl_cap_is_undetermined
+    self.assert_undetermined(self.run_v(), reason="too large")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : FAIL                   golden       lib.png
+PASS                   golden       set.png
+VACUOUS-CONTROL        bad-control  set.png
+FAIL-NONDETERMINISTIC  bad-control  lib.png
+vision_verify: 4 images, 3 defect(s), run_id 94b8bdb688c646b3898d20372ade879b
+
+
+======================================================================
+FAIL: test_R32_C1_replaced_owned_file_is_never_deleted (test_vision_verify.T.test_R32_C1_replaced_owned_file_is_never_deleted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 933, in test_R32_C1_replaced_owned_file_is_never_deleted
+    r = self.run_v(); self.assert_undetermined(r, reason="occupied", keep=[f])  # same manifest: the slot is taken
+                      ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : PASS                   golden       lib.png
+PASS                   golden       set.png
+REJECTED-AS-EXPECTED   bad-control  set.png
+REJECTED-AS-EXPECTED   bad-control  lib.png
+vision_verify: 4 images, 0 defect(s), run_id d6d7459dc0d9494c8e98c46407902845
+
+
+======================================================================
+FAIL: test_R32_C5_swap_of_an_output_subdirectory_during_removal_never_reaches_outside (test_vision_verify.T.test_R32_C5_swap_of_an_output_subdirectory_during_removal_never_reaches_outside)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 985, in test_R32_C5_swap_of_an_output_subdirectory_during_removal_never_reaches_outside
+    self.assertEqual(self._tree(victim), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'keep.txt': b'k'} != {'keep.txt': b'k', 'lib.png.golden.vision.json': b'{\n  "a[1795 chars]\n}'}
+Diff is 3409 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered (test_vision_verify.T.test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 974, in test_R32_C6_file_created_at_an_output_name_during_judging_is_never_clobbered
+    r = self.run_v(); self.assert_undetermined(r, reason="occupied", keep=[target])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : PASS                   golden       lib.png
+PASS                   golden       set.png
+REJECTED-AS-EXPECTED   bad-control  set.png
+REJECTED-AS-EXPECTED   bad-control  lib.png
+vision_verify: 4 images, 0 defect(s), run_id 42f343c7de7847449b300124522dbf0e
+
+
+======================================================================
+FAIL: test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside (test_vision_verify.T.test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 995, in test_R32_C7_swap_of_an_output_subdirectory_during_writing_never_reaches_outside
+    self.assertEqual(self._tree(victim), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {} != {'lib.png.golden.vision.json': b'victim outside --out\n'}
+- {}
++ {'lib.png.golden.vision.json': b'victim outside --out\n'}
+
+======================================================================
+FAIL: test_R33_mismatch_on_an_image_that_changed_between_calls_is_still_the_defect (test_vision_verify.T.test_R33_mismatch_on_an_image_that_changed_between_calls_is_still_the_defect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 914, in test_R33_mismatch_on_an_image_that_changed_between_calls_is_still_the_defect
+    r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn("FAIL-MODEL-MISMATCH", r.stdout)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - image lib.png changed on disk between two model calls
+
+
+======================================================================
+FAIL: test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply (test_vision_verify.T.test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply) [A1 empty + reasoning]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 906, in test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - answer for lib.png is empty but the model produced 1 reasoning characters
+
+
+======================================================================
+FAIL: test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply (test_vision_verify.T.test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply) [A2 cut + reasoning]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 906, in test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - answer for lib.png was cut off (finish_reason length) while reasoning
+
+
+======================================================================
+FAIL: test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply (test_vision_verify.T.test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply) [non-text answer]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 906, in test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - model answer for /home/milosvasic/.cache/claude-tmp/vv-test-6u4u0ezz/lib.png is not text: int
+
+
+======================================================================
+FAIL: test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply (test_vision_verify.T.test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply) [non-text finish]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 906, in test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - finish_reason for /home/milosvasic/.cache/claude-tmp/vv-test-6u4u0ezz/lib.png is not text: int
+
+
+======================================================================
+FAIL: test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply (test_vision_verify.T.test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply) [non-text reasoning]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 906, in test_R33_model_mismatch_outranks_every_undetermined_property_of_the_same_reply
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - reasoning_content for /home/milosvasic/.cache/claude-tmp/vv-test-6u4u0ezz/lib.png is not text: int
+
+
+======================================================================
+FAIL: test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl (test_vision_verify.T.test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl) (ovr={'content': '', 'msg': {'reasoning': 't'}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 924, in test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl
+    self.assert_undetermined(self.run_v())
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : PASS                   golden       lib.png
+FAIL-NONDETERMINISTIC  bad-control  lib.png
+vision_verify: 2 images, 1 defect(s), run_id ccb8258264734a19b9c83b93790f99ce
+
+
+======================================================================
+FAIL: test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl (test_vision_verify.T.test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl) (ovr={'content': 'Library\nhq-comic', 'finish': 'length'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 924, in test_R33_nondeterminism_is_compared_only_on_a_complete_reply_as_llmctl
+    self.assert_undetermined(self.run_v())
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 158, in assert_undetermined
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : PASS                   golden       lib.png
+FAIL-NONDETERMINISTIC  bad-control  lib.png
+vision_verify: 2 images, 1 defect(s), run_id 99eda4d46bbe4e0d8977517652fce42c
+
+
+======================================================================
+FAIL: test_m3a_signal_after_a_determined_defect_exits_1 (test_vision_verify.T.test_m3a_signal_after_a_determined_defect_exits_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1102, in test_m3a_signal_after_a_determined_defect_exits_1
+    self.assertEqual(rc, 1, out + err); self.assertIn("INCOMPLETE - interrupted by SIGINT", err)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: -2 != 1 : Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 583, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 571, in main
+    rc, lines = run(a, argv)
+                ~~~^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 441, in run
+    r = ask(ep, png)
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 236, in ask
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 1350, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1161, in _send_output
+    self.send(chunk)
+    ~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1086, in send
+    self.sock.sendall(data)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+KeyboardInterrupt
+
+
+======================================================================
+FAIL: test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing (test_vision_verify.T.test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing) (sig='SIGINT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1095, in test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing
+    self.assertEqual(rc, 2, out + err); self.assertIn(f"interrupted by {sig.name}", err)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: -2 != 2 : Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 583, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 571, in main
+    rc, lines = run(a, argv)
+                ~~~^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 441, in run
+    r = ask(ep, png)
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 236, in ask
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 1350, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1161, in _send_output
+    self.send(chunk)
+    ~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1086, in send
+    self.sock.sendall(data)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+KeyboardInterrupt
+
+
+======================================================================
+FAIL: test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing (test_vision_verify.T.test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing) (sig='SIGTERM')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1095, in test_m3a_signal_during_a_model_call_is_undetermined_and_leaves_nothing
+    self.assertEqual(rc, 2, out + err); self.assertIn(f"interrupted by {sig.name}", err)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: -15 != 2 : 
+
+======================================================================
+FAIL: test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined (test_vision_verify.T.test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1118, in test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined
+    rc, out, err = self._hooked(hook)
+                   ~~~~~~~~~~~~^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 797, in _hooked
+    return self._inproc()
+           ~~~~~~~~~~~~^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 782, in _inproc
+    rc = V.main(argv)
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 571, in main
+    rc, lines = run(a, argv)
+                ~~~^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 510, in run
+    written.append(write_output(out_real, r["verdict_file"], json.dumps(r, indent=2, sort_keys=True)))
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/scripts/vision_verify.py", line 346, in write_output
+    os.replace(tmp, p)
+    ~~~~~~~~~~^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 795, in <lambda>
+    setattr(os, n, (lambda n: lambda *a, **k: hook(n, orig, a, k))(n))
+                                              ~~~~^^^^^^^^^^^^^^^
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1114, in hook
+    sent.append(1); os.kill(os.getpid(), signal.SIGINT)
+                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 1121, in test_m3a_signal_during_the_write_phase_cleans_up_and_is_undetermined
+    self.fail("SIGINT escaped main() as KeyboardInterrupt")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SIGINT escaped main() as KeyboardInterrupt
+
+======================================================================
+FAIL: test_null_or_missing_content_is_an_empty_answer_as_in_llmctl (test_vision_verify.T.test_null_or_missing_content_is_an_empty_answer_as_in_llmctl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd039-r4/reader/tests/test_vision_verify.py", line 372, in test_null_or_missing_content_is_an_empty_answer_as_in_llmctl
+    r = self.run_v(); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : vision_verify: UNDETERMINED - model answer for /home/milosvasic/.cache/claude-tmp/vv-test-n5zzp1bv/lib.png is not text: NoneType
+
+
+----------------------------------------------------------------------
+Ran 94 tests in 38.751s
+
+FAILED (failures=27, errors=9)
