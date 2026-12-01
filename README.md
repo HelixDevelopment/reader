@@ -170,6 +170,7 @@ credentials or secrets.
 - [`docs/quickstart.md`](docs/quickstart.md) — server and clients in five steps, with real screenshots
 - [`docs/screenshots.md`](docs/screenshots.md) — index of real client screenshots/videos, capture manifests, how to reproduce, what is UNCONFIRMED
 - Client manuals: [`web`](docs/manuals/web_client_manual.md), [`Linux desktop`](docs/manuals/desktop_client_manual.md), [`KOReader`](docs/manuals/koreader_manual.md), [`Android`](docs/manuals/android_client_manual.md)
+- Vision verification tools (HRD-039): manuals [`vision_verify`](docs/manuals/vision_verify_manual.md), [`mutate_vision_verify`](docs/manuals/mutate_vision_verify_manual.md), [`mutlib`](docs/manuals/mutlib_manual.md); guides [`vision_verify`](docs/guides/vision_verify_guide.md), [`mutate_vision_verify`](docs/guides/mutate_vision_verify_guide.md), [`mutlib`](docs/guides/mutlib_guide.md)
 - Tutorials: [`first library tour`](docs/tutorials/first_library_tour.md), [`KOReader OPDS and sync`](docs/tutorials/koreader_opds_and_sync.md)
 - [`docs/faq.md`](docs/faq.md) — production readiness, accounts, formats, protocols, screenshots
 - [`docs/scalability-review.md`](docs/scalability-review.md), [`docs/research/`](docs/research) — design studies

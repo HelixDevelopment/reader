@@ -1,0 +1,82 @@
+# GREEN unit run x3 (UNIT-CLASS: fake llmctl stub + loopback fixture HTTP server; NOT a live model run), 2026-11-30T15:26:48Z
+## iteration 1: python3 -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+  m = json.load(open(ROOT / "tests" / "vision" / "helixqa_web_manifest.json"))["cases"]
+ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.439s
+
+OK
+exit=0
+## iteration 2: python3 -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+  m = json.load(open(ROOT / "tests" / "vision" / "helixqa_web_manifest.json"))["cases"]
+ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.292s
+
+OK
+exit=0
+## iteration 3: python3 -m unittest -v tests.test_vision_verify
+test_blind_model_accepting_wrong_screen_fails_the_run (tests.test_vision_verify.T.test_blind_model_accepting_wrong_screen_fails_the_run) ... ok
+  m = json.load(open(ROOT / "tests" / "vision" / "helixqa_web_manifest.json"))["cases"]
+ok
+test_explicit_endpoint_different_from_llmctl_is_refused (tests.test_vision_verify.T.test_explicit_endpoint_different_from_llmctl_is_refused) ... ok
+test_explicit_endpoint_equal_to_llmctl_is_accepted (tests.test_vision_verify.T.test_explicit_endpoint_equal_to_llmctl_is_accepted) ... ok
+test_forbidden_text_fails (tests.test_vision_verify.T.test_forbidden_text_fails) ... ok
+test_goldens_are_judged_before_controls_regardless_of_manifest_order (tests.test_vision_verify.T.test_goldens_are_judged_before_controls_regardless_of_manifest_order) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_manifest_rules (tests.test_vision_verify.T.test_manifest_rules) ... ok
+test_manifest_without_cases_golden_or_bad_control_is_rejected (tests.test_vision_verify.T.test_manifest_without_cases_golden_or_bad_control_is_rejected) ... ok
+test_model_mismatch_is_a_failure_and_recorded (tests.test_vision_verify.T.test_model_mismatch_is_a_failure_and_recorded) ... ok
+test_must_not_contain_control_needs_its_string_on_the_paired_golden (tests.test_vision_verify.T.test_must_not_contain_control_needs_its_string_on_the_paired_golden) ... ok
+test_substring_match_is_case_insensitive (tests.test_vision_verify.T.test_substring_match_is_case_insensitive) ... ok
+test_token_match_distinguishes_similar_titles (tests.test_vision_verify.T.test_token_match_distinguishes_similar_titles) ... ok
+test_unvalidated_model_refused_and_writes_no_verdict (tests.test_vision_verify.T.test_unvalidated_model_refused_and_writes_no_verdict) ... ok
+test_vacuous_control_is_a_defect (tests.test_vision_verify.T.test_vacuous_control_is_a_defect) ... ok
+  v = json.load(open(self.d / "o" / "lib.png.golden.vision.json"))
+ok
+test_wrong_golden_fails (tests.test_vision_verify.T.test_wrong_golden_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.004s
+
+OK
+exit=0

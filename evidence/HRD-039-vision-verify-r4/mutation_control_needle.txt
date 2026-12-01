@@ -1,0 +1,30 @@
+## mutation control needle 2026-11-30T23:13:59Z script_sha256=1d4229b72fff8fa8d4424b675e17209db863960754d735ffcda4060aff22d5c2 tests_sha256=8755620c520abfa136df7ace81a0087e401aa190535af8443cd5cee7df8ad419 inventory_sha256=1bb056434c0df51f04cc993ffbd3da426b4d2ba868ca42e054b10f43cd816b67 mutate_sha256=5d4e0ef60916e9672c089fae3f398368af63de2ff90aebce9eb31fc5868b3a4f mutlib_sha256=f67513b030a0779145d0023290979243d4cd1800fea01091d927b96e3dad15cb HRD_LLMCTL_JUDGE_sha256=b2efc849b2c74fb06d2c9d998bdcba412c5294f44ab0aef76c2a60de4cd65c9d needle_script_sha256=1a198eb914b1fa86fdba3e085366b8ff30254f20895826002dd4722a9483185c
+## command: python3 needle_mut.py (repo root as cwd; script kept outside the repository, its source follows)
+## | """Control needle for the mutation harness (§11.4.273): one EQUIVALENT mutant (a comment edit) must SURVIVE and one
+## | real mutant (V10's position: model mismatch ignored) must be KILLED, through the same mutlib + the same test argv the
+## | matrix uses. Run from the repository root."""
+## | import os
+## | import sys
+## | 
+## | sys.path.insert(0, os.path.join(os.getcwd(), "scripts"))
+## | import mutlib  # noqa: E402
+## | 
+## | V = "scripts/vision_verify.py"
+## | PATHS = [V, "scripts/mutlib.py", "tests/test_vision_verify.py", "tests/test_vision_verify_inventory.py",
+## |          "tests/vision/helixqa_web_manifest.json"]
+## | M = [
+## |     (V, "NEEDLE-EQUIVALENT comment edit (must SURVIVE)",
+## |      "# ------------------------------------------------------------------------------------------------ output safety helpers",
+## |      "# ------------------------------------------------------------------------------------------------ output-safety helpers"),
+## |     (V, "NEEDLE-REAL model mismatch ignored (must be KILLED)",
+## |      '    if r["model"] != smodel:\n        return "FAIL-MODEL-MISMATCH", [], [], []\n',
+## |      '    if False:\n        return "FAIL-MODEL-MISMATCH", [], [], []\n'),
+## | ]
+## | rc = mutlib.run(PATHS, M, [sys.executable, "-m", "unittest", "test_vision_verify", "test_vision_verify_inventory"], "tests")
+## | print(f"needle harness rc={rc} (expected 1: exactly the equivalent mutant survives)")
+baseline on the copy: GREEN
+NEEDLE-EQUIVALENT comment edit (must SURVIVE): SURVIVED
+NEEDLE-REAL model mismatch ignored (must be KILLED): KILLED
+mutation: 2 mutants, 1 survived/invalid; working tree untouched
+needle harness rc=1 (expected 1: exactly the equivalent mutant survives)
+## exit=0

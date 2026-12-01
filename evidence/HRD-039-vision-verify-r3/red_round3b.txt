@@ -1,0 +1,16 @@
+## round-3 second RED (UNIT-CLASS): python3 -B -W error::ResourceWarning -m unittest test_I1_unexpected_error_after_a_defect_still_exits_1 test_H3_H4_write_failure_leaves_no_file_of_this_run test_mb_image_name_that_is_not_valid_text_is_bad_manifest, against scripts/vision_verify.py before the non-UTF-8 name fix (round-3 working tree)
+..F
+======================================================================
+FAIL: test_mb_image_name_that_is_not_valid_text_is_bad_manifest (test_vision_verify.T.test_mb_image_name_that_is_not_valid_text_is_bad_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/milosvasic/.cache/claude-tmp/hrd-vision/reader/tests/test_vision_verify.py", line 683, in test_mb_image_name_that_is_not_valid_text_is_bad_manifest
+    self.assertEqual(r.returncode, 4, r.stdout + r.stderr); self.assertIn("BAD MANIFEST", r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 4 : vision_verify: UNDETERMINED - unexpected UnicodeEncodeError: 'utf-8' codec can't encode character '\udcff' in position 239: surrogates not allowed
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.286s
+
+FAILED (failures=1)

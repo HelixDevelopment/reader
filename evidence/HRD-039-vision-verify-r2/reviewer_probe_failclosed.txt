@@ -1,0 +1,14 @@
+# Reviewer's fail-closed probe (rev-pr47/probe_failclosed.py, SCRIPT path made an env var), run against the round-2 script; UNIT-CLASS, 2026-11-30T15:59:50Z
+# expected: defect=1, every could-not-decide class=2 (case without image key = 4, BAD MANIFEST); subdir/--out case=0; stale 2nd run=2 with no old SUMS
+clean run (defect-free)                  exit=0  | 
+REAL DEFECT (golden FAIL)                exit=1  | 
+missing image file                       exit=2  | vision_verify: UNDETERMINED - image 'set.png' not found or unreadable under --shots /home/milosvasic/.cache/claude-tmp/hrd-vision/probe-run.
+endpoint HTTP 500 mid-run                exit=2  | vision_verify: UNDETERMINED - model call for <probe-tmp>/probe-ip4uzb4q/http500/set.png f
+endpoint returns content=null            exit=2  | vision_verify: UNDETERMINED - model answer for <probe-tmp>/probe-ip4uzb4q/nullc/lib.png i
+llmctl binary absent                     exit=2  | vision_verify: UNDETERMINED - cannot run llmctl require-validated vision: FileNotFoundError: [Errno 2] No such file or directory: '/home/mil
+manifest not JSON                        exit=2  | vision_verify: UNDETERMINED - cannot read manifest <probe-tmp>/probe-ip4uzb4q/badjson/m.j
+case without 'image' key                 exit=4  | vision_verify: BAD MANIFEST - case 'G' has no image; case {'role': 'bad-control', 'control_of': 'G', 'must_contain': ['x']} has no image
+image in subdir, --out elsewhere         exit=0  | 
+stale: 1st run rc / 2nd (crash) rc       exit=0  | 2nd rc=2; old SUMS still present=False; sha256sum -c rc=1
+probe dir: <probe-tmp>/probe-ip4uzb4q
+exit=0

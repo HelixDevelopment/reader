@@ -1,0 +1,17 @@
+## survivors re-check 2026-11-30T23:01:21Z script_sha256=1d4229b72fff8fa8d4424b675e17209db863960754d735ffcda4060aff22d5c2 tests_sha256=38dd22a93205eb9fc6c56dadf13e66c8ef578d2caa150f0c10fd6e593d82a790 mutate_sha256=5d4e0ef60916e9672c089fae3f398368af63de2ff90aebce9eb31fc5868b3a4f driver_sha256=dfde508304991d18e1921bd7f33c603bc69540caabba2cea628feb7fedd2b600
+## the four mutants that survived the first full matrix run (O2, V9, W8 equivalent -> re-spelled, W14), after adding 3 tests; driver source:
+## | """Re-run only O2, V9, W8 and W14 from scripts/mutate_vision_verify.py through mutlib (repo root as cwd)."""
+## | import os, runpy, sys
+## | sys.path.insert(0, os.path.join(os.getcwd(), "scripts"))
+## | ns = runpy.run_path("scripts/mutate_vision_verify.py", run_name="not_main")
+## | import mutlib
+## | sel = [m for m in ns["M"] if m[1].split()[0] in ("O2", "V9", "W8", "W14")]
+## | assert len(sel) == 4, [m[1] for m in sel]
+## | sys.exit(mutlib.run(ns["paths"], sel, [sys.executable, "-m", "unittest", "test_vision_verify", "test_vision_verify_inventory"], "tests"))
+baseline on the copy: GREEN
+O2 owned removal may delete an input: KILLED
+V9 verdict hash taken from a re-read of disk, not from the judged bytes: KILLED
+W8 nondeterminism compared against a cut-off first answer (re-spelled: the first W8 was equivalent - complete implies why is None): SURVIVED
+W14 caller's signal handlers not restored: KILLED
+mutation: 4 mutants, 1 survived/invalid; working tree untouched
+## exit=1

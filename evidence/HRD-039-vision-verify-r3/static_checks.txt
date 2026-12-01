@@ -1,0 +1,12 @@
+## static checks 2026-11-30T17:49:02Z on the round-3 working tree (base head 1a7faf8b8a170f56ce6cf696fe12d86da00c24c1)
+py_compile OK (3 files)
+check_manifest(checked-in manifest): []
+mutation patterns unique in their target file:
+108 mutants; non-unique: []
+mutlib sha256: b27a9a06b7922aad54dedd7c7cdce4264e0e9b868b12e42fc156e6c53e2de80f  scripts/mutlib.py
+mutlib diff vs round-2 head 1a7faf8 (file added by this PR; must stay byte-identical):
+(empty = unchanged)
+registry diff vs github/main (docs/workable_items.db, docs/Issues*, docs/Fixed*, docs/tracking):
+(empty = unchanged)
+tests/helixqa_web touched vs github/main:
+(empty = untouched)

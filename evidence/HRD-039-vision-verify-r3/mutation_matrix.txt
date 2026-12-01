@@ -1,0 +1,111 @@
+baseline on the copy: GREEN
+M1 gate skipped (unvalidated model used): KILLED
+M2 missing strings ignored: KILLED
+M3 forbidden strings ignored: KILLED
+M4 bad-control always 'rejected': KILLED
+M5 golden always PASS: KILLED
+M6 exit code always 0: KILLED
+M7 case-sensitive judge: KILLED
+M8 image sha not of the image: KILLED
+M9 endpoint pinning dropped: KILLED
+M10 model mismatch ignored: KILLED
+M13 bad-control not required: KILLED
+M14 token match degraded to substring: KILLED
+M15 verdict does not record endpoint: KILLED
+M16 duplicate (image, role) allowed: KILLED
+M17 empty golden must_contain allowed: KILLED
+M18 golden id not required: KILLED
+M19 duplicate golden id allowed: KILLED
+M20 control_of not validated: KILLED
+M21 expectation-less control allowed: KILLED
+M22 vacuous control accepted: KILLED
+M23 vacuity ignores must_not_contain: KILLED
+M24 controls judged before goldens: KILLED
+M25 vacuity checked against the control's own answer: KILLED
+R1 SHA256SUMS PNG hash zeroed: KILLED
+R2 temperature 0 -> 1 (determinism): KILLED
+R3 unknown role accepted: KILLED
+R4 unknown match accepted: KILLED
+R5 endpoint-refusal branch dropped: KILLED
+R6 /v1/models failure returns 0: KILLED
+R7 SHA256SUMS omits verdict files: KILLED
+R8 endpoint asked for a different profile than the gate: KILLED
+U1 UNDETERMINED reported as defect (exit 1): KILLED
+U2 unexpected exception reported as defect (exit 1): KILLED
+U3 null answer not detected: KILLED
+U4 image pre-flight skipped: KILLED
+U6 SUMS paths not relative to --out: KILLED
+U7 unsafe image paths accepted: KILLED
+U8 missing image key accepted: KILLED
+U9 empty control answer counts as rejection: KILLED
+U10 nondeterministic answers not compared: KILLED
+U11 top_k dropped: KILLED
+U12 run_id not recorded: KILLED
+U13 manifest read errors not caught: KILLED
+U14 llmctl spawn failure not caught: KILLED
+U15 non-integer timeout not caught: KILLED
+U16 write failure becomes a defect: KILLED
+S1 request seed 1 -> 2: KILLED
+S2 max_tokens 512 -> 8 (truncated transcription): KILLED
+S2b request max_tokens 8 while 512 is recorded: KILLED
+S3 prompt actually sent differs from the recorded prompt: KILLED
+S4 recorded sampling drops top_k: KILLED
+H1 VISION_SHA256SUMS omits the PNG lines: KILLED
+H2 every verdict records the FIRST case's image hash: KILLED
+H3 VISION_SHA256SUMS written non-atomically: KILLED
+H4 write-failure cleanup of this run's files removed: KILLED
+D1 owned-file removal also rmtree's directories and unlinks links: KILLED
+D2 owned-file removal unlinks symlinks too: KILLED
+D3 owned-file removal deletes EVERY *.json in --out: KILLED
+D4 owned-file removal deletes every regular file in --out: KILLED
+N1 nondeterminism compares only the first 20 characters: KILLED
+N2 nondeterminism checked only for goldens: KILLED
+N3 FAIL-NONDETERMINISTIC not counted as a defect: KILLED
+N4 nondeterminism compared case- and whitespace-insensitively: KILLED
+E1 whitespace-only control answer counts as a rejection: KILLED
+E2 empty answers allowed by default: KILLED
+E3 EMPTY-ANSWER-CONTROL not counted as a defect: KILLED
+T1 bad manifest reported as exit 1: KILLED
+T2 gate refusal reported as exit 2: KILLED
+P1 a determined defect is lost when the run stops undetermined: KILLED
+P2 an incomplete run with a defect exits 2: KILLED
+P3 the incomplete report drops the defect rows: KILLED
+P4 an unexpected error after a defect is not classified: KILLED
+T3 finish_reason length trusted: KILLED
+T4 cut-off rule ignores controls: KILLED
+T5 cut-off rule also voids a visible defect: KILLED
+T6 empty answer with reasoning trusted: KILLED
+T7 cut-off answer while reasoning trusted: KILLED
+T8 finish_reason not read: KILLED
+T9 reasoning_content not read: KILLED
+T10 non-text finish_reason accepted: KILLED
+T11 non-text reasoning_content accepted: KILLED
+T12 vacuity trusted although the golden's answer was cut: KILLED
+T13 finish_reason not recorded: KILLED
+O1 owned removal follows a symlinked parent: KILLED
+O2 owned removal may delete an input: KILLED
+O3 occupied output slot not refused: KILLED
+O4 symlinked output parent written through: KILLED
+O5 input/output collision not refused: KILLED
+O6 ledger entries not validated: KILLED
+O7 a non-regular ledger is used: KILLED
+O8 ledger not written (next run cannot clean up): KILLED
+O9 previous outputs never removed: KILLED
+I1 image link escaping --shots is read: KILLED
+I2 SUMS re-hash of the judged image skipped: KILLED
+I3 image change between two calls ignored: KILLED
+I4 unnormalised image names accepted: KILLED
+I5 control characters / backslash in image names accepted: KILLED
+I6 unknown case keys accepted: KILLED
+I7 non-bool allow_empty_answer accepted: KILLED
+I8 non-object manifest document crashes: KILLED
+I9 --help prefixes / -h accepted: KILLED
+I10 empty arguments accepted: KILLED
+I11 stdout failure escapes the exit-code set: KILLED
+I12 non-string golden id accepted: KILLED
+I13 non-UTF-8 image names accepted: KILLED
+M26 checked-in manifest: duplicate golden id: KILLED
+M27 checked-in manifest: a golden degraded to substring match: KILLED
+M28 checked-in manifest: must_not_contain bad-control loses its forbidden string: KILLED
+mutation: 108 mutants, 0 survived/invalid; working tree untouched
+exit=0

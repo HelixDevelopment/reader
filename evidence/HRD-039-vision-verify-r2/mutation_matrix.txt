@@ -1,0 +1,55 @@
+# Round-2 paired mutation matrix (UNIT-CLASS: fake llmctl + loopback fixture HTTP server, no model), 2026-11-30T15:59:04Z
+# cmd: python3 scripts/mutate_vision_verify.py (mutants applied to a mkdtemp copy only)
+baseline on the copy: GREEN
+M1 gate skipped (unvalidated model used): KILLED
+M2 missing strings ignored: KILLED
+M3 forbidden strings ignored: KILLED
+M4 bad-control always 'rejected': KILLED
+M5 golden always PASS: KILLED
+M6 exit code always 0: KILLED
+M7 case-sensitive judge: KILLED
+M8 image sha not of the image: KILLED
+M9 endpoint pinning dropped: KILLED
+M10 model mismatch ignored: KILLED
+M13 bad-control not required: KILLED
+M14 token match degraded to substring: KILLED
+M15 verdict does not record endpoint: KILLED
+M16 duplicate (image, role) allowed: KILLED
+M17 empty golden must_contain allowed: KILLED
+M18 golden id not required: KILLED
+M19 duplicate golden id allowed: KILLED
+M20 control_of not validated: KILLED
+M21 expectation-less control allowed: KILLED
+M22 vacuous control accepted: KILLED
+M23 vacuity ignores must_not_contain: KILLED
+M24 controls judged before goldens: KILLED
+M25 vacuity checked against nothing: KILLED
+R1 SHA256SUMS hash zeroed: KILLED
+R2 temperature 0 -> 1 (determinism): KILLED
+R3 unknown role accepted: KILLED
+R4 unknown match accepted: KILLED
+R5 endpoint-refusal branch dropped: KILLED
+R6 /v1/models failure returns 0: KILLED
+R7 SHA256SUMS omits verdict files: KILLED
+R8 endpoint asked for a different profile than the gate: KILLED
+U1 UNDETERMINED reported as defect (exit 1): KILLED
+U2 unexpected exception reported as defect (exit 1): KILLED
+U3 null answer not detected: KILLED
+U4 image pre-flight skipped: KILLED
+U5 stale outputs not removed: KILLED
+U6 SUMS paths not relative to --out: KILLED
+U7 unsafe image paths accepted: KILLED
+U8 missing image key accepted: KILLED
+U9 empty control answer counts as rejection: KILLED
+U10 nondeterministic answers not compared: KILLED
+U11 top_k dropped: KILLED
+U12 run_id not recorded: KILLED
+U13 manifest read errors not caught: KILLED
+U14 llmctl spawn failure not caught: KILLED
+U15 non-integer timeout not caught: KILLED
+U16 write failure becomes a defect: KILLED
+M26 checked-in manifest: duplicate golden id: KILLED
+M27 checked-in manifest: a golden degraded to substring match: KILLED
+M28 checked-in manifest: must_not_contain bad-control loses its forbidden string: KILLED
+mutation: 50 mutants, 0 survived/invalid; working tree untouched
+exit=0

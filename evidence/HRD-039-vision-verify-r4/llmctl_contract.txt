@@ -1,0 +1,44 @@
+HRD-039 round 4 - llmctl reply contract, re-derived from source (§11.4.276(B))
+
+Ground truth: llmctl lib/validate_judge.py at llmctl commit 391d8177650bdb7eb2a94107a755c733d6ea4a2f
+  (the pin under submodules/constitution/submodules/llmctl), file sha256
+  b2efc849b2c74fb06d2c9d998bdcba412c5294f44ab0aef76c2a60de4cd65c9d.
+Ours: scripts/vision_verify.py at this commit (line numbers below are of that file).
+Machine check: tests/test_vision_verify_inventory.py, test_reply_contract_matches_llmctl (runs only when HRD_LLMCTL_JUDGE
+  names the llmctl file; it ran in both green runs and inside every mutant, see green_run*.txt / mutation_run*.txt
+  headers, HRD_LLMCTL_JUDGE_sha256).
+
+| # | llmctl rule (file:line)                                              | ours (line)              | status        |
+|---|----------------------------------------------------------------------|--------------------------|---------------|
+| 1 | answer = message.content, null/missing -> "" (:1332)                 | :333                     | same          |
+| 2 | reasoning = reasoning_content OR reasoning OR "" (:1331)             | :334, :344               | same; we also record which key (reasoning_key) |
+| 3 | reasoning not a str -> reasoning_chars 0 (:1333)                     | :345-347 -> UNDETERMINED | STRICTER      |
+| 4 | malformed choices/message -> NoAnswer -> UNDETERMINED (:1335-1336)   | :335-337 + judge_case :660 | same        |
+| 5 | content not a str: llmctl passes it on (str() at :1358)              | :338-340 -> UNDETERMINED | STRICTER      |
+| 6 | finish_reason any value (:1332)                                      | :341-343 non-str -> UNDETERMINED | STRICTER |
+| 7 | finish=length AND reasoning -> UNDETERMINED (:1349-1354)             | :354-355                 | same          |
+| 8 | finish=length, no reasoning, truncated answer PASSES -> UNDETERMINED (:1355-1356) | :688-690 (PASS or REJECTED-AS-EXPECTED) | same; a control that would be REJECTED is the control's "pass" |
+| 9 | finish=length, no reasoning, wrong answer -> judged FAIL (:1357)     | :688 falls through        | same          |
+|10 | empty content AND reasoning -> UNDETERMINED (:1358-1360)             | :356-357                 | same          |
+|11 | empty content, no reasoning -> judged (FAIL) (:1347)                 | :679-680 EMPTY-ANSWER-CONTROL for a control; golden judged FAIL | same class (defect) |
+|12 | HTTP 400/422 -> Rejected (:1087-1088) -> counted FAIL (:1654-1656, :1700-1703) | :314-316 -> FAIL-REJECTED (exit 1) | same |
+|13 | any other HTTP code -> NoAnswer -> UNDETERMINED (:1089)              | :317                     | same          |
+|14 | URLError/OSError/ValueError -> NoAnswer (:1092-1093)                 | :318-319                 | same          |
+|15 | reply > MAX_RESPONSE_BYTES = 8 MiB -> NoAnswer (:61, :1078-1080)     | :102, :310, :320-321     | same          |
+|16 | reply not a JSON object -> NoAnswer (:1081-1083)                     | :322-327                 | same          |
+|17 | exit: any fail -> 1; else undetermined or no pass -> 2; else 0 (:1556-1562) | main/run exit order    | same order; ours adds 3 (REFUSED) and 4 (BAD MANIFEST), both "could not determine" for a caller that knows only llmctl codes |
+|18 | model identity: /v1/models must list the expected model, else UNDETERMINED (:1629-1632) | preflight: llmctl endpoint + /v1/models; unreadable -> 3 | same check on /v1/models |
+|19 | (no per-reply model check in llmctl)                                 | judge_case :658-659 reply "model" != /v1/models -> FAIL-MODEL-MISMATCH | DEVIATION, stricter; see U-1 |
+|20 | determinism: a repeat with different content -> FAIL; an incomplete repeat -> UNDETERMINED (:1774-1792) | judge_case :662-670: same image, both answers complete and different -> FAIL-NONDETERMINISTIC; incomplete -> UNDETERMINED | same rule; ours uses the second call of the same image (golden + control), not N repeats (see follow-up F-2) |
+|21 | overall wall-clock deadline per request (:1058-1059, :1075, :1090-1091) | socket timeout only (:294, :309) | GAP, follow-up F-6 |
+|22 | bearer key LLMCTL_VALIDATE_API_KEY to loopback / allow-listed hosts (:980-1000, :1066-1068) | not sent | GAP, follow-up F-6 |
+|23 | endpoint scheme must be http or https (:1060-1062)                  | not checked (the endpoint is the one `llmctl endpoint` prints; --endpoint must equal it) | GAP, follow-up F-6 |
+
+Precedence inside one reply (judge_case :656-691, determined properties first, §11.4.277(A.1)):
+  rejected -> FAIL-REJECTED; model mismatch -> FAIL-MODEL-MISMATCH; unreadable reply -> UNDETERMINED; image bytes changed
+  between two calls -> UNDETERMINED; nondeterminism (both complete) -> FAIL-NONDETERMINISTIC; incomplete (rules 7, 10) ->
+  UNDETERMINED; judge; empty control answer -> EMPTY-ANSWER-CONTROL; vacuous control (golden complete) -> VACUOUS-CONTROL,
+  (golden cut off) -> UNDETERMINED; cut-off pass -> UNDETERMINED.
+
+U-1 UNCONFIRMED: rule 19 is our own. llmctl has no counterpart; whether a llama.cpp server ever returns a per-reply
+    "model" different from /v1/models for the same process is not measured (no live run).
